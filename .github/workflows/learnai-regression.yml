@@ -1,7 +1,7 @@
 name: learnAI regression checks
 on:
   push:
-    branches: [main]
+    branches: [main, cloud-sync-beta]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -15,9 +15,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install browser test dependency
+      - name: Install dependencies
         run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Build frontend
+        run: npm run build
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Run catalog and mobile/desktop browser checks
+      - name: Run public onboarding and curriculum checks
         run: node tests/smoke.cjs
