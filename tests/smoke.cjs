@@ -20,11 +20,20 @@ const server=http.createServer((req,res)=>{
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;try{
  browser=await chromium.launch({headless:true});
  const url='http://127.0.0.1:'+server.address().port;
- for(const viewport of [{width:360,height:740},{width:1440,height:900}]){
+ for(const viewport of [{width:320,height:640},{width:360,height:740},{width:390,height:844},{width:820,height:1180},{width:1440,height:900}]){
   const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url+'/#lesson-102');
   await page.locator('#accessTitle').waitFor({state:'visible'});
   assert.equal(await page.locator('#accessTitle').innerText(),'Create an account.');
+  const formBox=await page.locator('#accessGrid > .access-form-side').boundingBox();
+  const brandBox=await page.locator('#accessGrid > .access-visual').boundingBox();
+  assert(formBox && brandBox,'Missing auth layout');
+  if(viewport.width<=900){
+   assert(formBox.y < brandBox.y,'Mobile auth form must come before the brand illustration');
+   assert(formBox.width >= viewport.width-60,'Mobile form is unnecessarily narrow');
+  }else{
+   assert(brandBox.x < formBox.x,'Desktop editorial split must remain intact');
+  }
   await page.locator('#switchMode').click();
   assert.equal(await page.locator('#accessTitle').innerText(),'Welcome back.');
   await page.locator('#forgotPassword').click();

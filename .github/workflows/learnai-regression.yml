@@ -1,7 +1,7 @@
 name: learnAI regression checks
 on:
   push:
-    branches: [main, cloud-sync-beta, auth-polish]
+    branches: [main, cloud-sync-beta, auth-polish, mobile-auth-v2]
   pull_request:
   workflow_dispatch:
 permissions:
