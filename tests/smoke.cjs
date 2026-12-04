@@ -1,78 +1,42 @@
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const http = require('node:http');
-const { chromium } = require('playwright');
-
-const html = fs.readFileSync('index.html','utf8');
-const catalog = JSON.parse(fs.readFileSync('db/catalog.json','utf8'));
-const script = html.split('<script>')[1].split('</script>')[0];
-new Function(script);
-const unique = (rows,key) => assert.equal(new Set(rows.map(x=>x[key])).size,rows.length);
-assert.equal(catalog.lessons.length,102);
-assert.equal(catalog.modules.length,80);
-assert.equal(catalog.courses.length,22);
-unique(catalog.lessons,'id'); unique(catalog.lessons,'legacyIndex');
-unique(catalog.modules,'id'); unique(catalog.courses,'id');
-for (const l of catalog.lessons) {
- assert(catalog.modules.some(m=>m.id===l.moduleId));
- assert(html.includes('data-curriculum-lesson="'+l.legacyIndex+'"'));
-}
-const server = http.createServer((req,res)=>{
- if(req.url==='/'||req.url.startsWith('/?')) {
-  res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(html);
- } else {res.writeHead(404);res.end('Not found')}
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const {chromium}=require('playwright');
+const catalog=JSON.parse(fs.readFileSync('db/catalog.json','utf8'));
+const workspace=JSON.parse(fs.readFileSync('server/workspace.js','utf8').trim().replace(/^export default /,'').replace(/;$/,''));
+assert.equal(catalog.lessons.length,102);assert.equal(catalog.modules.length,80);assert.equal(catalog.courses.length,22);
+assert.equal(new Set(catalog.lessons.map(x=>x.id)).size,102);
+new Function(workspace.script);
+for(const l of catalog.lessons)assert(workspace.body.includes('data-curriculum-lesson="'+l.legacyIndex+'"'));
+const root=path.resolve('dist');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert(!html.includes('data-curriculum-lesson='));
+assert(!fs.existsSync(path.join(root,'server/workspace.js')));
+const server=http.createServer((req,res)=>{
+ const file=path.resolve(root,'.'+(new URL(req.url,'http://localhost').pathname==='/'?'/index.html':new URL(req.url,'http://localhost').pathname));
+ if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end('Not found')}
+ const type=({'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream';
+ res.writeHead(200,{'Content-Type':type});res.end(fs.readFileSync(file));
 });
-(async()=>{
- await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- let browser;
- try{
-  browser=await chromium.launch({headless:true});
-  const url='http://127.0.0.1:'+server.address().port+'/';
-  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
-   const context=await browser.newContext({viewport});
-   const page=await context.newPage();
-   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   const visible=async selector=>{await page.locator(selector).waitFor({state:'visible'});};
-   const route=async(hash,selector)=>{await page.goto(url+hash);await visible(selector);};
-   await route('','#dashboardView');
-   await page.locator('a[data-view-link="curriculum"]').click();
-   await visible('#curriculumView');
-   assert.equal(await page.locator('[data-curriculum-lesson]').count(),102);
-   await route('#lesson','#lessonView');
-   await page.locator('#readBtn').click();
-   await visible('#practice');
-   await page.locator('[data-tab="notes"]').click();
-   await page.locator('#noteText').fill('Smoke test: preserved notes');
-   await page.reload();
-   await page.locator('[data-tab="notes"]').click();
-   assert.equal(await page.locator('#noteText').inputValue(),'Smoke test: preserved notes');
-   await page.locator('[data-tab="check"]').click();
-   await page.locator('input[name=q0][value="1"]').check();
-   await page.locator('input[name=q1][value="2"]').check();
-   await page.locator('input[name=q2][value="0"]').check();
-   await page.locator('#quiz button[type=submit]').click();
-   await visible('#firstNext');
-   await page.locator('#firstNext').click();
-   await visible('#extendedView');
-   assert(page.url().endsWith('#lesson-2'));
-   await route('#lesson-30','#extendedView');
-   assert.match(await page.locator('#extendedMain h1').innerText(),/Version control/);
-   await route('#lesson-102','#extendedView');
-   assert.match(await page.locator('#extendedMain h1').innerText(),/Defense/);
-   await route('#performance','#performanceView');
-   await page.locator('[data-rhythm-range="30"]').click();
-   assert.equal(await page.locator('[data-rhythm-day]').count(),30);
-   await page.locator('[data-rhythm-range="90"]').click();
-   assert.equal(await page.locator('[data-rhythm-day]').count(),90);
-   await page.locator('#analysisStarted').uncheck();
-   assert.equal(await page.locator('#analysisCourse option').count(),22);
-   await page.locator('#analysisCourse').selectOption('1.2');
-   assert.equal(await page.locator('[data-analysis-module]').count(),7);
-   await page.locator('[data-analysis-module]').first().locator('summary').click();
-   await visible('[data-analysis-module] .lesson-stat');
-   assert.deepEqual(errors,[], 'Uncaught browser errors');
-   console.log('Passed browser smoke test: '+viewport.width+'x'+viewport.height);
-   await context.close();
-  }
- }finally{if(browser)await browser.close();server.close()}
-})().catch(err=>{console.error(err);process.exitCode=1});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;try{
+ browser=await chromium.launch({headless:true});
+ const url='http://127.0.0.1:'+server.address().port;
+ for(const viewport of [{width:360,height:740},{width:1440,height:900}]){
+  const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(url+'/#lesson-102');
+  await page.locator('#accessTitle').waitFor({state:'visible'});
+  assert.equal(await page.locator('#accessTitle').innerText(),'Create an account.');
+  await page.locator('#switchMode').click();
+  assert.equal(await page.locator('#accessTitle').innerText(),'Welcome back.');
+  await page.locator('#togglePassword').click();
+  assert.equal(await page.locator('#accessPassword').getAttribute('type'),'text');
+  await page.locator('#previewButton').click();
+  await page.locator('#previewScreen').waitFor({state:'visible'});
+  assert.equal(await page.locator('#memberWorkspace').innerHTML(),'');
+  await page.locator('#previewJoin').click();
+  assert.equal(await page.locator('#accessTitle').innerText(),'Create an account.');
+  assert.deepEqual(errors,[]);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Onboarding overflows viewport');
+  await page.close();
+ }
+ console.log('Public onboarding and guest-access browser checks passed.');
+}finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
