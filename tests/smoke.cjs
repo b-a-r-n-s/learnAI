@@ -27,6 +27,11 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#accessTitle').innerText(),'Create an account.');
   await page.locator('#switchMode').click();
   assert.equal(await page.locator('#accessTitle').innerText(),'Welcome back.');
+  await page.locator('#forgotPassword').click();
+  assert.equal(await page.locator('#accessTitle').innerText(),'Reset your password.');
+  assert(await page.locator('#passwordField').isHidden());
+  await page.locator('#switchMode').click();
+  assert.equal(await page.locator('#accessTitle').innerText(),'Welcome back.');
   await page.locator('#togglePassword').click();
   assert.equal(await page.locator('#accessPassword').getAttribute('type'),'text');
   await page.locator('#previewButton').click();

@@ -1,14 +1,14 @@
 name: learnAI regression checks
 on:
   push:
-    branches: [main, cloud-sync-beta]
+    branches: [main, cloud-sync-beta, auth-polish]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   browser-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
