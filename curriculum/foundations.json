@@ -1,0 +1,194 @@
+[
+  [
+    "1.2",
+    "Software Engineering",
+    "https://git-scm.com/book/en/v2",
+    [
+      [
+        "Version control",
+        "Track changes, collaborate and recover safely.",
+        "A Git commit stores a snapshot and its parents. A branch is a movable reference; staging chooses what goes into the next commit. Merge integrates histories, while rebase rewrites commits. Do not rebase shared history without agreement.",
+        "git status\ngit add src/\ngit diff --cached\ngit commit -m 'Add validated parser'\ngit switch -c feature/report",
+        "Create a feature branch, make two small commits and inspect the difference before merging.",
+        "Use git log --oneline and git diff main...HEAD; resolve conflicts, run tests, then merge through review.",
+        "A branch is?~A movable commit reference~A remote server~A copy of all dependencies;What selects the next commit contents?~Staging area~Working directory alone~Tag;What should precede merging?~Review and tests~Deleting history~Committing secrets"
+      ],
+      [
+        "Code quality",
+        "Write readable, maintainable components.",
+        "Use meaningful names, cohesive functions and clear contracts. Separate validation, computation and I/O. Refactoring preserves observable behaviour; tests protect against accidental changes. Avoid premature abstractions.",
+        "def mean_score(scores):\n    return sum(scores) / len(scores) if scores else None\n# Call from a separate reporting function.",
+        "Refactor a function that reads a CSV, computes a mean and prints it into three functions.",
+        "Separate read_scores(path), mean_score(scores), and report(result). Test empty and valid inputs.",
+        "What should refactoring preserve?~Observable behaviour~Every line of code~All variable names;Which function is easiest to unit test?~Pure mean calculation~Interactive CLI~Network request;Why use meaningful names?~Communicate intent~Increase clock speed~Hide implementation"
+      ],
+      [
+        "Software testing",
+        "Verify behaviour and prevent regressions.",
+        "Unit tests isolate a small behaviour; integration tests verify components together; end-to-end tests exercise a user path. Use normal, boundary and failure inputs. Coverage measures executed code, not correctness.",
+        "def ratio(a,b):\n    if b <= 0: raise ValueError('invalid denominator')\n    return a/b\nassert ratio(3,4) == 0.75",
+        "Design tests for a score parser accepting only numbers in [0,1].",
+        "Test 0, 1, 0.5, invalid text, -0.1, 1.1 and missing values against its documented contract.",
+        "Which test checks database and API together?~Integration~Unit~Formatting;Does full line coverage prove correctness?~No~Yes~Only in Python;What is a boundary input for [0,1]?~0~0.5 only~2"
+      ],
+      [
+        "APIs and networking",
+        "Understand requests, responses and failure handling.",
+        "HTTP exchanges requests and responses. GET normally retrieves data; POST commonly creates or processes data. Status 2xx indicates success, 4xx client errors, 5xx server errors. Use timeouts, validate response schemas, and retry only appropriate failures with backoff.",
+        "GET /models/42 HTTP/1.1\nHost: example.test\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json",
+        "Design a client for a prediction endpoint that might time out or return a 429.",
+        "Set a finite timeout, validate response structure, use bounded backoff for retryable responses, and never log API keys.",
+        "Which status indicates rate limiting?~429~200~404;Why set a timeout?~Bound waiting~Guarantee success~Encrypt content;Which is an HTTP server-error class?~5xx~2xx~3xx"
+      ],
+      [
+        "Software architecture",
+        "Separate responsibilities and dependencies.",
+        "Architecture organizes boundaries, data flow and failure handling. A layered service can separate transport, business logic and persistence. Dependency inversion lets core logic depend on contracts instead of concrete adapters. Choose modular monoliths before distributed services unless a need justifies complexity.",
+        "HTTP adapter -> prediction service -> model interface\n                           |-> repository interface",
+        "Sketch an architecture for a model evaluation API with replaceable model storage.",
+        "Define request validation in the adapter, scoring in the service and storage behind an interface; test service with a fake repository.",
+        "Where should domain scoring rules live?~Service/domain logic~HTTP header~CSS;Why use interfaces?~Allow replacement and isolated tests~Eliminate all bugs~Increase file count;What should determine microservice adoption?~Operational and scaling needs~Trend alone~Line count"
+      ],
+      [
+        "Security fundamentals",
+        "Protect data and access by design.",
+        "Authentication establishes identity; authorization checks permissions. Validate untrusted inputs, use parameterized SQL and least-privilege credentials. Store secrets outside code. TLS protects traffic in transit; it does not replace authorization.",
+        "SELECT score FROM runs WHERE owner_id = ? AND id = ?\n# Bind parameters via the database driver.",
+        "Threat-model an endpoint returning a user's private evaluation reports.",
+        "Require authentication, verify ownership server-side, parameterize queries, redact logs, rate-limit and test cross-user access.",
+        "What prevents cross-user access?~Server-side authorization~A hidden button~A longer URL;How avoid SQL injection?~Parameterized queries~String concatenation~Client-side sorting;Where store secrets?~Secret manager or protected environment~Public repo~Browser source"
+      ],
+      [
+        "Documentation",
+        "Communicate reproducible setup and decisions.",
+        "A README describes purpose, setup, use and tests. API documentation records request, response and error contracts. Architecture decision records explain context, alternatives, decision and consequences. Examples should be executable and maintained.",
+        "# README\nPython version: 3.x (pin tested version)\nSetup: install dependencies\nRun: python main.py input.csv report.json\nTest: python -m unittest",
+        "Write a README and one architecture decision record for your Python toolkit.",
+        "Include prerequisites, commands, input schema, example output, test instructions and a reasoned choice of CSV and JSON.",
+        "What makes setup reproducible?~Versioned prerequisites and tested commands~A logo~An unexplained screenshot;What does an ADR preserve?~Decision context and consequences~Passwords~All source files;What should API docs specify?~Inputs outputs and errors~Only endpoint name~Only author"
+      ]
+    ]
+  ],
+  [
+    "1.3",
+    "Mathematics for AI",
+    "https://www.deeplearningbook.org/",
+    [
+      [
+        "Linear algebra",
+        "Represent datasets and transformations with vectors and matrices.",
+        "Vectors encode coordinates or features. Dot products multiply corresponding entries and sum. Matrix multiplication composes linear maps; (m×n)(n×p) gives m×p. A matrix-vector product computes weighted sums.",
+        "x = [2, 3]; w = [4, -1]\nw·x = 2×4 + 3×(-1) = 5\nA(2×3) B(3×4) -> (2×4)",
+        "Compute Ax for A=[[1,2],[3,4]] and x=[2,1].",
+        "Row dot products give [4,10].",
+        "What is [2,3]·[4,-1]?~5~11~7;What is shape of (2×3)(3×4)?~2×4~3×3~4×2;When is matrix multiplication defined?~Inner dimensions match~Outer dimensions match~All entries positive"
+      ],
+      [
+        "Functions",
+        "Describe model mappings and their domains.",
+        "A function assigns exactly one output to every valid input. Composition f(g(x)) applies g first. Linear maps preserve addition and scalar multiplication; affine maps add a bias. Nonlinear activation functions enable richer model representations.",
+        "f(x)=2x+1; g(x)=x²\nf(g(3))=19\ng(f(3))=49",
+        "For f(x)=3x-2 and g(x)=x+4, compute both compositions at x=1.",
+        "f(g(1))=13; g(f(1))=5. Composition generally is not commutative.",
+        "Which is affine but not linear?~2x+1~2x~0x;What does f(g(x)) apply first?~g~f~Both simultaneously;What defines a function?~One output per valid input~One input per output always~Only straight lines"
+      ],
+      [
+        "Calculus",
+        "Connect derivatives and gradients to learning.",
+        "A derivative measures local change. Partial derivatives hold other coordinates fixed. The gradient collects partial derivatives and points toward steepest increase under Euclidean geometry. The chain rule differentiates composed functions.",
+        "L(w)=(w-3)²\nL'(w)=2(w-3)\nAt w=1, L'=-4.",
+        "For L(x,y)=x²+3y², calculate the gradient at (2,1) and a descent step with learning rate 0.1.",
+        "Gradient [4,6]; new point [1.6,0.4].",
+        "Gradient of x²+3y² at (2,1)?~[4,6]~[2,3]~[4,3];Derivative of (w-3)²?~2(w-3)~w-3~2w;Why use the chain rule?~Differentiate compositions~Sort values~Find sample size"
+      ],
+      [
+        "Probability",
+        "Model uncertainty, conditional events and inference.",
+        "P(A|B)=P(A∩B)/P(B) for P(B)>0. Independent events satisfy P(A∩B)=P(A)P(B). Bayes' rule updates beliefs using evidence. Expected value is the probability-weighted average.",
+        "P(A)=0.2, P(B|A)=0.8, P(B)=0.4\nP(A|B)=0.8×0.2/0.4=0.4",
+        "A classifier flags 90% of positives and 10% of negatives. Prevalence is 10%. Find P(positive|flag).",
+        "0.09/(0.09+0.09)=0.5. A high sensitivity alone does not determine precision.",
+        "When are A and B independent?~Joint equals product of marginals~Joint always zero~Both always equal;P(A|B) denominator?~P(B)~P(A)~P(A∩B);Expected value of fair outcomes 0 and 2?~1~2~0"
+      ],
+      [
+        "Statistics",
+        "Summarize samples and quantify uncertainty.",
+        "Mean is sensitive to extremes; median is robust to many outliers. Sample variance uses n−1 under standard iid assumptions for unbiased estimation of population variance. Correlation measures association, not causation. Sampling uncertainty differs from systematic bias.",
+        "x=[1,2,3]\nmean=2\nsample variance=((1-2)²+0+(3-2)²)/2=1",
+        "Compare mean and median of [1,2,3,4,100]. Explain why they differ.",
+        "Mean=22; median=3. The outlier pulls the mean upward.",
+        "What is median of [1,2,100]?~2~34.33~100;Sample variance denominator for iid data?~n−1~n+1~2n;Does correlation prove causation?~No~Yes~Only positive correlation"
+      ],
+      [
+        "Optimisation",
+        "Minimize objectives with controlled iterative updates.",
+        "Gradient descent updates θ ← θ−η∇L. Small learning rates can be slow, large ones unstable. Convex objectives have global minima where appropriate first-order conditions hold; neural-network losses are usually nonconvex. Regularization can trade training fit for generalization.",
+        "L(w)=(w−3)²; w=1; η=0.1\nw_new=1−0.1×(-4)=1.4",
+        "Run two gradient descent steps for L(w)=w² from w=4 with η=0.25.",
+        "Gradient 2w; w becomes 2, then 1. Loss drops 16→4→1.",
+        "Which update minimizes locally?~θ−η∇L~θ+η∇L~θ×η only;What may an excessive learning rate cause?~Divergence~Guaranteed optimum~No change;Is every neural loss convex?~No~Yes~Only with bias"
+      ]
+    ]
+  ],
+  [
+    "1.4",
+    "Computational Foundations",
+    "https://docs.python.org/3/library/",
+    [
+      [
+        "Algorithms",
+        "Design finite, testable procedures.",
+        "An algorithm transforms valid inputs into outputs through explicit steps. Specify invariants, preconditions and termination. Linear search works without sorting; binary search repeatedly halves a sorted search space.",
+        "def linear_search(xs, target):\n    for i,x in enumerate(xs):\n        if x==target: return i\n    return -1",
+        "Write binary search for a sorted list and test absent and present targets.",
+        "Maintain inclusive low/high indices, compare midpoint, narrow by one beyond midpoint, stop when low>high.",
+        "Binary search requires?~Sorted data~Unique data always~Random data;Linear search worst-case comparisons?~n~log n~1;What is an invariant?~Condition maintained during execution~A random seed~A file path"
+      ],
+      [
+        "Computational complexity",
+        "Reason about scaling independently of hardware.",
+        "Big-O bounds growth as input grows. A single scan is O(n), nested full scans O(n²), repeated halving O(log n). Space complexity measures auxiliary memory under a stated model. Constants and real measurements still matter.",
+        "for x in xs:\n    for y in xs:\n        pass\n# n² iterations: O(n²)",
+        "Compare algorithms costing n² and 10n at n=1000.",
+        "1,000,000 vs 10,000 operations under the simple model; linear wins at this size.",
+        "Two nested full n loops?~O(n²)~O(n)~O(log n);Halving input each step?~O(log n)~O(n²)~O(2^n);Does Big-O predict exact runtime?~No~Yes~Only for GPUs"
+      ],
+      [
+        "Data structures",
+        "Choose structures by operation and constraints.",
+        "Arrays/lists support indexed access; hash maps offer expected constant-time key lookup under typical hashing assumptions; heaps support efficient priority retrieval. Queues process FIFO and stacks LIFO. Match structure to workload.",
+        "from collections import deque\nqueue=deque(['job1','job2'])\nprint(queue.popleft())  # job1",
+        "Choose structures for pending jobs, unique IDs and highest-priority tasks.",
+        "Use deque for FIFO, set for uniqueness, heap for priority retrieval.",
+        "FIFO structure?~Queue~Stack~Set;Expected hash map lookup?~O(1)~O(n²)~O(log n) always;Highest priority retrieval?~Heap~Unsorted text file~Tuple only"
+      ],
+      [
+        "Numerical computing",
+        "Manage finite precision and numerical errors.",
+        "Floating-point values approximate real numbers. Cancellation loses relative accuracy when subtracting near-equal values. Compare approximate results with tolerances; stable algorithms avoid unnecessary ill-conditioned operations.",
+        "import math\nprint(0.1+0.2 == 0.3)  # False\nprint(math.isclose(0.1+0.2,0.3))",
+        "Explain why direct equality of computed floats can fail and test a tolerant comparison.",
+        "Binary floating-point rounds many decimals; use math.isclose with domain-appropriate tolerances.",
+        "Why 0.1+0.2 may not equal 0.3 exactly?~Finite binary representation~Python adds strings~Integer overflow;Which checks approximate equality?~math.isclose~is~id;What is cancellation?~Loss of relative precision subtracting nearby values~File deletion~Matrix sorting"
+      ],
+      [
+        "Vectorisation",
+        "Express array operations without explicit element-by-element Python loops.",
+        "Vectorized array operations delegate work to optimized routines. Broadcasting aligns dimensions when each pair is equal or one is 1, working from trailing dimensions. Vectorization may allocate large temporary arrays; profile memory and speed.",
+        "import numpy as np\nx=np.array([[1,2],[3,4]])\nprint(x + np.array([10,20]))\n# [[11,22],[13,24]]",
+        "Predict the result of adding [1,2,3] to a 2×3 matrix of zeros.",
+        "Broadcast the vector across both rows; result [[1,2,3],[1,2,3]].",
+        "Which shapes broadcast?~(2,3) and (3,)~(2,3) and (2,)~(2,3) and (4,);Why vectorize?~Use optimized array operations~Guarantee zero memory cost~Avoid mathematics;What should be measured?~Runtime and memory~Only code length~Only variable count"
+      ],
+      [
+        "Computing hardware",
+        "Connect workloads to CPU, GPU and memory constraints.",
+        "CPUs handle general sequential and parallel tasks; GPUs favor many parallel arithmetic operations. Memory capacity and bandwidth often limit throughput. Batch size trades utilization against memory and latency. Measure actual workloads rather than assume acceleration.",
+        "Tensor: 1024 × 1024 float32\nStorage = 1024×1024×4 bytes = 4 MiB\nTraining needs additional activations and optimizer state.",
+        "Estimate raw storage for 10 million float32 parameters.",
+        "40 million bytes, about 38.15 MiB; training requires extra memory.",
+        "Bytes per float32?~4~8~1;What limits GPU batches?~Available memory~File extension~Model name;Does GPU always accelerate every workload?~No~Yes~Only if data small"
+      ]
+    ]
+  ]
+]
