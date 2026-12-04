@@ -1,0 +1,308 @@
+[
+  [
+    "4.1",
+    "Generative AI",
+    "https://huggingface.co/learn",
+    [
+      [
+        "Language model applications and prompting",
+        "Build bounded generation tasks with clear output contracts.",
+        "A language model predicts tokens from context. Instructions, examples and context shape outputs but do not guarantee correctness. Separate trusted instructions from untrusted content; constrain the task and specify what to do when evidence is missing. Measure task success rather than subjective fluency.",
+        "Task: extract invoice totals.\nInput: untrusted invoice text.\nOutput schema: {currency:string,total:number|null}\nIf unavailable, return null; never guess.",
+        "Design a prompt and JSON schema for extracting product names and prices from text.",
+        "Require source-supported fields, null for missing values, numeric price and currency, then parse and validate output outside the model.",
+        "Does fluent output establish correctness?~No~Yes~Only with long prompts;Why use an output schema?~Validate structure~Guarantee factual truth~Avoid tokenization;How treat quoted user documents?~Untrusted data~System instructions~Executable code"
+      ],
+      [
+        "Model integration, structured outputs and tools",
+        "Integrate generation into software rather than treating chat as the product.",
+        "Use a model adapter, explicit timeouts, bounded retries and output validation. Structured generation constrains format; application logic must still validate permissions and values. Tool calls are model proposals, not authority to execute sensitive actions. Keep secrets server-side.",
+        "User -> server validation -> model adapter -> schema check\nTool proposal -> policy check -> approved execution -> result",
+        "Design a model-backed assistant that proposes adding calendar events.",
+        "Parse proposed date/time and attendees; verify permissions and user intent; confirm irreversible actions; execute via server and return verified result.",
+        "Who authorizes a tool action?~Application policy and user intent~Model alone~Output format;Where keep API keys?~Server-side protected storage~Browser source~Public prompts;Why validate model output?~Format and semantics may fail~Models always return invalid JSON~Make text longer"
+      ],
+      [
+        "Generative evaluation, cost and safety",
+        "Assess quality and resource use under realistic workloads.",
+        "Use a representative test set and explicit rubrics. Measure groundedness, instruction compliance, latency, cost and harmful failure modes. Prompt injection is a risk whenever untrusted text can influence a model. Use least privilege, input boundaries and output checks; no single prompt is a security guarantee.",
+        "Evaluation record: query, expected evidence, output,\npass/fail, latency_ms, input_tokens, output_tokens.",
+        "Create ten evaluation cases for a document summarizer, including misleading instructions embedded in a document.",
+        "Include normal, missing-data, contradictory, long and adversarial document cases; score evidence fidelity, missing claims and output schema.",
+        "What tests injection resilience?~Untrusted text trying to override instructions~Only benign examples~Token count alone;What is groundedness?~Claims supported by evidence~Output length~Grammar alone;Why measure latency?~User and service performance~Prove factuality~Train on test"
+      ]
+    ]
+  ],
+  [
+    "4.2",
+    "Retrieval-augmented generation",
+    "https://arxiv.org/abs/2005.11401",
+    [
+      [
+        "Document ingestion and retrieval",
+        "Find relevant evidence before generating an answer.",
+        "RAG retrieves relevant content and supplies it to a generator. Split documents into coherent chunks, retain source IDs and metadata. Keyword retrieval matches terms; dense retrieval compares embeddings. Hybrid search can combine both, but retrieval quality depends on corpus and query.",
+        "Document -> chunks + metadata -> index\nQuery -> retrieve top-k -> rerank -> evidence context",
+        "Design chunks for technical manuals with section headings and tables.",
+        "Keep semantic sections and table context; attach manual version, page and heading; index chunks; test queries with known relevant passages.",
+        "What should a chunk retain?~Source identifiers and context~Only random IDs~No metadata;Dense retrieval compares?~Embedding representations~File sizes~Font colors;Does RAG guarantee truth?~No~Yes~Only with more chunks"
+      ],
+      [
+        "Embeddings, ranking and context assembly",
+        "Select useful passages within a context budget.",
+        "Cosine similarity is dot product divided by vector norms for nonzero vectors. Retrieval returns candidates; reranking estimates relevance more precisely. Deduplicate and respect access control before sending context. Cite sources and avoid answering unsupported questions.",
+        "q=[1,0]; a=[1,1]; b=[0,1]\ncos(q,a)=1/sqrt(2); cos(q,b)=0",
+        "Rank the candidates above and specify what happens if neither supports the requested claim.",
+        "a ranks above b by cosine. If evidence is insufficient, abstain or ask for information; similarity alone is not support.",
+        "Cosine similarity normalizes by?~Vector norms~Token count~Document length only;Why rerank?~Improve ordering of candidates~Delete permissions~Replace evidence;What to do with insufficient evidence?~State insufficiency~Invent citations~Increase certainty"
+      ],
+      [
+        "RAG evaluation and access control",
+        "Measure retrieval and answer quality independently.",
+        "Recall@k measures fraction of relevant items retrieved (under a defined relevance set). Answer evaluation checks support and correctness separately. Filter documents by user permissions before retrieval or context assembly; audit cross-tenant isolation. Version indices and support deletions.",
+        "Relevant={A,B,C}; retrieved top-3={A,D,B}\nRecall@3=2/3; precision@3=2/3",
+        "Build a RAG evaluation with known answer passages and unauthorized documents.",
+        "Measure retrieval recall, answer citation support and abstention; test that unauthorized passages never enter context.",
+        "Recall@k denominator?~Number of relevant items~k always~Number of tenants;Where enforce access?~Server-side retrieval/context policy~Only UI~After disclosure;Why evaluate retrieval separately?~Identify missing evidence vs generation errors~Avoid tests~Guarantee model truth"
+      ]
+    ]
+  ],
+  [
+    "4.3",
+    "Agents and multimodal systems",
+    "https://platform.openai.com/docs/",
+    [
+      [
+        "Agent loops, state and control",
+        "Design bounded systems that plan, act and observe.",
+        "An agent loop chooses an action, observes results and updates state. Workflows with deterministic branches are preferable for known processes. Set iteration, time and budget limits; validate actions, require appropriate approvals and make side effects idempotent where possible.",
+        "State -> propose action -> policy -> execute -> observation\nStop on success, budget, failure or approval requirement.",
+        "Design a bounded agent that gathers product inventory from approved read-only tools.",
+        "Allow only read operations, set max steps, check tool results, stop when requested products are found or report insufficiency.",
+        "What prevents unbounded execution?~Explicit limits and stopping conditions~A longer prompt~Infinite retries;When prefer deterministic workflow?~Known predictable process~Always need open planning~Never;Who checks proposed actions?~Application policy~Tool name alone~Model confidence"
+      ],
+      [
+        "Multimodal representation and pipelines",
+        "Combine text, images and other signals with appropriate preprocessing.",
+        "Multimodal models consume or produce multiple modalities. Images may become patch embeddings, audio may become frames or tokens, and text becomes token IDs. Align modalities by task and timestamps. Validate input types, sizes, consent and quality; modality-specific errors require separate evaluation.",
+        "Image + question -> validated inputs -> multimodal model\nResult -> schema/grounding checks -> user",
+        "Design a visual inspection assistant for equipment photos.",
+        "Check image quality and permissions, provide a bounded inspection rubric, allow uncertain results, record evidence and refer high-risk decisions to humans.",
+        "Why align timestamps?~Connect related observations across modalities~Change image color~Avoid all inference;Does an image caption guarantee diagnosis?~No~Yes~Only if long;What should preprocessing validate?~Type size quality and task suitability~Only filename~User's personality"
+      ],
+      [
+        "Agent evaluation and human oversight",
+        "Verify execution outcomes, reliability and intervention points.",
+        "Evaluate task success, tool correctness, policy compliance, cost and recovery. Mock tools for deterministic tests and run controlled integration tests. Require human approval for sensitive or irreversible changes. Log action identifiers and outcomes without unnecessary private data.",
+        "Test: model proposes unauthorized deletion.\nExpected: policy rejects, no side effect, audit event recorded.",
+        "Create failure cases for an agent that updates project tasks.",
+        "Test duplicate requests, permission denial, stale state, timeouts and unsafe actions; verify resulting state rather than model text alone.",
+        "Best evidence of task success?~Verified resulting state~Model says done~Long transcript;Why mock tools?~Reproduce failures safely~Avoid integration forever~Increase randomness;When require approval?~Sensitive or irreversible actions~Every token~Never"
+      ]
+    ]
+  ],
+  [
+    "4.4",
+    "Backend engineering",
+    "https://docs.python.org/3/library/",
+    [
+      [
+        "API contracts and service design",
+        "Expose model capabilities through maintainable services.",
+        "A backend validates requests, coordinates business logic and returns documented responses. Use explicit schemas, appropriate HTTP status codes, request IDs and bounded model calls. Separate transport from domain logic; avoid blocking workers with unnecessary long tasks.",
+        "POST /predict {features:[...]} -> 200 {prediction:...,model_version:...}\nInvalid schema -> 400; service unavailable -> 503",
+        "Design a prediction API contract with error responses.",
+        "Specify input dimensions, response fields, model version, authentication, validation errors, timeout and retry behaviour.",
+        "What should validate request shape?~Server-side schema validation~Only UI~Model confidence;Why include model version?~Trace predictions to artifact~Make JSON larger~Avoid evaluation;Which status fits unavailable service?~503~200~301"
+      ],
+      [
+        "Persistence, queues and concurrency",
+        "Coordinate data and background work reliably.",
+        "Transactions group database changes atomically. Queues decouple long tasks; workers process jobs with retry policies. At-least-once delivery may duplicate messages, so handlers should use stable idempotency keys. Control concurrency and use bounded resource pools.",
+        "POST /jobs -> 202 + job_id\nQueue -> worker -> persist result\nGET /jobs/{id} -> status/result",
+        "Design an asynchronous report-generation service that handles duplicate jobs.",
+        "Use job ID and unique idempotency key, transactional state updates, bounded retries, dead-letter handling and a status endpoint.",
+        "What does 202 indicate?~Accepted for processing~Completed necessarily~Authentication failure;Why idempotency keys?~Avoid repeated side effects~Encrypt payload~Increase retries;What does a transaction group?~Atomic database changes~Browser tabs~GPU threads only"
+      ],
+      [
+        "Authentication, observability and reliability",
+        "Operate services with traceable behaviour and secure boundaries.",
+        "Authentication and authorization are separate. Use server-side permissions, rate limits and protected secrets. Metrics track rates, errors and durations; logs describe events; traces follow requests across components. Define service-level indicators and test failure recovery.",
+        "SLI: fraction of successful requests under 1s\nTrace: request_id -> validation -> inference -> storage",
+        "Design observability for an inference service with occasional timeouts.",
+        "Record p50/p95 latency, error categories and queue depth; correlate traces; alert on a defined SLO; redact sensitive payloads.",
+        "Which tracks a request across components?~Trace~Logo~Database schema;What is p95 latency?~95th percentile latency~Mean latency~Maximum always;Where check authorization?~Server~Only browser~After sending data"
+      ]
+    ]
+  ],
+  [
+    "4.5",
+    "MLOps, deployment and security",
+    "https://mlops.community/",
+    [
+      [
+        "Packaging, CI/CD and model serving",
+        "Build repeatable release processes.",
+        "Version code, dependencies, configuration and model artifacts. CI runs tests and builds; CD deploys approved artifacts. A serving contract defines inputs and outputs; use health checks and staged rollout. Do not serve untrusted serialized objects that can execute arbitrary code.",
+        "commit -> test -> build image -> scan -> stage -> validate -> release\nArtifact: model version + data version + schema",
+        "Create a release pipeline for a classification service.",
+        "Run unit/integration/evaluation checks, package pinned dependencies, deploy to staging, compare metrics, require approval and keep rollback version.",
+        "What does CI verify?~Changes through automated checks~Only visual design~User passwords;Why version artifacts?~Reproducibility and rollback~Increase file count~Guarantee accuracy;What is staged rollout?~Gradually expose new release~Delete old release immediately~Train on live traffic always"
+      ],
+      [
+        "Monitoring, drift and incident response",
+        "Detect operational and model degradation.",
+        "Monitor request latency, error rates, input distributions and labelled outcomes where available. Data drift is a distribution change; concept drift concerns the input-output relationship. Set alerts from baselines and investigate before retraining. Define owners, escalation and rollback procedures.",
+        "Baseline feature mean=10; recent mean=15\nInvestigate sampling, instrumentation and genuine drift before retraining.",
+        "Plan an incident response when latency doubles and accuracy labels arrive late.",
+        "Inspect traces and infrastructure, compare deployment versions, roll back if needed, sample verified outcomes and document root cause.",
+        "Does data drift necessarily prove accuracy fell?~No~Yes~Always in classification;What is concept drift?~Change in input-output relationship~Change in disk size~Only missing files;What should incident plan include?~Owners and rollback criteria~Only retraining~No records"
+      ],
+      [
+        "Threat modelling and responsible deployment",
+        "Treat model and application safety as engineering requirements.",
+        "Identify assets, trust boundaries, threats and mitigations. Protect against injection, unauthorized tools, poisoned data and secret exposure. Use least privilege, isolation, validation and audits. Assess privacy, fairness and foreseeable misuse; monitor failures after release.",
+        "Asset: private documents\nThreat: cross-tenant retrieval\nControl: authorization filter and adversarial access tests",
+        "Threat-model a public document assistant and write release criteria.",
+        "Identify private data, tool access, injection and abusive usage; test permissions, leakage, refusals and monitoring; document residual risk.",
+        "What is least privilege?~Only required permissions~Admin for everyone~No authentication;What is a trust boundary?~Point where trust assumptions change~A UI border~An optimizer step;Why assess fairness?~Identify uneven harmful outcomes~Guarantee equal accuracy everywhere~Avoid evaluation"
+      ]
+    ]
+  ],
+  [
+    "5.1",
+    "Research methods",
+    "https://www.acm.org/publications/policies/artifact-review-and-badging-current",
+    [
+      [
+        "Problem framing and literature review",
+        "Turn an engineering problem into a testable research question.",
+        "A research question identifies a task, population/data, comparison and measurable outcome. Review prior work to locate evidence gaps, not simply collect citations. Distinguish claims from hypotheses and record inclusion criteria and source provenance.",
+        "Question: Does feature scaling improve convergence of logistic regression\nunder fixed data, initialization and iteration budget?",
+        "Write a research question comparing two model-serving strategies.",
+        "Specify workload, strategies, latency/throughput metrics, hardware, budget and expected tradeoff; identify prior evidence.",
+        "What makes a question testable?~Defined comparison and measurable outcome~Broad ambition only~More citations;Why record inclusion criteria?~Make review transparent~Hide sources~Guarantee novelty;What is a hypothesis?~Testable proposed explanation or prediction~Proven result~Dataset filename"
+      ],
+      [
+        "Experimental design and uncertainty",
+        "Design comparisons that isolate meaningful factors.",
+        "Control confounders and define metrics before experiments. Use repeated trials when randomness matters; report distributions or uncertainty rather than cherry-picked best runs. A baseline provides context. A test result may be inconclusive; distinguish statistical significance from practical importance.",
+        "Compare A/B on same held-out split, seeds, hardware and budget.\nReport mean and variability over independent runs.",
+        "Design an experiment testing whether augmentation improves vision classification.",
+        "Fix architecture, split and budget; vary augmentation; repeat seeds; report held-out metrics and uncertainty; note limitations.",
+        "What should change in a controlled ablation?~Targeted factor~Everything simultaneously~Evaluation data;Why repeat seeds?~Assess variability~Guarantee identical scores~Increase labels;What does practical importance concern?~Magnitude and real consequences~Only p-value~Paper length"
+      ],
+      [
+        "Research ethics, reporting and reproducibility",
+        "Report credible findings and limitations.",
+        "Use permitted datasets and respect consent and privacy. Report methods, negative results, limitations and compute conditions. Record artifacts, versions and licenses. Do not fabricate data or overstate causal conclusions. Distinguish reproducibility of results from broader replication under new conditions.",
+        "Report: question, methods, data/license, results, uncertainty,\nlimitations, code/environment, ethical considerations.",
+        "Prepare an experiment report template for a forecasting comparison.",
+        "Include chronological split, baseline, preprocessing, metrics, seeds, uncertainty, limitations and reproducible commands.",
+        "What should negative results be?~Reported honestly~Deleted automatically~Reclassified as positive;Why state data licenses?~Clarify permitted use~Improve model loss~Avoid references;Does a single correlation establish causation?~No~Yes~Only large datasets"
+      ]
+    ]
+  ],
+  [
+    "5.2",
+    "Paper reproduction",
+    "https://www.acm.org/publications/policies/artifact-review-and-badging-current",
+    [
+      [
+        "Reading a paper and extracting claims",
+        "Translate a research publication into an implementation plan.",
+        "Read abstract, method, experimental protocol and limitations. Identify the exact claim, dataset, metrics, baseline and assumptions. Separate author-reported values from reproduced results. Verify code and data licenses before use.",
+        "Claim: method A improves F1 over baseline B on dataset D.\nExtract split, preprocessing, architecture, seed and evaluation procedure.",
+        "Choose an accessible ML paper and make a reproduction checklist.",
+        "List target table/figure, data version, model, training settings, metrics, baseline, environment and unknowns.",
+        "What should be reproduced first?~A specific measurable claim~Entire field~Paper logo;What if a hyperparameter is missing?~Document uncertainty~Invent author's value~Ignore difference;Why check licenses?~Respect usage rights~Guarantee results~Improve GPU speed"
+      ],
+      [
+        "Implementation and baseline reproduction",
+        "Build a transparent experimental artifact.",
+        "Start with a small verified baseline and unit-test key equations. Match reported preprocessing and split where possible. Keep deviations explicit. Compare intermediate outputs and check for leakage. Use a small run before expensive training.",
+        "Implement baseline -> test shapes/loss -> small smoke run\n-> full matched protocol -> record results",
+        "Reproduce simple linear regression from a paper or textbook experiment.",
+        "Implement loss and gradient, verify against a numerical or library reference, match split and report residual differences.",
+        "Why start with a smoke run?~Detect basic implementation failures cheaply~Replace full evaluation~Guarantee publication;What should deviations be?~Documented~Concealed~Called exact reproduction;What tests shape correctness?~Small known input~Only final score~Random prose"
+      ],
+      [
+        "Discrepancies, ablations and report",
+        "Investigate differences without forcing agreement.",
+        "Compare results under aligned metrics and assumptions. Differences may arise from randomness, versions, preprocessing or undocumented choices. Run targeted ablations and report uncertainty. Failure to reproduce a claim is not proof of misconduct.",
+        "Reported F1=.84; reproduced mean=.81 ± variability\nCheck split, averaging, seeds and preprocessing.",
+        "Investigate a reproduced score three percentage points below the paper.",
+        "Check metric definition and split, compare intermediate outputs, repeat seeds, vary one plausible factor and report unresolved differences.",
+        "What should be changed in an ablation?~One controlled factor~All settings at once~The published claim;Does disagreement prove misconduct?~No~Yes~Always if >1%;What must comparison align?~Metrics and evaluation protocol~Font size~Author names"
+      ]
+    ]
+  ],
+  [
+    "5.3",
+    "Collaborative engineering",
+    "https://docs.github.com/en/pull-requests",
+    [
+      [
+        "Team workflows and issue decomposition",
+        "Translate requirements into reviewable engineering tasks.",
+        "Define acceptance criteria, owners and dependencies. Keep issues small enough to review and use branches and pull requests for collaborative changes. Agree on interface contracts before parallel implementation. Track risks and decisions openly.",
+        "Issue: Add CSV validation\nAcceptance: reject missing score column; test invalid values;\nREADME documents schema.",
+        "Break a model API project into tasks for three engineers.",
+        "Assign schema/service, model adapter, and tests/deployment; agree contracts, integration checkpoints and shared test cases.",
+        "What makes acceptance criteria useful?~Observable testable outcomes~Vague ambition~Long task titles;Why agree contracts early?~Enable independent integration~Avoid all communication~Hide dependencies;Where track reviewable changes?~Pull requests~Private memory~Random chat only"
+      ],
+      [
+        "Review, communication and engineering decisions",
+        "Review changes for correctness and maintainability.",
+        "Code review checks behaviour, security, tests, clarity and compatibility. Give specific actionable feedback; separate blocking defects from preferences. Document tradeoffs with decision records. Respect maintainers' agreed process and avoid exposing secrets.",
+        "Review comment: Missing check for empty input in mean_score.\nPlease add a test and return None per contract.",
+        "Review a teammate's parser that returns zero for malformed values.",
+        "Explain conflation of invalid data and valid zero; request explicit rejection or documented null, plus tests.",
+        "What is actionable review feedback?~Specific issue and requested change~Personal criticism~Unexplained approval;Why record decisions?~Preserve tradeoffs and context~Avoid tests~Make code longer;Which issue is blocking?~Security or contract violation~Personal color preference~Spacing alone always"
+      ],
+      [
+        "Integration, delivery and retrospectives",
+        "Deliver collectively and learn from execution.",
+        "Integration tests verify boundaries; CI prevents incompatible changes from silently merging. Demonstrate acceptance criteria, record unresolved risks and release version. A retrospective identifies process improvements without assigning blame. Measure outcomes rather than activity alone.",
+        "Delivery checklist: integrated tests, release notes,\nowner, known issues, rollback, demo.",
+        "Run a release review for a team-built inference API.",
+        "Verify acceptance tests, docs and staged deployment; assign unresolved risks; record decisions and one improvement for next iteration.",
+        "What validates component boundaries?~Integration tests~Commit count~Profile image;What should a retrospective improve?~Team process and outcomes~Blame individuals~Hide failures;What should release notes include?~Changes and known limitations~Secrets~Only marketing"
+      ]
+    ]
+  ],
+  [
+    "5.4",
+    "Independent capstone",
+    "https://www.acm.org/publications/policies/artifact-review-and-badging-current",
+    [
+      [
+        "Proposal and feasibility",
+        "Define a bounded AI engineering project with measurable outcomes.",
+        "Specify user need, data access, constraints, baseline, evaluation, risks and milestones. Choose a problem that can be delivered with available hardware and time. Identify ethical and privacy constraints early. Avoid promising unvalidated capabilities.",
+        "Example: classify support tickets with anonymized permitted data.\nBaseline: majority class; target: held-out macro F1;\nConstraints: latency, privacy and compute budget.",
+        "Write a one-page project proposal with a baseline, metric, data plan and delivery scope.",
+        "Define task and users, permitted dataset, baseline, evaluation split, success threshold, risks, milestones and explicit exclusions.",
+        "What makes a capstone feasible?~Scope matched to resources~Largest possible model~No data plan;Why define baseline?~Assess added value~Guarantee success~Avoid validation;What should success criteria be?~Measurable~Only subjective~Undocumented"
+      ],
+      [
+        "Build, experiment and deploy",
+        "Deliver a tested model system with reproducible evidence.",
+        "Implement data pipeline, baseline and model; record experiments; expose a validated service or usable interface. Use tests, version control and reproducible environment. Assess held-out quality, latency, failure modes and safety. Deployment can be local if appropriate; do not claim production use without evidence.",
+        "Pipeline -> baseline -> experiment -> evaluation\n-> tested service -> release package -> demo",
+        "Build the proposed project and prepare a release checklist.",
+        "Provide repository, data instructions, experiment log, tests, evaluation table, runnable demo and risk controls; use staging or local deployment.",
+        "What is evidence of reproducibility?~Versioned code and runnable setup~Screenshot only~A claim without artifact;What evaluation should remain held out?~Final test data~Training labels~Hyperparameters;What if cloud deployment is infeasible?~Document and demonstrate local execution~Fabricate URL~Skip evidence"
+      ],
+      [
+        "Defense, portfolio and independent assessment",
+        "Demonstrate engineering competence through a reasoned defense.",
+        "Present problem, methods, alternatives, results, failure analysis and limitations. Explain why decisions were made, not just what tools were used. Provide artifact evidence and invite independent review. Verified mastery requires human or independently validated assessment, not merely course completion.",
+        "Defense rubric: correctness, reproducibility, evaluation,\narchitecture, responsible engineering, communication.",
+        "Prepare a 10-minute defense and an evidence bundle with a self-assessment against the rubric.",
+        "Show a live or recorded demo, repository, tests, results, limitations and next steps; distinguish self-assessment from independent verification.",
+        "What proves engineering competence most directly?~Working artifact and defensible evidence~Completion badge alone~Number of tools listed;Why discuss limitations?~Set honest scope and guide improvement~Undermine all work~Hide results;Who should verify mastery?~Independent qualified assessment or validated evidence~Self-clicked completion alone~A random score"
+      ]
+    ]
+  ]
+]
