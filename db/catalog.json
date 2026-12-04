@@ -1,0 +1,1437 @@
+{
+  "version": 1,
+  "divisions": [
+    {
+      "id": 1,
+      "title": "Engineering Foundations"
+    },
+    {
+      "id": 2,
+      "title": "Data & Machine Intelligence"
+    },
+    {
+      "id": 3,
+      "title": "Deep Learning & Model Development"
+    },
+    {
+      "id": 4,
+      "title": "Applied AI & Production Engineering"
+    },
+    {
+      "id": 5,
+      "title": "Research & Professional Engineering"
+    }
+  ],
+  "courses": [
+    {
+      "id": "1.1",
+      "division": 1,
+      "title": "Python Programming"
+    },
+    {
+      "id": "1.2",
+      "division": 1,
+      "title": "Software Engineering"
+    },
+    {
+      "id": "1.3",
+      "division": 1,
+      "title": "Mathematics for AI"
+    },
+    {
+      "id": "1.4",
+      "division": 1,
+      "title": "Computational Foundations"
+    },
+    {
+      "id": "2.1",
+      "division": 2,
+      "title": "Data engineering"
+    },
+    {
+      "id": "2.2",
+      "division": 2,
+      "title": "Numerical computing"
+    },
+    {
+      "id": "2.3",
+      "division": 2,
+      "title": "Classical machine learning"
+    },
+    {
+      "id": "2.4",
+      "division": 2,
+      "title": "Evaluation and optimisation"
+    },
+    {
+      "id": "3.1",
+      "division": 3,
+      "title": "Neural networks"
+    },
+    {
+      "id": "3.2",
+      "division": 3,
+      "title": "Computer vision"
+    },
+    {
+      "id": "3.3",
+      "division": 3,
+      "title": "Sequence models"
+    },
+    {
+      "id": "3.4",
+      "division": 3,
+      "title": "Transformers"
+    },
+    {
+      "id": "3.5",
+      "division": 3,
+      "title": "Training and fine-tuning"
+    },
+    {
+      "id": "4.1",
+      "division": 4,
+      "title": "Generative AI"
+    },
+    {
+      "id": "4.2",
+      "division": 4,
+      "title": "Retrieval-augmented generation"
+    },
+    {
+      "id": "4.3",
+      "division": 4,
+      "title": "Agents and multimodal systems"
+    },
+    {
+      "id": "4.4",
+      "division": 4,
+      "title": "Backend engineering"
+    },
+    {
+      "id": "4.5",
+      "division": 4,
+      "title": "MLOps, deployment and security"
+    },
+    {
+      "id": "5.1",
+      "division": 5,
+      "title": "Research methods"
+    },
+    {
+      "id": "5.2",
+      "division": 5,
+      "title": "Paper reproduction"
+    },
+    {
+      "id": "5.3",
+      "division": 5,
+      "title": "Collaborative engineering"
+    },
+    {
+      "id": "5.4",
+      "division": 5,
+      "title": "Independent capstone"
+    }
+  ],
+  "modules": [
+    {
+      "id": "lai-1-1-01",
+      "courseId": "1.1",
+      "position": 1,
+      "title": "Python essentials"
+    },
+    {
+      "id": "lai-1-1-02",
+      "courseId": "1.1",
+      "position": 2,
+      "title": "Data structures"
+    },
+    {
+      "id": "lai-1-1-03",
+      "courseId": "1.1",
+      "position": 3,
+      "title": "Functions"
+    },
+    {
+      "id": "lai-1-1-04",
+      "courseId": "1.1",
+      "position": 4,
+      "title": "Object-oriented programming"
+    },
+    {
+      "id": "lai-1-1-05",
+      "courseId": "1.1",
+      "position": 5,
+      "title": "Files and data formats"
+    },
+    {
+      "id": "lai-1-1-06",
+      "courseId": "1.1",
+      "position": 6,
+      "title": "Errors and debugging"
+    },
+    {
+      "id": "lai-1-1-07",
+      "courseId": "1.1",
+      "position": 7,
+      "title": "Python tools"
+    },
+    {
+      "id": "lai-1-2-01",
+      "courseId": "1.2",
+      "position": 1,
+      "title": "Version control"
+    },
+    {
+      "id": "lai-1-2-02",
+      "courseId": "1.2",
+      "position": 2,
+      "title": "Code quality"
+    },
+    {
+      "id": "lai-1-2-03",
+      "courseId": "1.2",
+      "position": 3,
+      "title": "Software testing"
+    },
+    {
+      "id": "lai-1-2-04",
+      "courseId": "1.2",
+      "position": 4,
+      "title": "APIs and networking"
+    },
+    {
+      "id": "lai-1-2-05",
+      "courseId": "1.2",
+      "position": 5,
+      "title": "Software architecture"
+    },
+    {
+      "id": "lai-1-2-06",
+      "courseId": "1.2",
+      "position": 6,
+      "title": "Security fundamentals"
+    },
+    {
+      "id": "lai-1-2-07",
+      "courseId": "1.2",
+      "position": 7,
+      "title": "Documentation"
+    },
+    {
+      "id": "lai-1-3-01",
+      "courseId": "1.3",
+      "position": 1,
+      "title": "Linear algebra"
+    },
+    {
+      "id": "lai-1-3-02",
+      "courseId": "1.3",
+      "position": 2,
+      "title": "Functions"
+    },
+    {
+      "id": "lai-1-3-03",
+      "courseId": "1.3",
+      "position": 3,
+      "title": "Calculus"
+    },
+    {
+      "id": "lai-1-3-04",
+      "courseId": "1.3",
+      "position": 4,
+      "title": "Probability"
+    },
+    {
+      "id": "lai-1-3-05",
+      "courseId": "1.3",
+      "position": 5,
+      "title": "Statistics"
+    },
+    {
+      "id": "lai-1-3-06",
+      "courseId": "1.3",
+      "position": 6,
+      "title": "Optimisation"
+    },
+    {
+      "id": "lai-1-4-01",
+      "courseId": "1.4",
+      "position": 1,
+      "title": "Algorithms"
+    },
+    {
+      "id": "lai-1-4-02",
+      "courseId": "1.4",
+      "position": 2,
+      "title": "Computational complexity"
+    },
+    {
+      "id": "lai-1-4-03",
+      "courseId": "1.4",
+      "position": 3,
+      "title": "Data structures"
+    },
+    {
+      "id": "lai-1-4-04",
+      "courseId": "1.4",
+      "position": 4,
+      "title": "Numerical computing"
+    },
+    {
+      "id": "lai-1-4-05",
+      "courseId": "1.4",
+      "position": 5,
+      "title": "Vectorisation"
+    },
+    {
+      "id": "lai-1-4-06",
+      "courseId": "1.4",
+      "position": 6,
+      "title": "Computing hardware"
+    },
+    {
+      "id": "lai-2-1-01",
+      "courseId": "2.1",
+      "position": 1,
+      "title": "Data ingestion and schemas"
+    },
+    {
+      "id": "lai-2-1-02",
+      "courseId": "2.1",
+      "position": 2,
+      "title": "Storage, SQL and pipelines"
+    },
+    {
+      "id": "lai-2-1-03",
+      "courseId": "2.1",
+      "position": 3,
+      "title": "Data quality and feature pipelines"
+    },
+    {
+      "id": "lai-2-2-01",
+      "courseId": "2.2",
+      "position": 1,
+      "title": "Arrays, shapes and broadcasting"
+    },
+    {
+      "id": "lai-2-2-02",
+      "courseId": "2.2",
+      "position": 2,
+      "title": "Linear algebra and stable computation"
+    },
+    {
+      "id": "lai-2-2-03",
+      "courseId": "2.2",
+      "position": 3,
+      "title": "Vectorised data analysis and profiling"
+    },
+    {
+      "id": "lai-2-3-01",
+      "courseId": "2.3",
+      "position": 1,
+      "title": "Supervised regression"
+    },
+    {
+      "id": "lai-2-3-02",
+      "courseId": "2.3",
+      "position": 2,
+      "title": "Classification and decision trees"
+    },
+    {
+      "id": "lai-2-3-03",
+      "courseId": "2.3",
+      "position": 3,
+      "title": "Unsupervised learning and pipelines"
+    },
+    {
+      "id": "lai-2-4-01",
+      "courseId": "2.4",
+      "position": 1,
+      "title": "Metrics and confusion matrices"
+    },
+    {
+      "id": "lai-2-4-02",
+      "courseId": "2.4",
+      "position": 2,
+      "title": "Validation, leakage and tuning"
+    },
+    {
+      "id": "lai-2-4-03",
+      "courseId": "2.4",
+      "position": 3,
+      "title": "Error analysis and model selection"
+    },
+    {
+      "id": "lai-3-1-01",
+      "courseId": "3.1",
+      "position": 1,
+      "title": "Neurons, layers and activations"
+    },
+    {
+      "id": "lai-3-1-02",
+      "courseId": "3.1",
+      "position": 2,
+      "title": "Loss, backpropagation and gradients"
+    },
+    {
+      "id": "lai-3-1-03",
+      "courseId": "3.1",
+      "position": 3,
+      "title": "Training loops and regularization"
+    },
+    {
+      "id": "lai-3-2-01",
+      "courseId": "3.2",
+      "position": 1,
+      "title": "Images and convolution"
+    },
+    {
+      "id": "lai-3-2-02",
+      "courseId": "3.2",
+      "position": 2,
+      "title": "Vision architectures and augmentation"
+    },
+    {
+      "id": "lai-3-2-03",
+      "courseId": "3.2",
+      "position": 3,
+      "title": "Detection, segmentation and evaluation"
+    },
+    {
+      "id": "lai-3-3-01",
+      "courseId": "3.3",
+      "position": 1,
+      "title": "Sequences, state and recurrent networks"
+    },
+    {
+      "id": "lai-3-3-02",
+      "courseId": "3.3",
+      "position": 2,
+      "title": "LSTM, GRU and temporal training"
+    },
+    {
+      "id": "lai-3-3-03",
+      "courseId": "3.3",
+      "position": 3,
+      "title": "Forecasting, decoding and sequence evaluation"
+    },
+    {
+      "id": "lai-3-4-01",
+      "courseId": "3.4",
+      "position": 1,
+      "title": "Attention and embeddings"
+    },
+    {
+      "id": "lai-3-4-02",
+      "courseId": "3.4",
+      "position": 2,
+      "title": "Transformer blocks and masking"
+    },
+    {
+      "id": "lai-3-4-03",
+      "courseId": "3.4",
+      "position": 3,
+      "title": "Tokenization, language modelling and decoding"
+    },
+    {
+      "id": "lai-3-5-01",
+      "courseId": "3.5",
+      "position": 1,
+      "title": "Training infrastructure and reproducibility"
+    },
+    {
+      "id": "lai-3-5-02",
+      "courseId": "3.5",
+      "position": 2,
+      "title": "Transfer learning and parameter-efficient adaptation"
+    },
+    {
+      "id": "lai-3-5-03",
+      "courseId": "3.5",
+      "position": 3,
+      "title": "Evaluation, checkpointing and safe release"
+    },
+    {
+      "id": "lai-4-1-01",
+      "courseId": "4.1",
+      "position": 1,
+      "title": "Language model applications and prompting"
+    },
+    {
+      "id": "lai-4-1-02",
+      "courseId": "4.1",
+      "position": 2,
+      "title": "Model integration, structured outputs and tools"
+    },
+    {
+      "id": "lai-4-1-03",
+      "courseId": "4.1",
+      "position": 3,
+      "title": "Generative evaluation, cost and safety"
+    },
+    {
+      "id": "lai-4-2-01",
+      "courseId": "4.2",
+      "position": 1,
+      "title": "Document ingestion and retrieval"
+    },
+    {
+      "id": "lai-4-2-02",
+      "courseId": "4.2",
+      "position": 2,
+      "title": "Embeddings, ranking and context assembly"
+    },
+    {
+      "id": "lai-4-2-03",
+      "courseId": "4.2",
+      "position": 3,
+      "title": "RAG evaluation and access control"
+    },
+    {
+      "id": "lai-4-3-01",
+      "courseId": "4.3",
+      "position": 1,
+      "title": "Agent loops, state and control"
+    },
+    {
+      "id": "lai-4-3-02",
+      "courseId": "4.3",
+      "position": 2,
+      "title": "Multimodal representation and pipelines"
+    },
+    {
+      "id": "lai-4-3-03",
+      "courseId": "4.3",
+      "position": 3,
+      "title": "Agent evaluation and human oversight"
+    },
+    {
+      "id": "lai-4-4-01",
+      "courseId": "4.4",
+      "position": 1,
+      "title": "API contracts and service design"
+    },
+    {
+      "id": "lai-4-4-02",
+      "courseId": "4.4",
+      "position": 2,
+      "title": "Persistence, queues and concurrency"
+    },
+    {
+      "id": "lai-4-4-03",
+      "courseId": "4.4",
+      "position": 3,
+      "title": "Authentication, observability and reliability"
+    },
+    {
+      "id": "lai-4-5-01",
+      "courseId": "4.5",
+      "position": 1,
+      "title": "Packaging, CI/CD and model serving"
+    },
+    {
+      "id": "lai-4-5-02",
+      "courseId": "4.5",
+      "position": 2,
+      "title": "Monitoring, drift and incident response"
+    },
+    {
+      "id": "lai-4-5-03",
+      "courseId": "4.5",
+      "position": 3,
+      "title": "Threat modelling and responsible deployment"
+    },
+    {
+      "id": "lai-5-1-01",
+      "courseId": "5.1",
+      "position": 1,
+      "title": "Problem framing and literature review"
+    },
+    {
+      "id": "lai-5-1-02",
+      "courseId": "5.1",
+      "position": 2,
+      "title": "Experimental design and uncertainty"
+    },
+    {
+      "id": "lai-5-1-03",
+      "courseId": "5.1",
+      "position": 3,
+      "title": "Research ethics, reporting and reproducibility"
+    },
+    {
+      "id": "lai-5-2-01",
+      "courseId": "5.2",
+      "position": 1,
+      "title": "Reading a paper and extracting claims"
+    },
+    {
+      "id": "lai-5-2-02",
+      "courseId": "5.2",
+      "position": 2,
+      "title": "Implementation and baseline reproduction"
+    },
+    {
+      "id": "lai-5-2-03",
+      "courseId": "5.2",
+      "position": 3,
+      "title": "Discrepancies, ablations and report"
+    },
+    {
+      "id": "lai-5-3-01",
+      "courseId": "5.3",
+      "position": 1,
+      "title": "Team workflows and issue decomposition"
+    },
+    {
+      "id": "lai-5-3-02",
+      "courseId": "5.3",
+      "position": 2,
+      "title": "Review, communication and engineering decisions"
+    },
+    {
+      "id": "lai-5-3-03",
+      "courseId": "5.3",
+      "position": 3,
+      "title": "Integration, delivery and retrospectives"
+    },
+    {
+      "id": "lai-5-4-01",
+      "courseId": "5.4",
+      "position": 1,
+      "title": "Proposal and feasibility"
+    },
+    {
+      "id": "lai-5-4-02",
+      "courseId": "5.4",
+      "position": 2,
+      "title": "Build, experiment and deploy"
+    },
+    {
+      "id": "lai-5-4-03",
+      "courseId": "5.4",
+      "position": 3,
+      "title": "Defense, portfolio and independent assessment"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lai-1-1-01-01",
+      "moduleId": "lai-1-1-01",
+      "position": 1,
+      "legacyIndex": 0,
+      "title": "Variables, objects and data types",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-01-02",
+      "moduleId": "lai-1-1-01",
+      "position": 2,
+      "legacyIndex": 1,
+      "title": "Operators and expressions",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-01-03",
+      "moduleId": "lai-1-1-01",
+      "position": 3,
+      "legacyIndex": 2,
+      "title": "Strings and type conversion",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-01-04",
+      "moduleId": "lai-1-1-01",
+      "position": 4,
+      "legacyIndex": 3,
+      "title": "Conditional statements",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-01-05",
+      "moduleId": "lai-1-1-01",
+      "position": 5,
+      "legacyIndex": 4,
+      "title": "Loops and iteration",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-02-01",
+      "moduleId": "lai-1-1-02",
+      "position": 1,
+      "legacyIndex": 5,
+      "title": "Lists and sequences",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-02-02",
+      "moduleId": "lai-1-1-02",
+      "position": 2,
+      "legacyIndex": 6,
+      "title": "Tuples, unpacking and records",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-02-03",
+      "moduleId": "lai-1-1-02",
+      "position": 3,
+      "legacyIndex": 7,
+      "title": "Dictionaries and structured data",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-02-04",
+      "moduleId": "lai-1-1-02",
+      "position": 4,
+      "legacyIndex": 8,
+      "title": "Sets and membership",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-02-05",
+      "moduleId": "lai-1-1-02",
+      "position": 5,
+      "legacyIndex": 9,
+      "title": "Comprehensions and nested collections",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-03-01",
+      "moduleId": "lai-1-1-03",
+      "position": 1,
+      "legacyIndex": 10,
+      "title": "Defining and calling functions",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-03-02",
+      "moduleId": "lai-1-1-03",
+      "position": 2,
+      "legacyIndex": 11,
+      "title": "Arguments, defaults and scope",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-03-03",
+      "moduleId": "lai-1-1-03",
+      "position": 3,
+      "legacyIndex": 12,
+      "title": "Higher-order functions and iteration",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-03-04",
+      "moduleId": "lai-1-1-03",
+      "position": 4,
+      "legacyIndex": 13,
+      "title": "Function design, annotations and tests",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-04-01",
+      "moduleId": "lai-1-1-04",
+      "position": 1,
+      "legacyIndex": 14,
+      "title": "Classes, instances and attributes",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-04-02",
+      "moduleId": "lai-1-1-04",
+      "position": 2,
+      "legacyIndex": 15,
+      "title": "Encapsulation and invariants",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-04-03",
+      "moduleId": "lai-1-1-04",
+      "position": 3,
+      "legacyIndex": 16,
+      "title": "Composition, inheritance and polymorphism",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-04-04",
+      "moduleId": "lai-1-1-04",
+      "position": 4,
+      "legacyIndex": 17,
+      "title": "Dataclasses and object design",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-05-01",
+      "moduleId": "lai-1-1-05",
+      "position": 1,
+      "legacyIndex": 18,
+      "title": "Paths, text files and context managers",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-05-02",
+      "moduleId": "lai-1-1-05",
+      "position": 2,
+      "legacyIndex": 19,
+      "title": "CSV and tabular data",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-05-03",
+      "moduleId": "lai-1-1-05",
+      "position": 3,
+      "legacyIndex": 20,
+      "title": "JSON and structured serialization",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-05-04",
+      "moduleId": "lai-1-1-05",
+      "position": 4,
+      "legacyIndex": 21,
+      "title": "Data ingestion and validation",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-06-01",
+      "moduleId": "lai-1-1-06",
+      "position": 1,
+      "legacyIndex": 22,
+      "title": "Exceptions and control flow",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-06-02",
+      "moduleId": "lai-1-1-06",
+      "position": 2,
+      "legacyIndex": 23,
+      "title": "Tracebacks and systematic debugging",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-06-03",
+      "moduleId": "lai-1-1-06",
+      "position": 3,
+      "legacyIndex": 24,
+      "title": "Logging, testing and reliability",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-07-01",
+      "moduleId": "lai-1-1-07",
+      "position": 1,
+      "legacyIndex": 25,
+      "title": "Modules, imports and packages",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-07-02",
+      "moduleId": "lai-1-1-07",
+      "position": 2,
+      "legacyIndex": 26,
+      "title": "Virtual environments and dependencies",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-07-03",
+      "moduleId": "lai-1-1-07",
+      "position": 3,
+      "legacyIndex": 27,
+      "title": "Command-line interfaces and configuration",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-1-07-04",
+      "moduleId": "lai-1-1-07",
+      "position": 4,
+      "legacyIndex": 28,
+      "title": "Engineering capstone: data processing toolkit",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-2-01-01",
+      "moduleId": "lai-1-2-01",
+      "position": 1,
+      "legacyIndex": 29,
+      "title": "Version control",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-2-02-01",
+      "moduleId": "lai-1-2-02",
+      "position": 1,
+      "legacyIndex": 30,
+      "title": "Code quality",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-2-03-01",
+      "moduleId": "lai-1-2-03",
+      "position": 1,
+      "legacyIndex": 31,
+      "title": "Software testing",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-2-04-01",
+      "moduleId": "lai-1-2-04",
+      "position": 1,
+      "legacyIndex": 32,
+      "title": "APIs and networking",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-2-05-01",
+      "moduleId": "lai-1-2-05",
+      "position": 1,
+      "legacyIndex": 33,
+      "title": "Software architecture",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-2-06-01",
+      "moduleId": "lai-1-2-06",
+      "position": 1,
+      "legacyIndex": 34,
+      "title": "Security fundamentals",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-2-07-01",
+      "moduleId": "lai-1-2-07",
+      "position": 1,
+      "legacyIndex": 35,
+      "title": "Documentation",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-3-01-01",
+      "moduleId": "lai-1-3-01",
+      "position": 1,
+      "legacyIndex": 36,
+      "title": "Linear algebra",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-3-02-01",
+      "moduleId": "lai-1-3-02",
+      "position": 1,
+      "legacyIndex": 37,
+      "title": "Functions",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-3-03-01",
+      "moduleId": "lai-1-3-03",
+      "position": 1,
+      "legacyIndex": 38,
+      "title": "Calculus",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-3-04-01",
+      "moduleId": "lai-1-3-04",
+      "position": 1,
+      "legacyIndex": 39,
+      "title": "Probability",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-3-05-01",
+      "moduleId": "lai-1-3-05",
+      "position": 1,
+      "legacyIndex": 40,
+      "title": "Statistics",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-3-06-01",
+      "moduleId": "lai-1-3-06",
+      "position": 1,
+      "legacyIndex": 41,
+      "title": "Optimisation",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-4-01-01",
+      "moduleId": "lai-1-4-01",
+      "position": 1,
+      "legacyIndex": 42,
+      "title": "Algorithms",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-4-02-01",
+      "moduleId": "lai-1-4-02",
+      "position": 1,
+      "legacyIndex": 43,
+      "title": "Computational complexity",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-4-03-01",
+      "moduleId": "lai-1-4-03",
+      "position": 1,
+      "legacyIndex": 44,
+      "title": "Data structures",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-4-04-01",
+      "moduleId": "lai-1-4-04",
+      "position": 1,
+      "legacyIndex": 45,
+      "title": "Numerical computing",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-4-05-01",
+      "moduleId": "lai-1-4-05",
+      "position": 1,
+      "legacyIndex": 46,
+      "title": "Vectorisation",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-1-4-06-01",
+      "moduleId": "lai-1-4-06",
+      "position": 1,
+      "legacyIndex": 47,
+      "title": "Computing hardware",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-1-01-01",
+      "moduleId": "lai-2-1-01",
+      "position": 1,
+      "legacyIndex": 48,
+      "title": "Data ingestion and schemas",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-1-02-01",
+      "moduleId": "lai-2-1-02",
+      "position": 1,
+      "legacyIndex": 49,
+      "title": "Storage, SQL and pipelines",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-1-03-01",
+      "moduleId": "lai-2-1-03",
+      "position": 1,
+      "legacyIndex": 50,
+      "title": "Data quality and feature pipelines",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-2-01-01",
+      "moduleId": "lai-2-2-01",
+      "position": 1,
+      "legacyIndex": 51,
+      "title": "Arrays, shapes and broadcasting",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-2-02-01",
+      "moduleId": "lai-2-2-02",
+      "position": 1,
+      "legacyIndex": 52,
+      "title": "Linear algebra and stable computation",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-2-03-01",
+      "moduleId": "lai-2-2-03",
+      "position": 1,
+      "legacyIndex": 53,
+      "title": "Vectorised data analysis and profiling",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-3-01-01",
+      "moduleId": "lai-2-3-01",
+      "position": 1,
+      "legacyIndex": 54,
+      "title": "Supervised regression",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-3-02-01",
+      "moduleId": "lai-2-3-02",
+      "position": 1,
+      "legacyIndex": 55,
+      "title": "Classification and decision trees",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-3-03-01",
+      "moduleId": "lai-2-3-03",
+      "position": 1,
+      "legacyIndex": 56,
+      "title": "Unsupervised learning and pipelines",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-4-01-01",
+      "moduleId": "lai-2-4-01",
+      "position": 1,
+      "legacyIndex": 57,
+      "title": "Metrics and confusion matrices",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-4-02-01",
+      "moduleId": "lai-2-4-02",
+      "position": 1,
+      "legacyIndex": 58,
+      "title": "Validation, leakage and tuning",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-2-4-03-01",
+      "moduleId": "lai-2-4-03",
+      "position": 1,
+      "legacyIndex": 59,
+      "title": "Error analysis and model selection",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-1-01-01",
+      "moduleId": "lai-3-1-01",
+      "position": 1,
+      "legacyIndex": 60,
+      "title": "Neurons, layers and activations",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-1-02-01",
+      "moduleId": "lai-3-1-02",
+      "position": 1,
+      "legacyIndex": 61,
+      "title": "Loss, backpropagation and gradients",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-1-03-01",
+      "moduleId": "lai-3-1-03",
+      "position": 1,
+      "legacyIndex": 62,
+      "title": "Training loops and regularization",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-2-01-01",
+      "moduleId": "lai-3-2-01",
+      "position": 1,
+      "legacyIndex": 63,
+      "title": "Images and convolution",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-2-02-01",
+      "moduleId": "lai-3-2-02",
+      "position": 1,
+      "legacyIndex": 64,
+      "title": "Vision architectures and augmentation",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-2-03-01",
+      "moduleId": "lai-3-2-03",
+      "position": 1,
+      "legacyIndex": 65,
+      "title": "Detection, segmentation and evaluation",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-3-01-01",
+      "moduleId": "lai-3-3-01",
+      "position": 1,
+      "legacyIndex": 66,
+      "title": "Sequences, state and recurrent networks",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-3-02-01",
+      "moduleId": "lai-3-3-02",
+      "position": 1,
+      "legacyIndex": 67,
+      "title": "LSTM, GRU and temporal training",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-3-03-01",
+      "moduleId": "lai-3-3-03",
+      "position": 1,
+      "legacyIndex": 68,
+      "title": "Forecasting, decoding and sequence evaluation",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-4-01-01",
+      "moduleId": "lai-3-4-01",
+      "position": 1,
+      "legacyIndex": 69,
+      "title": "Attention and embeddings",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-4-02-01",
+      "moduleId": "lai-3-4-02",
+      "position": 1,
+      "legacyIndex": 70,
+      "title": "Transformer blocks and masking",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-4-03-01",
+      "moduleId": "lai-3-4-03",
+      "position": 1,
+      "legacyIndex": 71,
+      "title": "Tokenization, language modelling and decoding",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-5-01-01",
+      "moduleId": "lai-3-5-01",
+      "position": 1,
+      "legacyIndex": 72,
+      "title": "Training infrastructure and reproducibility",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-5-02-01",
+      "moduleId": "lai-3-5-02",
+      "position": 1,
+      "legacyIndex": 73,
+      "title": "Transfer learning and parameter-efficient adaptation",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-3-5-03-01",
+      "moduleId": "lai-3-5-03",
+      "position": 1,
+      "legacyIndex": 74,
+      "title": "Evaluation, checkpointing and safe release",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-1-01-01",
+      "moduleId": "lai-4-1-01",
+      "position": 1,
+      "legacyIndex": 75,
+      "title": "Language model applications and prompting",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-1-02-01",
+      "moduleId": "lai-4-1-02",
+      "position": 1,
+      "legacyIndex": 76,
+      "title": "Model integration, structured outputs and tools",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-1-03-01",
+      "moduleId": "lai-4-1-03",
+      "position": 1,
+      "legacyIndex": 77,
+      "title": "Generative evaluation, cost and safety",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-2-01-01",
+      "moduleId": "lai-4-2-01",
+      "position": 1,
+      "legacyIndex": 78,
+      "title": "Document ingestion and retrieval",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-2-02-01",
+      "moduleId": "lai-4-2-02",
+      "position": 1,
+      "legacyIndex": 79,
+      "title": "Embeddings, ranking and context assembly",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-2-03-01",
+      "moduleId": "lai-4-2-03",
+      "position": 1,
+      "legacyIndex": 80,
+      "title": "RAG evaluation and access control",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-3-01-01",
+      "moduleId": "lai-4-3-01",
+      "position": 1,
+      "legacyIndex": 81,
+      "title": "Agent loops, state and control",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-3-02-01",
+      "moduleId": "lai-4-3-02",
+      "position": 1,
+      "legacyIndex": 82,
+      "title": "Multimodal representation and pipelines",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-3-03-01",
+      "moduleId": "lai-4-3-03",
+      "position": 1,
+      "legacyIndex": 83,
+      "title": "Agent evaluation and human oversight",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-4-01-01",
+      "moduleId": "lai-4-4-01",
+      "position": 1,
+      "legacyIndex": 84,
+      "title": "API contracts and service design",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-4-02-01",
+      "moduleId": "lai-4-4-02",
+      "position": 1,
+      "legacyIndex": 85,
+      "title": "Persistence, queues and concurrency",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-4-03-01",
+      "moduleId": "lai-4-4-03",
+      "position": 1,
+      "legacyIndex": 86,
+      "title": "Authentication, observability and reliability",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-5-01-01",
+      "moduleId": "lai-4-5-01",
+      "position": 1,
+      "legacyIndex": 87,
+      "title": "Packaging, CI/CD and model serving",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-5-02-01",
+      "moduleId": "lai-4-5-02",
+      "position": 1,
+      "legacyIndex": 88,
+      "title": "Monitoring, drift and incident response",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-4-5-03-01",
+      "moduleId": "lai-4-5-03",
+      "position": 1,
+      "legacyIndex": 89,
+      "title": "Threat modelling and responsible deployment",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-1-01-01",
+      "moduleId": "lai-5-1-01",
+      "position": 1,
+      "legacyIndex": 90,
+      "title": "Problem framing and literature review",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-1-02-01",
+      "moduleId": "lai-5-1-02",
+      "position": 1,
+      "legacyIndex": 91,
+      "title": "Experimental design and uncertainty",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-1-03-01",
+      "moduleId": "lai-5-1-03",
+      "position": 1,
+      "legacyIndex": 92,
+      "title": "Research ethics, reporting and reproducibility",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-2-01-01",
+      "moduleId": "lai-5-2-01",
+      "position": 1,
+      "legacyIndex": 93,
+      "title": "Reading a paper and extracting claims",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-2-02-01",
+      "moduleId": "lai-5-2-02",
+      "position": 1,
+      "legacyIndex": 94,
+      "title": "Implementation and baseline reproduction",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-2-03-01",
+      "moduleId": "lai-5-2-03",
+      "position": 1,
+      "legacyIndex": 95,
+      "title": "Discrepancies, ablations and report",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-3-01-01",
+      "moduleId": "lai-5-3-01",
+      "position": 1,
+      "legacyIndex": 96,
+      "title": "Team workflows and issue decomposition",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-3-02-01",
+      "moduleId": "lai-5-3-02",
+      "position": 1,
+      "legacyIndex": 97,
+      "title": "Review, communication and engineering decisions",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-3-03-01",
+      "moduleId": "lai-5-3-03",
+      "position": 1,
+      "legacyIndex": 98,
+      "title": "Integration, delivery and retrospectives",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-4-01-01",
+      "moduleId": "lai-5-4-01",
+      "position": 1,
+      "legacyIndex": 99,
+      "title": "Proposal and feasibility",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-4-02-01",
+      "moduleId": "lai-5-4-02",
+      "position": 1,
+      "legacyIndex": 100,
+      "title": "Build, experiment and deploy",
+      "questionCount": 3
+    },
+    {
+      "id": "lai-5-4-03-01",
+      "moduleId": "lai-5-4-03",
+      "position": 1,
+      "legacyIndex": 101,
+      "title": "Defense, portfolio and independent assessment",
+      "questionCount": 3
+    }
+  ]
+}
