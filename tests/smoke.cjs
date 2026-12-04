@@ -30,7 +30,8 @@ const server=http.createServer((req,res)=>{
   assert(formBox && brandBox,'Missing auth layout');
   if(viewport.width<=900){
    assert(formBox.y < brandBox.y,'Mobile auth form must come before the brand illustration');
-   assert(formBox.width >= viewport.width-60,'Mobile form is unnecessarily narrow');
+   assert(formBox.width >= Math.min(viewport.width,520)-60,'Mobile form is unnecessarily narrow');
+   assert(formBox.width <= 520,'Tablet form must have a readable maximum width');
   }else{
    assert(brandBox.x < formBox.x,'Desktop editorial split must remain intact');
   }
