@@ -1,0 +1,308 @@
+[
+  [
+    "2.1",
+    "Data engineering",
+    "https://docs.python.org/3/library/",
+    [
+      [
+        "Data ingestion and schemas",
+        "Design reliable paths from raw inputs to typed records.",
+        "Batch ingestion processes bounded datasets; streaming ingestion consumes ongoing events. Schemas define required fields, types and constraints. Validate at the boundary, quarantine rejected records, and preserve source identity and ingestion timestamps.",
+        "Event contract: {event_id:str, event_time:UTC timestamp, value:float}\nReject missing IDs; retain raw input separately.",
+        "Design ingestion for hourly sensor CSVs with duplicate IDs and malformed values.",
+        "Validate schema, deduplicate by stable event ID, record rejected rows and source paths, then write validated batches.",
+        "What identifies repeated events?~Stable event ID~Row position alone~Random label;Where validate data?~At ingestion boundaries~Only after model training~Never;What is streaming?~Processing ongoing events~A fixed static batch~Sorting a table"
+      ],
+      [
+        "Storage, SQL and pipelines",
+        "Transform datasets reproducibly with explicit data contracts.",
+        "Relational tables support joins and grouped queries. Columnar files such as Parquet suit analytic scans. A pipeline should be idempotent when rerun for the same partition. Track lineage and avoid using future information in features.",
+        "SELECT sensor_id, AVG(value) AS mean_value\nFROM readings\nWHERE value IS NOT NULL\nGROUP BY sensor_id;",
+        "Build daily aggregates from readings without duplicating output on reruns.",
+        "Partition by day, validate input, replace that day's output atomically, and record source versions.",
+        "What does GROUP BY enable?~Grouped aggregation~Network encryption~Model deployment;What means idempotent?~Rerun gives equivalent intended result~Each run duplicates rows~Never fails;Why track lineage?~Know where derived data came from~Hide data sources~Increase number of rows"
+      ],
+      [
+        "Data quality and feature pipelines",
+        "Prevent corrupted features and leakage.",
+        "Fit preprocessing only on training data, then apply the same fitted transformation elsewhere. Check ranges, nulls, duplicates and distribution shifts. Feature stores can coordinate online and offline feature definitions; they do not remove the need for point-in-time correctness.",
+        "Training mean=10, std=2\nValidation value=14 -> (14-10)/2=2\nDo not refit using validation statistics.",
+        "Define quality checks for transaction features before training and serving.",
+        "Specify ranges, null thresholds, timestamp cutoffs, unique keys, train-only fitted transforms, and alerts for drift.",
+        "Where fit preprocessing?~Training partition~Combined train and test~Test only;Why use timestamp cutoffs?~Avoid future leakage~Make dates prettier~Remove all outliers;What does drift mean?~Distribution change~Guaranteed model failure~Data encryption"
+      ]
+    ]
+  ],
+  [
+    "2.2",
+    "Numerical computing",
+    "https://numpy.org/doc/stable/user/",
+    [
+      [
+        "Arrays, shapes and broadcasting",
+        "Use NumPy arrays as numerical building blocks.",
+        "An ndarray stores homogeneous elements with a shape and dtype. Axes describe dimensions. Broadcasting aligns trailing dimensions; dimensions must match or be one. Slices may share memory, unlike an explicit copy.",
+        "import numpy as np\nX=np.array([[1,2],[3,4]])\nprint(X.mean(axis=0))  # [2.,3.]",
+        "Compute column means and center a 3×2 array.",
+        "mu=X.mean(axis=0); centered=X-mu. Confirm centered.mean(axis=0) is near zero.",
+        "What is axis=0 mean in a 2D array?~Mean down rows per column~Mean across columns per row~Scalar always;Which allocates independent data?~X.copy()~X[:] always~Y=X;Broadcast shapes?~(3,2) and (2,)~(3,2) and (3,)~(3,2) and (4,)"
+      ],
+      [
+        "Linear algebra and stable computation",
+        "Solve numerical systems without avoidable instability.",
+        "Use a linear solver instead of explicitly inverting a matrix for Ax=b. Least squares fits overdetermined systems; singular values describe conditioning. ill-conditioned problems amplify errors. Standardize appropriate features and check residuals.",
+        "import numpy as np\nA=np.array([[2.,1.],[1.,3.]])\nb=np.array([5.,5.])\nx=np.linalg.solve(A,b)\nprint(x)  # [2.,1.]",
+        "Solve [[3,1],[1,2]]x=[7,4] and inspect residual.",
+        "x=[2,1]. Compute A@x-b and check its norm is near zero.",
+        "Preferred Ax=b method?~solve(A,b)~Explicit inverse always~Elementwise divide;Ill-conditioning amplifies?~Input perturbations~Number of labels~File size;Residual is?~Ax-b~A+x+b~x/b"
+      ],
+      [
+        "Vectorised data analysis and profiling",
+        "Measure performance and memory tradeoffs.",
+        "Use array reductions and masks instead of unnecessary Python loops. Vectorisation can create temporary arrays. Profile representative workloads with time.perf_counter and inspect dtype and array size. Avoid benchmarks that include unrelated initialization.",
+        "import numpy as np\nx=np.array([1.,2.,3.,4.])\nprint(x[x>2].mean())  # 3.5",
+        "Benchmark summing squares using a loop and an array operation for the same data.",
+        "Precreate inputs; repeat timings; compare results with allclose and report memory tradeoffs.",
+        "What is a boolean mask?~Array of selection conditions~A sorting algorithm~A file format;What should benchmark isolate?~Target computation~Random setup cost only~Network delay;When compare computed floats?~Tolerance when appropriate~Identity operator~String length"
+      ]
+    ]
+  ],
+  [
+    "2.3",
+    "Classical machine learning",
+    "https://scikit-learn.org/stable/user_guide.html",
+    [
+      [
+        "Supervised regression",
+        "Learn a mapping to continuous targets.",
+        "Linear regression estimates coefficients minimizing squared residuals. Split data before fitting. Mean squared error averages squared deviations, emphasizing large errors. A baseline such as training mean helps judge usefulness.",
+        "y=[2,4,6], predicted=[3,4,5]\nMSE=(1+0+1)/3=2/3",
+        "Fit a line to x=[1,2,3], y=[2,4,6] and predict at x=4.",
+        "Slope 2, intercept 0, prediction 8. Real evaluation needs held-out observations.",
+        "Regression predicts?~Continuous target~Only class labels~File format;MSE of errors [1,0,-1]?~2/3~0~2;Why use a baseline?~Compare incremental value~Guarantee accuracy~Avoid splitting"
+      ],
+      [
+        "Classification and decision trees",
+        "Predict categories and reason about tradeoffs.",
+        "Logistic regression maps a linear score through a sigmoid to a binary probability estimate. Trees recursively partition features; unconstrained trees may overfit. A threshold converts probabilities to decisions. Calibration and class imbalance matter.",
+        "p=1/(1+exp(-z)); z=0 -> p=0.5\nThreshold=0.7; p=0.6 -> negative",
+        "Compare a linear classifier and a decision tree on a held-out split using precision and recall.",
+        "Fit each on training only; evaluate same split, report confusion matrix, threshold and limitations.",
+        "Sigmoid at zero?~0.5~0~1;What may a deep unconstrained tree do?~Overfit~Always underfit~Guarantee calibration;What changes predicted classes?~Decision threshold~File name~Random display color"
+      ],
+      [
+        "Unsupervised learning and pipelines",
+        "Discover structure and combine preprocessing with estimators.",
+        "K-means alternates nearest-centroid assignment and centroid updates; it depends on scale, k and initialization. PCA projects onto orthogonal directions of maximum variance after centering. Fit transforms within a training pipeline, not before a split.",
+        "Points [0,2,8,10], centers [0,10]\nAssignments [0,2] and [8,10]; new centers 1 and 9.",
+        "Perform one k-means iteration for [1,3,9,11] with centers [2,10].",
+        "Nearest clusters [1,3] and [9,11]; means remain 2 and 10.",
+        "K-means center update?~Mean of assigned points~Maximum label~Random string;PCA directions maximize?~Projected variance~Class count~Prediction threshold;Where fit scalers?~Inside training pipeline~Entire dataset including test~Only test"
+      ]
+    ]
+  ],
+  [
+    "2.4",
+    "Evaluation and optimisation",
+    "https://scikit-learn.org/stable/modules/model_evaluation.html",
+    [
+      [
+        "Metrics and confusion matrices",
+        "Choose metrics that reflect errors and costs.",
+        "For binary classification precision=TP/(TP+FP); recall=TP/(TP+FN); F1 is harmonic mean. Accuracy can mislead under imbalance. For regression consider MAE, RMSE and baseline performance. State averaging conventions.",
+        "TP=8, FP=2, FN=4, TN=86\nPrecision=.8; recall=8/12=.667; accuracy=.94",
+        "For TP=6, FP=3, FN=2, TN=9 compute precision, recall and F1.",
+        "Precision 2/3; recall 3/4; F1=12/17≈0.706.",
+        "Precision denominator?~TP+FP~TP+FN~TN+FN;Recall denominator?~TP+FN~TP+FP~All observations;F1 combines?~Precision and recall~Mean and variance~Training and test sizes"
+      ],
+      [
+        "Validation, leakage and tuning",
+        "Estimate generalization without contaminating held-out evaluation.",
+        "Use a validation set or cross-validation for hyperparameter selection. Keep final test data untouched until selection is complete. Grouped or chronological splits may be needed for related observations or temporal data. Leakage includes transformations fit on all data.",
+        "Train folds -> fit scaler and model\nValidation fold -> transform then score\nFinal test -> evaluate once after selection",
+        "Design a split for repeated measurements from 100 patients.",
+        "Group by patient to prevent overlap. Tune using grouped validation on training patients; reserve test patients.",
+        "Where tune hyperparameters?~Validation folds~Final test repeatedly~All labels after deployment;Why group by patient?~Avoid related-observation leakage~Increase feature count~Guarantee balance;What should test data estimate?~Held-out generalization~Training loss only~Learning rate"
+      ],
+      [
+        "Error analysis and model selection",
+        "Diagnose failures and compare improvements fairly.",
+        "Inspect errors by relevant slices, compare baseline, measure uncertainty and document tradeoffs. Calibration checks probability estimates. Threshold choice depends on costs. Compare models with consistent data, metrics and seeds; avoid overclaiming small differences.",
+        "Cost = 5×FN + 1×FP\nA: FN=4,FP=3 -> 23\nB: FN=2,FP=8 -> 18",
+        "Choose between A and B when missed positives cost five times false alarms.",
+        "B has lower specified cost (18 vs 23); also examine uncertainty and operational constraints.",
+        "What is error slicing?~Inspect errors by meaningful subgroup~Delete hard samples~Sort file names;What does calibration assess?~Agreement of predicted probabilities with frequencies~Number of layers~Disk latency;Which comparison is fairer?~Same held-out evaluation~Different arbitrary splits~Only training scores"
+      ]
+    ]
+  ],
+  [
+    "3.1",
+    "Neural networks",
+    "https://www.deeplearningbook.org/",
+    [
+      [
+        "Neurons, layers and activations",
+        "Construct differentiable nonlinear models.",
+        "A neuron computes z=w·x+b, then a(z). ReLU=max(0,z); sigmoid maps to (0,1). Stacking linear layers without nonlinearities collapses to an affine map. Output activation must match the task and loss.",
+        "x=[2,-1], w=[3,4], b=1\nz=6-4+1=3; ReLU(z)=3",
+        "Compute two ReLU outputs for x=[1,2], weights [1,-2] and [2,1], both bias 0.",
+        "Preactivations -3 and 4; outputs 0 and 4.",
+        "ReLU(-3)?~0~-3~3;Why use nonlinearities?~Express nonlinear mappings~Make layers linear~Avoid training;What is bias?~Additive offset~Batch size~Gradient"
+      ],
+      [
+        "Loss, backpropagation and gradients",
+        "Differentiate an objective through a computational graph.",
+        "Forward pass computes predictions and loss. Backpropagation applies the chain rule in reverse to compute parameter gradients. The optimizer uses gradients to update parameters. Gradients are not the same as parameter values.",
+        "y_hat=w*x; L=(y_hat-y)^2\nx=2,y=6,w=1 -> L=16\n∂L/∂w=2(2-6)×2=-16",
+        "Compute a descent update for the worked example with η=.05.",
+        "w_new=1-.05×(-16)=1.8. New prediction 3.6; loss 5.76.",
+        "Backprop uses?~Chain rule~Binary search~Data sorting;Optimizer consumes?~Gradients~Only raw labels~File names;Gradient in example?~-16~16~4"
+      ],
+      [
+        "Training loops and regularization",
+        "Train a network and diagnose learning behaviour.",
+        "Mini-batches estimate gradients. Separate training and validation modes; dropout randomly masks activations during training and is normally disabled at evaluation. Weight decay constrains parameters; early stopping uses validation performance. Save a reproducible checkpoint.",
+        "Typical loop:\nmodel.train(); optimizer.zero_grad()\nloss = loss_fn(model(x), y)\nloss.backward(); optimizer.step()\n# evaluate with model.eval() and no_grad",
+        "Explain a run with falling training loss but rising validation loss.",
+        "Possible overfitting; inspect split, use validation-selected early stopping or regularization and compare against a baseline.",
+        "What happens before backward in a typical PyTorch loop?~Clear previous gradients~Delete model~Run test tuning;Dropout during evaluation normally?~Disabled~Increased~Always random;What suggests overfitting?~Train improves while validation worsens~Both improve~Both identical always"
+      ]
+    ]
+  ],
+  [
+    "3.2",
+    "Computer vision",
+    "https://pytorch.org/tutorials/",
+    [
+      [
+        "Images and convolution",
+        "Represent spatial structure and local feature extraction.",
+        "Images are tensors with height, width and channels. Convolution applies learned kernels at spatial positions with shared weights. Stride controls movement, padding controls borders. For dilation 1 output size=floor((N+2P-K)/S)+1.",
+        "Input 32×32; kernel 3; pad 1; stride 2\nOutput floor((32+2-3)/2)+1=16",
+        "Calculate spatial output for 28×28, kernel 5, stride 1, no padding.",
+        "24×24. Channels depend on number of output filters.",
+        "What shares weights across positions?~Convolution~Fully independent pixel models~Label encoding;Output for 28,k5,p0,s1?~24~28~23;What controls step size?~Stride~Bias~Learning rate"
+      ],
+      [
+        "Vision architectures and augmentation",
+        "Build image classifiers using spatial features.",
+        "CNNs stack convolutions, nonlinearities and downsampling. Residual connections help gradients flow. Augmentation should preserve labels and be applied only appropriately to training data. Normalize consistently; evaluate on separate unaugmented or deliberately specified test inputs.",
+        "Pipeline: image -> resize -> tensor -> normalize\nTrain-only random crop/flip if label preserving\nCNN -> logits -> cross entropy",
+        "Design augmentations for handwritten digits and explain why arbitrary rotations can be problematic.",
+        "Small shifts/rotations may preserve digits; large rotations can change meaning (6/9). Validate augmentation assumptions.",
+        "What can residual links help?~Gradient flow~Data encryption~File naming;Where random train augmentation normally applies?~Training data~All test data arbitrarily~Labels only;Why avoid arbitrary flips?~May change label semantics~Always slows hardware~Removes all noise"
+      ],
+      [
+        "Detection, segmentation and evaluation",
+        "Distinguish classification from spatial prediction.",
+        "Detection predicts class and bounding boxes; segmentation predicts pixel-level labels. IoU measures intersection divided by union. mAP summarizes detection precision-recall under a specified matching protocol. Split by scene/source to reduce correlated leakage.",
+        "Box intersection=30, union=50\nIoU=30/50=0.6",
+        "Compute IoU for areas A=40, B=50, intersection=20.",
+        "Union=40+50-20=70; IoU=20/70≈0.286.",
+        "Segmentation predicts?~Pixel labels~Only image label~Audio tokens;IoU denominator?~Union~Intersection~Area A only;Why split by scene?~Reduce correlated leakage~Increase resolution~Guarantee perfect AP"
+      ]
+    ]
+  ],
+  [
+    "3.3",
+    "Sequence models",
+    "https://pytorch.org/docs/stable/nn.html",
+    [
+      [
+        "Sequences, state and recurrent networks",
+        "Model ordered observations with shared transitions.",
+        "A recurrent network updates hidden state h_t=f(Wx_t+Uh_{t-1}+b). It shares parameters across time. Sequence order matters; masking handles padded positions. Long dependencies may be hard to learn because of vanishing/exploding gradients.",
+        "h_0=0; h_t=.5*h_(t-1)+x_t\nx=[2,4] -> h=[2,5]",
+        "Compute recurrence for [2,4,1] using the worked equation.",
+        "States 2,5,3.5.",
+        "RNN shares weights across?~Time steps~All unrelated tasks~Labels only;What is hidden state?~Representation of preceding context~Learning rate~File path;Why mask padding?~Ignore artificial positions~Add labels~Increase sequence length"
+      ],
+      [
+        "LSTM, GRU and temporal training",
+        "Retain relevant context and train on sequences.",
+        "Gated recurrent units regulate state updates. LSTMs include cell state and input, forget, output gates; GRUs combine related gating mechanisms. Truncated backpropagation limits history for gradient computation. Avoid random splits that reveal future observations.",
+        "Forget gate near 1 -> retain more cell state\nForget gate near 0 -> discard more previous state",
+        "Design training and validation windows for daily sensor forecasting.",
+        "Use chronological train/validation/test blocks; construct windows using past observations only; fit normalization on train.",
+        "What helps control retained memory in LSTM?~Forget gate~Output file~Batch label;What limits gradient history?~Truncated backpropagation~Sorting~One-hot encoding;How split forecasting data?~Chronologically~Future mixed into train~Test used for scaler"
+      ],
+      [
+        "Forecasting, decoding and sequence evaluation",
+        "Evaluate temporal prediction under realistic conditions.",
+        "One-step forecasts predict next values; multi-step recursive forecasts feed predictions back and may accumulate errors. Teacher forcing supplies ground truth during training, unlike free-running inference. Evaluate against naive persistence and report horizon-specific errors.",
+        "True=[10,12,14], predicted=[9,11,16]\nMAE=(1+1+2)/3=4/3",
+        "Compare persistence and a model for next-day forecasts across several horizons.",
+        "Use identical chronological test windows; compute MAE per horizon and compare to last observed value baseline.",
+        "What is persistence baseline?~Predict last observed value~Random future label~Perfect oracle;Teacher forcing uses?~Ground-truth prior tokens in training~Only generated tokens~No inputs;Why report horizon?~Errors can grow with forecast distance~All horizons identical~Avoid metrics"
+      ]
+    ]
+  ],
+  [
+    "3.4",
+    "Transformers",
+    "https://arxiv.org/abs/1706.03762",
+    [
+      [
+        "Attention and embeddings",
+        "Understand token representations and contextual weighting.",
+        "Tokens map to embeddings. Scaled dot-product attention computes softmax(QKᵀ/√d_k)V. Softmax produces nonnegative row weights summing to one. Position information supplies order that plain self-attention lacks.",
+        "q·k scores=[0,0]\nsoftmax -> [.5,.5]\nvalues=[2,6] -> weighted output 4",
+        "For attention weights [.25,.75] and values [4,8], compute output.",
+        "0.25×4+0.75×8=7.",
+        "What sums to one in attention?~Softmax weights per query~All embeddings globally~Raw logits;Why divide by sqrt(d_k)?~Control dot-product scale~Remove tokens~Increase vocabulary;Weighted output for example?~7~12~4"
+      ],
+      [
+        "Transformer blocks and masking",
+        "Compose attention, feed-forward layers and residual paths.",
+        "A transformer block combines attention, positionwise feed-forward networks, residual connections and normalization (ordering varies). Causal masks prevent decoder positions from attending to later tokens. Padding masks exclude padded keys. Full attention has quadratic sequence-length score storage.",
+        "For causal attention at token 3:\nMay attend positions 1,2,3; not 4 or later.",
+        "Sketch a 4-token causal attention mask.",
+        "Lower triangular allowed entries, including diagonal; upper triangle masked before softmax.",
+        "Causal mask blocks?~Future positions~All past positions~All tokens;Full attention scores for n tokens scale?~O(n²)~O(log n)~O(1);Why residual connections?~Support information and gradient flow~Encrypt embeddings~Remove all parameters"
+      ],
+      [
+        "Tokenization, language modelling and decoding",
+        "Connect next-token objectives to inference behaviour.",
+        "Tokenization maps text to token IDs; vocabulary pieces are not always words. Autoregressive training predicts next tokens from prefixes using cross entropy. Greedy decoding picks the highest probability; sampling varies outputs using temperature and probability truncation. Evaluate on appropriate held-out tasks.",
+        "Probabilities [0.7,0.2,0.1]\nGreedy picks first token; sampling may pick others.\nTemperature changes logits before softmax.",
+        "Explain why a fluent generated answer can still be incorrect.",
+        "Next-token likelihood is not truth verification; validate claims using evidence and task-specific checks.",
+        "What does greedy choose?~Highest probability token~Always random token~All tokens;Temperature scales?~Logits before softmax~Number of layers~Dataset labels;Does fluency guarantee truth?~No~Yes~Only greedy"
+      ]
+    ]
+  ],
+  [
+    "3.5",
+    "Training and fine-tuning",
+    "https://huggingface.co/learn",
+    [
+      [
+        "Training infrastructure and reproducibility",
+        "Set up repeatable model training experiments.",
+        "Record dataset versions, code commit, seeds, hyperparameters, environment and hardware. Checkpoints include model and optimizer state when resuming. Mixed precision reduces memory and may improve throughput; monitor numerical stability. Determinism can depend on hardware and operations.",
+        "Experiment record: commit, data hash, seed, lr, batch size,\nvalidation metric, framework version, checkpoint path.",
+        "Create an experiment manifest comparing two learning rates.",
+        "Keep data split, architecture and budget fixed; log seeds, settings, validation results and checkpoints.",
+        "What is needed for exact-ish resume?~Model and optimizer state~Logo only~Only training accuracy;Why record seeds?~Support reproducibility~Guarantee all hardware deterministic~Hide data;Mixed precision may reduce?~Memory use~Data size always~Number of classes"
+      ],
+      [
+        "Transfer learning and parameter-efficient adaptation",
+        "Adapt pretrained representations to a target task.",
+        "Feature extraction freezes a pretrained backbone and trains a head. Full fine-tuning updates all selected weights. LoRA learns low-rank updates to selected weight matrices while base weights are typically frozen. Compare adaptation methods under matched validation and compute budgets.",
+        "W' = W + B A\nW: d_out×d_in; B: d_out×r; A: r×d_in\nTrain B,A with small rank r.",
+        "For W 1024×1024 and rank 8, calculate LoRA factors' parameter count.",
+        "1024×8 + 8×1024=16,384 vs 1,048,576 base matrix parameters (ignoring other terms).",
+        "LoRA learns?~Low-rank update factors~Entire dataset only~A fixed random output;What is feature extraction?~Frozen backbone plus trained head~Train from scratch always~Delete pretrained weights;Choose method using?~Validation and resource budget~Trend alone~Model name"
+      ],
+      [
+        "Evaluation, checkpointing and safe release",
+        "Validate adapted models before deployment.",
+        "Compare base and tuned model on target and regression tasks. Detect overfitting, data contamination and memorization risk. Use evaluation sets separate from training; track quality, latency, cost and safety. Maintain versioned rollback artifacts.",
+        "Release gate:\nTarget metric >= baseline; regression tolerances met;\nlatency and safety checks pass; rollback checkpoint available.",
+        "Design a release gate for a fine-tuned support model.",
+        "Use held-out realistic queries, measure factuality and refusals, check privacy leakage and latency, compare baseline, keep rollback.",
+        "Why regression tests?~Catch degradation on existing capabilities~Guarantee higher speed~Train on test;What enables rollback?~Versioned prior artifacts~Deleting checkpoints~Untracked settings;What is contamination?~Evaluation material leaking into training~A GPU driver~A chart color"
+      ]
+    ]
+  ]
+]
