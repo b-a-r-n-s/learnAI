@@ -14,6 +14,10 @@
   <meta name="twitter:title" content="learnAI — AI Engineering Workspace">
   <meta name="twitter:description" content="A practical 5-division, 102-lesson AI engineering curriculum with live in-browser Python practice.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="learnAI">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -31,7 +35,7 @@
       <div>
         <div class="access-caption">AI engineering / self-paced</div>
         <h1>Understand.<br> Build.<br> <em>Engineer.</em></h1>
-        <p>Work through 102 structured lessons, run Python right in the browser, and build production AI systems.</p>
+        <p>Work through 102 structured lessons, run Python &amp; NumPy right in the browser, build 5 division capstones, and export your engineering portfolio.</p>
       </div>
       <svg class="access-figure" viewBox="0 0 520 260" fill="none" aria-hidden="true">
         <defs>
@@ -63,7 +67,7 @@
           <text x="12" y="32" fill="#b7e9c9" font-size="12">f(x) → ŷ</text>
         </g>
       </svg>
-      <div class="access-index"><span>01 — Foundations</span><span>22 Courses · 102 Lessons</span><span>05 — Research</span></div>
+      <div class="access-index"><span>01 — Foundations</span><span>22 Courses · 102 Lessons · 5 Capstones</span><span>05 — Research</span></div>
     </section>
     <section class="access-form-side" aria-labelledby="accessTitle">
       <p class="access-kicker" id="accessStep">01 / ACCOUNT</p>
@@ -80,25 +84,99 @@
         <button id="accessSubmit" class="access-primary" type="submit">Create account</button>
       </form>
       <div class="access-switch"><span id="switchCopy">Already registered?</span><button id="switchMode" type="button" class="access-link">Sign in</button><button id="resendCode" type="button" class="access-link" hidden>Resend code</button></div>
-      <p class="access-note" id="accessNote">One sample lesson is available without an account.</p>
+      <p class="access-note" id="accessNote">Try an interactive sample lesson and gradient descent lab without an account.</p>
     </section>
   </div>
   <section class="access-preview" id="previewScreen" hidden>
-    <div class="access-caption">Sample lesson / Python essentials</div>
+    <div class="preview-top">
+      <div class="access-caption">Interactive preview / Sample lesson 1.1</div>
+      <button class="access-link" id="previewBack" type="button">← Back to sign in</button>
+    </div>
     <h1>Variables, objects and data types</h1>
-    <p>Python variables are names that refer to objects. When you assign a value to a name, Python binds that name to the object. The object's type determines the operations it supports.</p>
-    <pre><code>epochs = 10
-previous_epochs = epochs
-epochs = 20
+    <p>Python variables are names that refer to objects. When you assign a value to a name, Python binds that name to the object. Rebinding one name never mutates an immutable integer referenced elsewhere—a mental model that prevents subtle bugs when handling tensors and model configs.</p>
 
-print(previous_epochs)  # 10
-print(epochs)           # 20</code></pre>
-    <p>Reassigning <code>epochs</code> changes which object that name refers to. It does not change the original integer referenced by <code>previous_epochs</code>. This distinction becomes important when you work with mutable objects, arrays and model parameters.</p>
+    <div class="preview-card" aria-label="Interactive Python binding trace">
+      <div class="preview-card-head">
+        <div>
+          <span class="preview-badge">01 / LIVE EXECUTION TRACE</span>
+          <h3>Step through name binding in memory</h3>
+        </div>
+        <span class="preview-step-pill" id="prevLabStep">Step 1 / 3</span>
+      </div>
+      <pre class="preview-code"><code><span class="prev-line" data-step="0">epochs = 10</span>
+<span class="prev-line" data-step="1">previous_epochs = epochs</span>
+<span class="prev-line" data-step="2">epochs = 20</span></code></pre>
+      <div class="preview-trace-grid">
+        <div class="preview-mem-box">
+          <small>name: epochs</small>
+          <strong id="prevLabEpoch">int(10)</strong>
+        </div>
+        <div class="preview-mem-box">
+          <small>name: previous_epochs</small>
+          <strong id="prevLabPrev">unbound</strong>
+        </div>
+      </div>
+      <p class="preview-note" id="prevLabNote">Python creates integer object 10 and binds the name epochs to it.</p>
+      <div class="preview-controls">
+        <button type="button" class="access-secondary" id="prevLabBack" disabled>← Previous</button>
+        <button type="button" class="access-primary" id="prevLabNext">Next step →</button>
+      </div>
+    </div>
+
+    <div class="preview-card" aria-label="Interactive gradient descent teaser">
+      <div class="preview-card-head">
+        <div>
+          <span class="preview-badge">02 / INTERACTIVE VISUAL LAB TEASER</span>
+          <h3>Mini Gradient Descent Explorer</h3>
+        </div>
+        <span class="preview-step-pill">L(w) = (w − 2)²</span>
+      </div>
+      <p class="preview-sub">Inside your workspace, flagship math and deep learning lessons include interactive visual labs alongside in-browser Python &amp; NumPy execution. Adjust the learning rate η and take optimization steps below.</p>
+      <svg id="prevGdSvg" class="preview-gd-svg" viewBox="0 0 480 180" role="img" aria-label="Gradient descent loss parabola">
+        <line x1="36" y1="152" x2="452" y2="152" stroke="#2d4035" stroke-width="1"/>
+        <line x1="200" y1="18" x2="200" y2="152" stroke="#24352b" stroke-dasharray="4 5" stroke-width="1"/>
+        <path id="prevGdCurve" d="" fill="none" stroke="#4f745e" stroke-width="2"/>
+        <path id="prevGdPath" d="" fill="none" stroke="#e6c27a" stroke-width="2" stroke-dasharray="4 4"/>
+        <circle cx="310" cy="148" r="4" fill="#79cbd6"/>
+        <circle id="prevGdDot" cx="117" cy="40" r="6.5" fill="#b7e9c9" stroke="#0d1411" stroke-width="2"/>
+        <text x="310" y="168" fill="#79cbd6" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono,monospace">w* = 2.0 (min)</text>
+        <text x="208" y="28" fill="#98aba0" font-size="10" font-family="JetBrains Mono,monospace">Loss L(w)</text>
+      </svg>
+      <div class="preview-gd-bar">
+        <label for="prevGdLr">Learning rate η = <strong id="prevGdLrVal">0.25</strong></label>
+        <input id="prevGdLr" type="range" min="0.05" max="1.15" step="0.05" value="0.25">
+      </div>
+      <div class="preview-readout" id="prevGdReadout">Step 0 · w = -1.50 · L(w) = 12.25 · Ready to descend.</div>
+      <div class="preview-controls">
+        <button type="button" class="access-primary" id="prevGdStep">Take 1 GD step</button>
+        <button type="button" class="access-secondary" id="prevGdReset">Reset</button>
+      </div>
+    </div>
+
+    <div class="preview-card" aria-label="5-division curriculum overview">
+      <div class="preview-card-head">
+        <div>
+          <span class="preview-badge">03 / FULL 5-DIVISION PROGRAMME</span>
+          <h3>From Python fundamentals to production AI &amp; research</h3>
+        </div>
+        <span class="preview-step-pill">102 lessons · 5 capstones</span>
+      </div>
+      <div class="preview-roadmap-grid">
+        <div class="preview-div-item"><span>01</span><div><strong>Engineering Foundations</strong><small>4 courses · 22 lessons · Python, SWE, Math &amp; Data Prep</small></div></div>
+        <div class="preview-div-item"><span>02</span><div><strong>Data &amp; Machine Intelligence</strong><small>5 courses · 23 lessons · Supervised ML, Ensembles &amp; Eval</small></div></div>
+        <div class="preview-div-item"><span>03</span><div><strong>Deep Learning &amp; Model Dev</strong><small>4 courses · 19 lessons · PyTorch, Transformers &amp; Training</small></div></div>
+        <div class="preview-div-item"><span>04</span><div><strong>Applied AI &amp; Production</strong><small>5 courses · 22 lessons · RAG, Agents, MLOps &amp; Guardrails</small></div></div>
+        <div class="preview-div-item"><span>05</span><div><strong>Research &amp; Pro Engineering</strong><small>4 courses · 16 lessons · Paper Reproduction &amp; Capstones</small></div></div>
+      </div>
+    </div>
+
     <div class="preview-end">
-      <div class="access-caption">End of preview</div>
-      <p>Continue with interactive in-browser Python labs, worked examples, and knowledge checks in your workspace.</p>
-      <button class="access-primary" id="previewJoin" type="button">Create an account</button>
-      <button class="access-link" id="previewSignIn" type="button">Sign in instead</button>
+      <div class="access-caption">Unlock your full workspace</div>
+      <p>Sign up free to run Python &amp; NumPy in the browser, track spaced-repetition reviews, complete 5 division mini-projects, and export your engineering transcript.</p>
+      <div class="preview-cta-row">
+        <button class="access-primary" id="previewJoin" type="button">Create an account</button>
+        <button class="access-secondary" id="previewSignIn" type="button">Sign in instead</button>
+      </div>
     </div>
   </section>
 </div>

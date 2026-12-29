@@ -96,8 +96,8 @@ function estimateMinutes(lesson) {
   return Math.max(5, Math.round(words / 70) + (hasLab ? 8 : 5));
 }
 
-/* Analytics & Synced Preferences (Daily Goal + Bookmarks + Spaced Review live in learnai-analytics-v05) */
-let metrics = { seconds: {}, days: {}, attempts: {}, module1: null, legacy: false, moduleRecords: {}, completions: {}, dailyGoal: 20, bookmarks: [], review: {} };
+/* Analytics & Synced Preferences (Daily Goal + Bookmarks + Spaced Review + Projects + Sandbox live in learnai-analytics-v05) */
+let metrics = { seconds: {}, days: {}, attempts: {}, module1: null, legacy: false, moduleRecords: {}, completions: {}, dailyGoal: 20, bookmarks: [], review: {}, displayName: '', projects: {}, snippets: [], sandboxCode: '' };
 try {
   const raw = JSON.parse(window.learnAIStore.getItem(analyticsKey) || 'null');
   if (raw && typeof raw === 'object') {
@@ -112,6 +112,9 @@ try {
     metrics.bookmarks = Array.isArray(raw.bookmarks) ? [...new Set(raw.bookmarks.filter((n) => Number.isInteger(n) && n >= 0 && n <= more.length))] : [];
     metrics.review = raw.review && typeof raw.review === 'object' && !Array.isArray(raw.review) ? raw.review : {};
     metrics.displayName = typeof raw.displayName === 'string' ? raw.displayName.slice(0, 80) : '';
+    metrics.projects = raw.projects && typeof raw.projects === 'object' && !Array.isArray(raw.projects) ? raw.projects : {};
+    metrics.snippets = Array.isArray(raw.snippets) ? raw.snippets.slice(0, 20) : [];
+    metrics.sandboxCode = typeof raw.sandboxCode === 'string' ? raw.sandboxCode.slice(0, 12000) : '';
   } else {
     metrics.legacy = stats().some((s) => s.read || Number.isInteger(s.score));
   }
@@ -122,6 +125,22 @@ stats().forEach((s, i) => { if (isComplete(s) && !metrics.completions[i]) metric
 
 function writeMetrics() {
   try { window.learnAIStore.setItem(analyticsKey, JSON.stringify(metrics)); } catch {}
+}
+
+/* Opportunistic normalized API sync (non-blocking; falls back seamlessly to /api/cloud snapshot) */
+function bgApiSync(path, method, payload) {
+  if (!window.learnAICloud || typeof window.learnAICloud.request !== 'function') return;
+  window.learnAICloud.request(path, method, payload).catch(() => {});
+}
+function newUuidV4() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+function catalogLessonId(i) {
+  return (typeof catalogLessonIds !== 'undefined' && catalogLessonIds[i]) ? catalogLessonIds[i] : null;
 }
 
 const REVIEW_INTERVALS = [0, 1, 3, 7, 14, 30];
@@ -432,6 +451,8 @@ $('#readBtn').addEventListener('click', () => {
   state.read = true;
   const ok = save();
   recordAction(0);
+  const cid = catalogLessonId(0);
+  if (cid) bgApiSync('/api/progress', 'POST', { action: 'read', lessonId: cid });
   render();
   toast(ok ? 'Reading progress saved' : 'Reading completed for this session only');
   show('practice');
@@ -620,6 +641,7 @@ if (dailyGoalSelect) {
     metrics.dailyGoal = Number(dailyGoalSelect.value) || 20;
     writeMetrics();
     renderDailyGoal();
+    bgApiSync('/api/me', 'PATCH', { dailyGoalMinutes: metrics.dailyGoal });
     toast('Daily goal set to ' + metrics.dailyGoal + ' min');
   });
 }
@@ -1000,6 +1022,8 @@ function showExtra(i) {
     s.read = true;
     saveExtra();
     recordAction(i);
+    const cid = catalogLessonId(i);
+    if (cid) bgApiSync('/api/progress', 'POST', { action: 'read', lessonId: cid });
     dashboard();
     updateExtendedSidebar(s);
     toast('Reading progress saved');
@@ -1262,18 +1286,41 @@ $('#analysisCourse').addEventListener('change', (e) => { analysisCourseId = e.ta
 $('#analysisStarted').addEventListener('change', () => { analysisOpenModules.clear(); analysisSignature = ''; renderCourseAnalysis(stats()); });
 
 /* Active Study Time Tracking */
-let trackedLesson = null, lastTick = Date.now(), lastInput = Date.now();
-function flushTime() {
+let trackedLesson = null, lastTick = Date.now(), lastInput = Date.now(), pendingEventSec = 0, pendingEventLesson = null;
+function emitStudyEvent(lessonIdx, force = false) {
+  const whole = Math.min(60, Math.floor(pendingEventSec));
+  if (lessonIdx === null || (!force && whole < 10) || whole < 1) return;
+  const cid = catalogLessonId(lessonIdx);
+  pendingEventSec = Math.max(0, pendingEventSec - whole);
+  if (cid) {
+    bgApiSync('/api/study-events', 'POST', {
+      eventId: newUuidV4(),
+      lessonId: cid,
+      activeSeconds: whole,
+      occurredAt: new Date().toISOString()
+    });
+  }
+}
+function flushTime(forceEvent = false) {
   const now = Date.now(), elapsed = Math.max(0, Math.min(15, (now - lastTick) / 1000));
   if (trackedLesson !== null && document.visibilityState === 'visible' && lastTick - lastInput < 120000 && elapsed > 0) {
     metrics.seconds[trackedLesson] = num(metrics.seconds[trackedLesson]) + elapsed;
     const day = dayRecord();
     day.seconds = num(day.seconds) + elapsed;
     writeMetrics();
+    if (pendingEventLesson !== trackedLesson) {
+      if (pendingEventLesson !== null) emitStudyEvent(pendingEventLesson, true);
+      pendingEventLesson = trackedLesson;
+      pendingEventSec = 0;
+    }
+    pendingEventSec += elapsed;
+    if (pendingEventSec >= 10 || forceEvent) emitStudyEvent(trackedLesson, forceEvent);
+  } else if (forceEvent && pendingEventLesson !== null) {
+    emitStudyEvent(pendingEventLesson, true);
   }
   lastTick = now;
 }
-function setTracking(i) { flushTime(); trackedLesson = i; lastInput = Date.now(); lastTick = lastInput; }
+function setTracking(i) { flushTime(true); trackedLesson = i; lastInput = Date.now(); lastTick = lastInput; }
 ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((ev) => window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true }));
 document.addEventListener('visibilitychange', () => { lastTick = Date.now(); if (document.visibilityState === 'visible') lastInput = lastTick; });
 window.addEventListener('pagehide', flushTime);
@@ -1375,6 +1422,8 @@ let cmdMatches = [];
 const cmdAllItems = [
   { href: '#dashboard', num: 'VIEW', title: 'Dashboard', meta: 'Programme overview & daily goal' },
   { href: '#curriculum', num: 'VIEW', title: 'Curriculum', meta: '22 courses · 102 lessons' },
+  { href: '#projects', num: 'VIEW', title: 'Guided Division Projects', meta: '5 hands-on milestone projects & checklists' },
+  { href: '#sandbox', num: 'VIEW', title: 'Python & NumPy Sandbox', meta: 'Free-form WebAssembly Python playground' },
   { href: '#performance', num: 'VIEW', title: 'Performance Analytics', meta: 'Study rhythm, accuracy & streaks' },
   { href: '#portfolio', num: 'VIEW', title: 'Portfolio & Transcript', meta: 'SVG credential & Markdown dossier export' },
   ...Array.from({ length: more.length + 1 }, (_, i) => {
@@ -1590,6 +1639,8 @@ const platformViews = {
   curriculum: $('#curriculumView'),
   lesson: $('#lessonView'),
   extended: $('#extendedView'),
+  projects: $('#projectsView'),
+  sandbox: $('#sandboxView'),
   performance: $('#performanceView'),
   portfolio: $('#portfolioView')
 };
@@ -1625,6 +1676,8 @@ function route() {
   if (extraRoute) showExtra(Number(hash.slice(7)) - 1);
   if (next === 'performance' || next === 'dashboard') { dashboard(); renderAnalytics(); }
   if (next === 'portfolio') { dashboard(); renderPortfolio(); }
+  if (next === 'projects') { renderProjects(); }
+  if (next === 'sandbox') { renderSandboxSavedList(); }
   if (division) {
     const divId = hash.slice(-1);
     activeDivFilter = divId;
@@ -1647,6 +1700,7 @@ function route() {
 
 wirePortfolioControls();
 wireStudyCoach();
+wireSandbox();
 window.addEventListener('hashchange', route);
 checkModule();
 writeMetrics();

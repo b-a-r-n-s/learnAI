@@ -28,4 +28,20 @@ Require authenticated identity and server-side ownership for every private opera
 - `GET / POST /api/progress`: JWT-authenticated normalized progress (`read_at`), resume position, and optimistic-revision notes endpoint backed by `learnai.lesson_progress`, `learnai.lesson_notes`, and `learnai.learner_resume`.
 - `POST /api/study-events`: JWT-authenticated, UUID-deduplicated active study telemetry endpoint (`1..60s`, bounded timestamp window) backed by `learnai.study_events`.
 
-Database provisioning and migrations `001`–`003` are applied. Apply `004_runtime_grants.sql` on development first and verify two-account RLS isolation, concurrent revisions, server-scored quiz submissions, logout/login, offline edits, and mobile navigation before enabling full normalized table writes in production. No production secrets belong in HTML or Git.
+Database provisioning and migrations `001`–`003` are applied. No production secrets belong in HTML or Git.
+
+## Neon Graduation Runbook (`004_runtime_grants.sql`)
+Until `004_runtime_grants.sql` is applied on Neon, the client writes authoritatively to `GET/PUT /api/cloud` (`learnai.cloud_workspaces`) and sends opportunistic, non-blocking updates to `/api/me`, `/api/progress`, and `/api/study-events`.
+
+To graduate a Neon branch to full normalized table storage:
+1. **Apply on Development branch first** (as database owner in Neon SQL Editor or `psql`):
+   - Inspect [`db/migrations/004_runtime_grants.sql`](../db/migrations/004_runtime_grants.sql) and replace the placeholder runtime role name if your Vercel `DATABASE_URL` role differs.
+   - Run `004_runtime_grants.sql` inside a transaction on the **development** branch.
+2. **Verify Row-Level Security (RLS) & API isolation** using the non-owner runtime role:
+   - Confirm `GET /api/me`, `PATCH /api/me`, `GET/POST /api/progress`, and `POST /api/study-events` succeed with a valid Neon Auth JWT and return `401` without one.
+   - Sign in with two distinct test accounts and confirm neither can read or overwrite the other's rows across `learnai.learners`, `learnai.lesson_progress`, `learnai.lesson_notes`, and `learnai.study_events`.
+   - Confirm `POST /api/study-events` deduplicates identical `eventId` UUIDs and rejects `activeSeconds > 60`.
+3. **Promote to Production branch:**
+   - Apply the same verified `004_runtime_grants.sql` migration to the **production** Neon branch.
+   - Keep `learnai.cloud_workspaces` active for full-workspace JSON snapshot portability (backup export/import, offline recovery, and conflict resolution).
+

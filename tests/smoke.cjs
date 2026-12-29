@@ -28,6 +28,10 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert(!html.includes('data-curriculum-lesson='), 'Public HTML must not leak curriculum content');
 assert(!fs.existsSync(path.join(root, 'server/workspace.js')), 'server/workspace.js must stay server-only');
 assert(fs.existsSync(path.join(root, 'favicon.svg')), 'favicon.svg must be bundled in dist/');
+assert(fs.existsSync(path.join(root, 'manifest.webmanifest')), 'manifest.webmanifest must be bundled in dist/');
+assert(fs.existsSync(path.join(root, 'sw.js')), 'sw.js must be bundled in dist/');
+const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+assert(swSrc.includes('/api/'), 'Service worker must explicitly bypass /api/ routes');
 
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
@@ -40,7 +44,8 @@ const server = http.createServer((req, res) => {
     '.js': 'text/javascript',
     '.css': 'text/css',
     '.html': 'text/html',
-    '.svg': 'image/svg+xml'
+    '.svg': 'image/svg+xml',
+    '.webmanifest': 'application/manifest+json'
   })[path.extname(file)] || 'application/octet-stream';
   res.writeHead(200, { 'Content-Type': type });
   res.end(fs.readFileSync(file));
@@ -114,6 +119,14 @@ async function mountWorkspaceInPage(page) {
       await page.locator('#previewButton').click();
       await page.locator('#previewScreen').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#memberWorkspace').innerHTML(), '');
+      await page.locator('#prevLabNext').click();
+      assert.equal(await page.locator('#prevLabStep').innerText(), 'Step 2 / 3');
+      await page.locator('#prevGdStep').click();
+      assert((await page.locator('#prevGdReadout').innerText()).includes('Step 1'));
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        'Public preview overflows viewport at ' + viewport.width
+      );
       await page.locator('#previewJoin').click();
       assert.equal(await page.locator('#accessTitle').innerText(), 'Create an account.');
       assert.deepEqual(errors, []);
@@ -249,6 +262,27 @@ async function mountWorkspaceInPage(page) {
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         'Portfolio overflows viewport at ' + viewport.width
+      );
+
+      // Guided Division Mini-Projects view
+      await page.locator('a[data-view-link="projects"]').click();
+      await page.locator('#projectsView').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#projectsGrid .project-card').count(), 5);
+      await page.locator('[data-proj-check="div1-cli-toolkit:0"]').check();
+      assert((await page.locator('#projCriteriaCount').innerText()).includes('1 /'));
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        'Projects view overflows viewport at ' + viewport.width
+      );
+
+      // Persistent Python & NumPy Sandbox view
+      await page.locator('a[data-view-link="sandbox"]').click();
+      await page.locator('#sandboxView').waitFor({ state: 'visible' });
+      await page.locator('#sandboxPreset').selectOption('metrics-cost');
+      assert((await page.locator('#sandboxCode').inputValue()).includes('tau'));
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        'Sandbox view overflows viewport at ' + viewport.width
       );
 
       assert.deepEqual(errors, [], 'Unexpected page errors at ' + viewport.width + ': ' + errors.join('; '));

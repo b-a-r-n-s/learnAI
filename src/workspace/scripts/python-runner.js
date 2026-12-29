@@ -42,13 +42,21 @@ function loadPyodideRuntime(onStatus) {
   return pyodideReady;
 }
 
+let numpyLoaded = false;
+
 async function runPythonCode(code, checks, onStatus) {
   const started = performance.now();
   try {
     const py = await loadPyodideRuntime(onStatus);
+    const src = String(code || '');
+    if (!numpyLoaded && /\b(import\s+numpy|from\s+numpy)\b/.test(src)) {
+      if (onStatus) onStatus('Loading NumPy (first run only)…');
+      await py.loadPackage('numpy');
+      numpyLoaded = true;
+    }
     if (onStatus) onStatus('Running Python…');
 
-    py.globals.set('__lai_user_code__', String(code || ''));
+    py.globals.set('__lai_user_code__', src);
     py.globals.set('__lai_checks_json__', JSON.stringify(Array.isArray(checks) ? checks : []));
 
     const rawResult = await py.runPythonAsync(`

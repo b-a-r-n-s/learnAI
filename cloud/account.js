@@ -36,9 +36,10 @@ cloud.request=(path,method='GET',payload)=>{if(typeof path!=='string'||!path.sta
 function overlay(title,text,closable=mounted){$('accountHeading').textContent=title;accountMessage(text);$('accountActions').replaceChildren();$('overlayClose').hidden=!closable;$('accountOverlay').hidden=false;if(mounted)$('memberWorkspace').inert=true}
 function closeOverlay(){if(!mounted)return;$('accountOverlay').hidden=true;$('memberWorkspace').inert=false}
 function add(label,fn,primary=false){const b=document.createElement('button');b.type='button';b.className=primary?'access-primary':'access-secondary';b.textContent=label;b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){if(!$('accountOverlay').hidden&&!$('accountActions').children.length)recovery(e);else accountMessage(e.message||'Please try again.')}finally{b.disabled=false}});$('accountActions').append(b)}
-function exportBackup(){const blob=new Blob([JSON.stringify({format:'learnai-workspace-v1',snapshot:cloud.snap(cloud.subject||null)},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='learnai-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportBackup(){const blob=new Blob([JSON.stringify({format:'learnai-workspace-v1',exportedAt:new Date().toISOString(),snapshot:cloud.snap(cloud.subject||null)},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='learnai-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function importBackup(){const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.addEventListener('change',async()=>{const file=input.files&&input.files[0];if(!file)return;try{const text=await file.text();if(text.length>2_400_000)throw Error('Backup file exceeds the 2.4 MB workspace limit.');const parsed=JSON.parse(text);const rawSnap=(parsed&&parsed.format==='learnai-workspace-v1'&&parsed.snapshot&&typeof parsed.snapshot==='object')?parsed.snapshot:null;if(!rawSnap)throw Error('Invalid backup format. Expected a learnAI workspace backup (.json).');const normalized=cloud.normalize(rawSnap);if(!Object.keys(normalized).length)throw Error('This backup file contains no learnAI workspace records.');if(!confirm('Replace your current workspace progress with this backup file?'))return;const rev=cloud.meta(user.id).revision||0;cloud.stage(user.id,normalized,rev,true);accountMessage('Importing backup and syncing to cloud…');await sync(true);location.reload()}catch(e){accountMessage(e?.message||'Could not import backup file.')}});input.click()}
 function safeGuestSnapshot(){return cloud.normalize(cloud.snap(null))}
-function showAccount(){overlay(user?.name||'Your workspace',conflict?'A newer version exists on another device. Resolve it before saving.':'Your learning records are saved to this account.');if(conflict){conflictActions();return}add('Sync now',async()=>{accountMessage('Checking your cloud workspace…');const ok=await sync(true);if(!conflict)accountMessage(ok?'Synced at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.':'Sync is pending. Please try again.')},true);add('Export a backup',exportBackup);add('Sign out',signOut)}
+function showAccount(){const subtitle=conflict?'A newer version exists on another device. Resolve it before saving.':(user?.email?user.email+' · Learning records sync automatically to this account.':'Your learning records are saved to this account.');overlay(user?.name||'Your workspace',subtitle);if(conflict){conflictActions();return}add('Sync now',async()=>{accountMessage('Checking your cloud workspace…');const ok=await sync(true);if(!conflict)accountMessage(ok?'Synced at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.':'Sync is pending. Please try again.')},true);if(mounted)add('Open Portfolio & Transcript',()=>{closeOverlay();location.hash='#portfolio'});add('Export backup (.json)',exportBackup);add('Import backup (.json)',importBackup);add('Sign out',signOut)}
 async function mount(data,rev,dirty){
  overlay('Opening workspace','Loading your courses and learning records.',false);add('Return to sign in',safeReturn);
  const payload=await request('/api/workspace');
@@ -82,6 +83,70 @@ $('accessForm').addEventListener('submit',async e=>{
 $('resendCode').addEventListener('click',async()=>{if(busy||Date.now()<resendUntil)return;pending(true,'Sending…');try{const a=await client(),email=$('accessEmail').value.trim();if(mode==='reset')await requestReset(a,email);else result(await deadline(a.emailOtp.sendVerificationOtp({email,type:'email-verification'})));cooldown();msg('A new code was requested.')}catch(e){msg(e.message,true)}finally{pending(false)}});
 $('forgotPassword').addEventListener('click',()=>{if(!busy){epoch++;formMode('forgot')}});
 $('togglePassword').addEventListener('click',()=>{const el=$('accessPassword'),show=el.type==='password';el.type=show?'text':'password';$('togglePassword').textContent=show?'Hide':'Show';$('togglePassword').setAttribute('aria-label',show?'Hide password':'Show password')});
-$('switchMode').addEventListener('click',()=>{if(!busy){epoch++;formMode(mode==='signup'||mode==='forgot'?'signin':mode==='reset'?'forgot':'signup')}});$('previewButton').addEventListener('click',()=>{if(busy)return;$('accessGrid').hidden=true;$('previewScreen').hidden=false;window.scrollTo(0,0)});$('accessHome').addEventListener('click',()=>{if(!busy)formMode('signup')});$('previewJoin').addEventListener('click',()=>{formMode('signup');window.scrollTo(0,0)});$('previewSignIn').addEventListener('click',()=>{formMode('signin');window.scrollTo(0,0)});$('overlayClose').addEventListener('click',closeOverlay);
+$('switchMode').addEventListener('click',()=>{if(!busy){epoch++;formMode(mode==='signup'||mode==='forgot'?'signin':mode==='reset'?'forgot':'signup')}});
+$('previewButton').addEventListener('click',()=>{if(busy)return;$('accessGrid').hidden=true;$('previewScreen').hidden=false;window.scrollTo(0,0)});
+if($('previewBack'))$('previewBack').addEventListener('click',()=>{if(!busy){formMode('signin');window.scrollTo(0,0)}});
+$('accessHome').addEventListener('click',()=>{if(!busy)formMode('signup')});
+$('previewJoin').addEventListener('click',()=>{formMode('signup');window.scrollTo(0,0)});
+$('previewSignIn').addEventListener('click',()=>{formMode('signin');window.scrollTo(0,0)});
+$('overlayClose').addEventListener('click',closeOverlay);
+
+/* Interactive Public Preview Labs */
+(function initPublicPreview(){
+ const traceSteps=[
+  {epochs:'int(10)',prev:'unbound',note:'Python creates integer object 10 and binds the name epochs to it.'},
+  {epochs:'int(10)',prev:'int(10)  (same object)',note:'previous_epochs now points to the exact same integer 10 object—no copy is needed for immutable ints.'},
+  {epochs:'int(20)',prev:'int(10)  (unchanged)',note:'Rebinding epochs points it to a new int(20) object. previous_epochs still refers to 10.'}
+ ];
+ let traceIdx=0;
+ function renderTrace(){
+  const s=traceSteps[traceIdx];
+  if(!$('prevLabStep'))return;
+  $('prevLabStep').textContent=`Step ${traceIdx+1} / ${traceSteps.length}`;
+  $('prevLabEpoch').textContent=s.epochs;
+  $('prevLabPrev').textContent=s.prev;
+  $('prevLabNote').textContent=s.note;
+  $('prevLabBack').disabled=traceIdx===0;
+  $('prevLabNext').textContent=traceIdx===traceSteps.length-1?'Restart trace ↺':'Next step →';
+  document.querySelectorAll('.prev-line').forEach((el)=>el.classList.toggle('active',Number(el.dataset.step)===traceIdx));
+ }
+ if($('prevLabBack'))$('prevLabBack').addEventListener('click',()=>{if(traceIdx>0){traceIdx--;renderTrace()}});
+ if($('prevLabNext'))$('prevLabNext').addEventListener('click',()=>{traceIdx=(traceIdx+1)%traceSteps.length;renderTrace()});
+ renderTrace();
+
+ const gdCurve=$('prevGdCurve'),gdPath=$('prevGdPath'),gdDot=$('prevGdDot'),gdLr=$('prevGdLr'),gdLrVal=$('prevGdLrVal'),gdReadout=$('prevGdReadout');
+ if(gdCurve&&gdPath&&gdDot&&gdLr){
+  const mapX=(w)=>36+((w+3)/8)*416;
+  const mapY=(loss)=>148-Math.min(130,(loss/16)*126);
+  let curveD='';
+  for(let w=-2.6;w<=6.6;w+=0.15){const x=mapX(w),y=mapY((w-2)*(w-2));curveD+=(curveD?' L ':'M ')+x.toFixed(1)+' '+y.toFixed(1)}
+  gdCurve.setAttribute('d',curveD);
+  let gdW=-1.5,gdStep=0,gdPts=[{w:gdW,l:(gdW-2)*(gdW-2)}];
+  function renderGd(){
+   const lr=Number(gdLr.value),loss=(gdW-2)*(gdW-2);
+   gdLrVal.textContent=lr.toFixed(2);
+   const cx=Math.max(36,Math.min(452,mapX(gdW))),cy=Math.max(18,Math.min(148,mapY(loss)));
+   gdDot.setAttribute('cx',cx.toFixed(1));gdDot.setAttribute('cy',cy.toFixed(1));
+   gdPath.setAttribute('d',gdPts.map((p,i)=>(i?'L ':'M ')+Math.max(36,Math.min(452,mapX(p.w))).toFixed(1)+' '+Math.max(18,Math.min(148,mapY(p.l))).toFixed(1)).join(' '));
+   const statusMsg=loss<0.01?'Converged near global minimum w* = 2.0!':lr>1.0?'η > 1.0 overshoots and diverges! Lower η to stabilize.':lr===1.0?'η = 1.0 oscillates endlessly across the valley.':'Descending along −η·∇L(w).';
+   gdReadout.textContent=`Step ${gdStep} · w = ${gdW.toFixed(2)} · L(w) = ${loss.toFixed(2)} · ${statusMsg}`;
+  }
+  gdLr.addEventListener('input',renderGd);
+  $('prevGdStep').addEventListener('click',()=>{
+   const lr=Number(gdLr.value),grad=2*(gdW-2);
+   gdW=Math.max(-6,Math.min(10,gdW-lr*grad));
+   gdStep++;
+   gdPts.push({w:gdW,l:(gdW-2)*(gdW-2)});
+   if(gdPts.length>14)gdPts.shift();
+   renderGd();
+  });
+  $('prevGdReset').addEventListener('click',()=>{gdW=-1.5;gdStep=0;gdPts=[{w:gdW,l:(gdW-2)*(gdW-2)}];renderGd()});
+  renderGd();
+ }
+})();
+
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
+
 window.addEventListener('lai-cloud-change',schedule);window.addEventListener('online',()=>{if(mounted)sync()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mounted&&!conflict)sync()});window.addEventListener('beforeunload',e=>{if(mounted&&user&&!closed&&cloud.meta(user.id).dirty){e.preventDefault();e.returnValue=''}});
 let returning=false;try{returning=localStorage.getItem('lai-returning-learner')==='1'}catch{}formMode(returning?'signin':'signup');if(authUrl){if(cloud.subject)restore();else{const warm=()=>{client().catch(()=>{})};$('accessForm').addEventListener('focusin',warm,{once:true});const check=()=>restore(true);if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(check,{timeout:1800});else setTimeout(check,1200)}}
+

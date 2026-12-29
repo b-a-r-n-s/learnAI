@@ -137,6 +137,16 @@ function buildPortfolioMarkdown(summary) {
     ...summary.courses.map((c) => `| ${c.id} · ${c.title} | ${c.done} / ${c.total} | ${c.accuracy} | ${c.time} |`)
   ];
 
+  if (typeof DIVISION_PROJECTS !== 'undefined' && typeof getProjectState === 'function') {
+    lines.push('', '## Guided Division Mini-Projects', '', '| Project | Criteria Verified | Artifact Link |', '| --- | ---: | --- |');
+    for (const p of DIVISION_PROJECTS) {
+      const st = getProjectState(p.id);
+      const done = p.criteria.filter((_, idx) => st.checks.includes(idx)).length;
+      const link = st.repoUrl ? `[Repository / Demo](${st.repoUrl})` : '—';
+      lines.push(`| ${p.code} · ${p.title} | ${done} / ${p.criteria.length} | ${link} |`);
+    }
+  }
+
   const savedNotes = [];
   summary.states.forEach((s, i) => {
     if (typeof s.notes === 'string' && s.notes.trim()) {
@@ -203,6 +213,11 @@ function wirePortfolioControls() {
       const summary = collectPortfolioSummary();
       const svgWrap = $('#portfolioCardPreview');
       if (svgWrap) svgWrap.innerHTML = buildTranscriptSvg(summary);
+    });
+    nameInput.addEventListener('change', () => {
+      if (typeof bgApiSync === 'function' && metrics.displayName && metrics.displayName.trim()) {
+        bgApiSync('/api/me', 'PATCH', { displayName: metrics.displayName.trim() });
+      }
     });
   }
 
