@@ -39,7 +39,7 @@ export default async function handler(req,res){
  }
  let client;
  try{
-  pool ||= new Pool({connectionString:process.env.DATABASE_URL,max:2,connectionTimeoutMillis:10000,idleTimeoutMillis:10000});
+  pool ||= new Pool({connectionString:process.env.DATABASE_URL,max:2,connectionTimeoutMillis:15000,idleTimeoutMillis:10000});
   client=await pool.connect();
   await client.query('BEGIN');
   await client.query("SELECT set_config('learnai.auth_issuer',$1,true),set_config('learnai.auth_subject',$2,true)",[issuer,sub]);

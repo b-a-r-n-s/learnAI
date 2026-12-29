@@ -2,7 +2,7 @@
 
 **A practical, self-paced AI engineering curriculum & interactive workspace.**
 
-Live deployment: [leanaiworkspace.vercel.app](https://leanaiworkspace.vercel.app)
+Live deployment: [learnaiworkspace.vercel.app](https://learnaiworkspace.vercel.app)
 
 ---
 
