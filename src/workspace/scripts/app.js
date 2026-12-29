@@ -1701,6 +1701,7 @@ function route() {
 wirePortfolioControls();
 wireStudyCoach();
 wireSandbox();
+updateHeaderProfileBadge(collectPortfolioSummary().learnerName);
 window.addEventListener('hashchange', route);
 checkModule();
 writeMetrics();

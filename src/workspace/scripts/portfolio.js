@@ -177,8 +177,25 @@ function buildPortfolioMarkdown(summary) {
   return lines.join('\n') + '\n';
 }
 
+function updateHeaderProfileBadge(name) {
+  const av = $('#memberAvatar');
+  const lbl = $('#memberAccountLabel');
+  if (!av) return;
+  const clean = typeof name === 'string' ? name.trim() : '';
+  if (clean && clean !== 'AI Engineer') {
+    const parts = clean.split(/\s+/).filter(Boolean);
+    const initials = (parts.length >= 2 ? parts[0][0] + parts[parts.length - 1][0] : clean.slice(0, 2)).toUpperCase();
+    av.textContent = initials;
+    if (lbl) lbl.textContent = parts[0].slice(0, 14);
+  } else {
+    av.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24"><use href="#lai-user"></use></svg>';
+    if (lbl) lbl.textContent = 'Account';
+  }
+}
+
 function renderPortfolio() {
   const summary = collectPortfolioSummary();
+  updateHeaderProfileBadge(summary.learnerName);
   const nameInput = $('#portfolioName');
   if (nameInput && document.activeElement !== nameInput) {
     nameInput.value = summary.learnerName;
@@ -211,6 +228,7 @@ function wirePortfolioControls() {
       metrics.displayName = e.target.value.slice(0, 80);
       writeMetrics();
       const summary = collectPortfolioSummary();
+      updateHeaderProfileBadge(summary.learnerName);
       const svgWrap = $('#portfolioCardPreview');
       if (svgWrap) svgWrap.innerHTML = buildTranscriptSvg(summary);
     });
