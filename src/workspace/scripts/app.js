@@ -111,6 +111,7 @@ try {
     metrics.dailyGoal = [15, 20, 30, 45, 60].includes(Number(raw.dailyGoal)) ? Number(raw.dailyGoal) : 20;
     metrics.bookmarks = Array.isArray(raw.bookmarks) ? [...new Set(raw.bookmarks.filter((n) => Number.isInteger(n) && n >= 0 && n <= more.length))] : [];
     metrics.review = raw.review && typeof raw.review === 'object' && !Array.isArray(raw.review) ? raw.review : {};
+    metrics.displayName = typeof raw.displayName === 'string' ? raw.displayName.slice(0, 80) : '';
   } else {
     metrics.legacy = stats().some((s) => s.read || Number.isInteger(s.score));
   }
@@ -426,6 +427,7 @@ $('#menu').addEventListener('click', () => {
   $('#menu').setAttribute('aria-expanded', String(on));
 });
 $('#lesson1Bookmark').addEventListener('click', () => toggleBookmark(0));
+$('#lesson1Coach').addEventListener('click', () => { if (window.openStudyCoach) window.openStudyCoach('mental'); });
 $('#readBtn').addEventListener('click', () => {
   state.read = true;
   const ok = save();
@@ -818,6 +820,7 @@ function showExtra(i) {
       '<div class="lesson-meta-bar">' +
         '<span class="pill">' + (pyEnabled ? 'Python Lab' : 'Core') + ' · ' + E(lesson.number) + '</span>' +
         '<span class="subtle">~' + estMin + ' min</span>' +
+        '<button type="button" class="ghost-btn" id="extCoach">✦ Coach</button>' +
         '<button type="button" class="ghost-btn" id="extBookmark" aria-pressed="' + String(isBookmarked(i)) + '">' + (isBookmarked(i) ? '★ Bookmarked' : '☆ Bookmark') + '</button>' +
       '</div>' +
     '</div>' +
@@ -929,6 +932,7 @@ function showExtra(i) {
   updateExtendedSidebar(s);
 
   $('#extBookmark').addEventListener('click', () => toggleBookmark(i));
+  $('#extCoach').addEventListener('click', () => { if (window.openStudyCoach) window.openStudyCoach('mental'); });
 
   const notesEl = $('#extNotes');
   notesEl.value = typeof s.notes === 'string' ? s.notes : '';
@@ -1372,6 +1376,7 @@ const cmdAllItems = [
   { href: '#dashboard', num: 'VIEW', title: 'Dashboard', meta: 'Programme overview & daily goal' },
   { href: '#curriculum', num: 'VIEW', title: 'Curriculum', meta: '22 courses · 102 lessons' },
   { href: '#performance', num: 'VIEW', title: 'Performance Analytics', meta: 'Study rhythm, accuracy & streaks' },
+  { href: '#portfolio', num: 'VIEW', title: 'Portfolio & Transcript', meta: 'SVG credential & Markdown dossier export' },
   ...Array.from({ length: more.length + 1 }, (_, i) => {
     const c = lessonCourse(i);
     return {
@@ -1445,16 +1450,19 @@ document.addEventListener('keydown', (e) => {
     if (cmdPalette.hidden) openCmd(); else closeCmd();
     return;
   }
-  if (!cmdPalette.hidden && e.key === 'Escape') {
-    e.preventDefault();
-    closeCmd();
-    return;
+  if (e.key === 'Escape') {
+    if (!cmdPalette.hidden) { e.preventDefault(); closeCmd(); return; }
+    if (reviewModal && !reviewModal.hidden) { e.preventDefault(); closeReviewDrill(); return; }
+    if (window.closeStudyCoach && $('#coachDrawer') && !$('#coachDrawer').hidden) { e.preventDefault(); window.closeStudyCoach(); return; }
   }
   const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || !cmdPalette.hidden) return;
   if (e.key === '/') {
     e.preventDefault();
     openCmd();
+  } else if (e.key === '?' && (currentView === 'lesson' || currentView === 'extended')) {
+    e.preventDefault();
+    if (window.openStudyCoach) window.openStudyCoach('mental');
   } else if (e.key === ']' && (currentView === 'lesson' || currentView === 'extended')) {
     const cur = currentView === 'lesson' ? 0 : extIndex;
     if (cur < more.length) location.hash = lessonLink(cur + 1);
@@ -1582,7 +1590,8 @@ const platformViews = {
   curriculum: $('#curriculumView'),
   lesson: $('#lessonView'),
   extended: $('#extendedView'),
-  performance: $('#performanceView')
+  performance: $('#performanceView'),
+  portfolio: $('#portfolioView')
 };
 let currentView = '';
 
@@ -1615,6 +1624,7 @@ function route() {
   }
   if (extraRoute) showExtra(Number(hash.slice(7)) - 1);
   if (next === 'performance' || next === 'dashboard') { dashboard(); renderAnalytics(); }
+  if (next === 'portfolio') { dashboard(); renderPortfolio(); }
   if (division) {
     const divId = hash.slice(-1);
     activeDivFilter = divId;
@@ -1635,6 +1645,8 @@ function route() {
   }
 }
 
+wirePortfolioControls();
+wireStudyCoach();
 window.addEventListener('hashchange', route);
 checkModule();
 writeMetrics();

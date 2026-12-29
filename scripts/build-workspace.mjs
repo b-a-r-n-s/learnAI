@@ -100,6 +100,8 @@ const body = read('src/workspace/templates/body.html')
 const syntaxJs = read('src/workspace/scripts/syntax.js');
 const runnerJs = read('src/workspace/scripts/python-runner.js');
 const visualLabsJs = read('src/workspace/scripts/visual-labs.js');
+const portfolioJs = read('src/workspace/scripts/portfolio.js');
+const coachJs = read('src/workspace/scripts/coach.js');
 const appJs = read('src/workspace/scripts/app.js');
 
 const dataBlock = [
@@ -109,7 +111,7 @@ const dataBlock = [
   `const divisionNames = ${JSON.stringify(structure.divisionNames)};`
 ].join('\n');
 
-const script = `(()=>{\n'use strict';\n${syntaxJs}\n${dataBlock}\n${runnerJs}\n${visualLabsJs}\n${appJs}\n})();`;
+const script = `(()=>{\n'use strict';\n${syntaxJs}\n${dataBlock}\n${runnerJs}\n${visualLabsJs}\n${portfolioJs}\n${coachJs}\n${appJs}\n})();`;
 
 // Verify JS parses cleanly and all 102 catalog lessons are represented in body
 new Function(script);
