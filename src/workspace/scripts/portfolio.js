@@ -49,7 +49,7 @@ function buildTranscriptSvg(summary) {
       divRows +
       '<line x1="56" y1="436" x2="824" y2="436" stroke="#24352b"/>' +
       '<text x="56" y="460" fill="#6c8074" font-size="10.5" font-family="monospace">Self-paced curriculum record. Verified mastery requires independent project &amp; code review.</text>' +
-      '<text x="824" y="460" fill="#b7e9c9" font-size="10.5" font-family="monospace" text-anchor="end">leanaiworkspace.vercel.app</text>' +
+      '<text x="824" y="460" fill="#b7e9c9" font-size="10.5" font-family="monospace" text-anchor="end">learnaiworkspace.vercel.app</text>' +
     '</svg>'
   );
 }
