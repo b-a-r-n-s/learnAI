@@ -5,12 +5,14 @@ function msg(text,error=false){$('accessMessage').textContent=text;$('accessMess
 function status(text){const s=$('memberSyncStatus');if(s)s.textContent=text}
 function accountMessage(text){$('accountMessage').textContent=text}
 const modes={
- signup:{step:'01 / ACCOUNT',title:'Create an account.',desc:'Your learning workspace, wherever you study.',submit:'Create account',pending:'Creating account…',switchCopy:'Already registered?',switchLabel:'Sign in',note:'One sample lesson is available without an account.'},
+ signup:{step:'01 / ACCOUNT',title:'Create an account.',desc:'Your learning workspace, wherever you study.',submit:'Create account',pending:'Creating account…',switchCopy:'Already registered?',switchLabel:'Sign in',note:'Try an interactive sample lesson and gradient descent lab without an account.'},
  signin:{step:'01 / ACCOUNT',title:'Welcome back.',desc:'Sign in to continue learning.',submit:'Sign in',pending:'Signing in…',switchCopy:'New to learnAI?',switchLabel:'Create an account',note:'Your saved progress is waiting in your workspace.'},
  otp:{step:'02 / VERIFICATION',title:'Check your inbox.',desc:'Enter the six-digit code sent to your email.',submit:'Verify email',pending:'Verifying…',switchCopy:'Wrong email?',switchLabel:'Change email',note:'Check your spam folder if the message does not arrive.'},
  forgot:{step:'01 / RECOVERY',title:'Reset your password.',desc:'Enter the email address associated with your account.',submit:'Send reset code',pending:'Requesting code…',switchCopy:'Remember your password?',switchLabel:'Sign in',note:'We will use an email code to verify your request.'},
  reset:{step:'02 / RECOVERY',title:'Choose a new password.',desc:'Enter your email code and choose a new password.',submit:'Reset password',pending:'Resetting password…',switchCopy:'Wrong email?',switchLabel:'Change email',note:'Your learning records are not affected by a password reset.'}
 };
+function userInitials(name){const clean=typeof name==='string'?name.trim():'';if(!clean)return '';const parts=clean.split(/\s+/).filter(Boolean);return (parts.length>=2?parts[0][0]+parts[parts.length-1][0]:clean.slice(0,2)).toUpperCase()}
+function syncProfileAvatars(){const name=user?.name||'',ini=userInitials(name),first=name.trim().split(/\s+/)[0]||'';const ovAv=$('accountAvatar');if(ovAv){if(ini)ovAv.textContent=ini;else ovAv.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5.2 19.2c1.2-3.2 3.7-4.8 6.8-4.8s5.6 1.6 6.8 4.8"/></svg>'}const hdAv=$('memberAvatar'),hdLbl=$('memberAccountLabel');if(hdAv&&ini)hdAv.textContent=ini;if(hdLbl&&first)hdLbl.textContent=first.slice(0,14)}
 function formMode(next){
  const previous=mode;mode=next;const m=modes[next],otp=next==='otp',signup=next==='signup',reset=next==='reset',forgot=next==='forgot',password=!otp&&!forgot;
  $('accessGrid').hidden=false;$('previewScreen').hidden=true;
@@ -33,15 +35,17 @@ function invalidateToken(){tokenCache=null;tokenPending=null}
 async function token(){if(tokenCache&&tokenCache.until>Date.now())return tokenCache.value;if(!tokenPending)tokenPending=(async()=>{const a=await client(),data=result(await deadline(a.token()));if(!data?.token)throw Error('Sign in again to access your workspace.');tokenCache={value:data.token,until:Date.now()+25000};return data.token})().finally(()=>{tokenPending=null});return tokenPending}
 async function request(path,method='GET',payload,attempt=0){const t=await token(),controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000),hasBody=method==='PUT'||method==='POST'||method==='PATCH';let response;try{response=await fetch(path,{method,headers:{Authorization:'Bearer '+t,...(hasBody?{'Content-Type':'application/json'}:{})},...(hasBody?{body:JSON.stringify(payload)}:{}),signal:controller.signal})}catch(e){clearTimeout(timeout);if(attempt===0&&method==='GET'){accountMessage('Reconnecting to workspace…');await new Promise(r=>setTimeout(r,1200));return request(path,method,payload,1)}if(e.name==='AbortError')throw Error('The workspace server took too long to respond. Please try again.');throw e}finally{clearTimeout(timeout)}let data;try{data=await response.json()}catch{throw Error('The workspace service returned an invalid response.')}if(!response.ok){if(response.status===401){invalidateToken();if(attempt===0&&method==='GET'){accountMessage('Refreshing your session…');return request(path,method,payload,1)}}if(response.status===503&&attempt===0&&method==='GET'){accountMessage('Waking cloud database…');await new Promise(r=>setTimeout(r,1600));return request(path,method,payload,1)}const e=Error(data.error||'Workspace request failed');e.status=response.status;throw e}return data}
 cloud.request=(path,method='GET',payload)=>{if(typeof path!=='string'||!path.startsWith('/api/'))return Promise.reject(Error('Invalid API path'));return request(path,method,payload)};
-function overlay(title,text,closable=mounted){$('accountHeading').textContent=title;accountMessage(text);$('accountActions').replaceChildren();$('overlayClose').hidden=!closable;$('accountOverlay').hidden=false;if(mounted)$('memberWorkspace').inert=true}
+function overlay(title,text,closable=mounted){syncProfileAvatars();$('accountHeading').textContent=title;accountMessage(text);$('accountActions').replaceChildren();$('overlayClose').hidden=!closable;$('accountOverlay').hidden=false;if(mounted)$('memberWorkspace').inert=true}
 function closeOverlay(){if(!mounted)return;$('accountOverlay').hidden=true;$('memberWorkspace').inert=false}
 function add(label,fn,primary=false){const b=document.createElement('button');b.type='button';b.className=primary?'access-primary':'access-secondary';b.textContent=label;b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){if(!$('accountOverlay').hidden&&!$('accountActions').children.length)recovery(e);else accountMessage(e.message||'Please try again.')}finally{b.disabled=false}});$('accountActions').append(b)}
-function exportBackup(){const blob=new Blob([JSON.stringify({format:'learnai-workspace-v1',snapshot:cloud.snap(cloud.subject||null)},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='learnai-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportBackup(){const blob=new Blob([JSON.stringify({format:'learnai-workspace-v1',exportedAt:new Date().toISOString(),snapshot:cloud.snap(cloud.subject||null)},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='learnai-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function importBackup(){const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.addEventListener('change',async()=>{const file=input.files&&input.files[0];if(!file)return;try{const text=await file.text();if(text.length>2_400_000)throw Error('Backup file exceeds the 2.4 MB workspace limit.');const parsed=JSON.parse(text);const rawSnap=(parsed&&parsed.format==='learnai-workspace-v1'&&parsed.snapshot&&typeof parsed.snapshot==='object')?parsed.snapshot:null;if(!rawSnap)throw Error('Invalid backup format. Expected a learnAI workspace backup (.json).');const normalized=cloud.normalize(rawSnap);if(!Object.keys(normalized).length)throw Error('This backup file contains no learnAI workspace records.');if(!confirm('Replace your current workspace progress with this backup file?'))return;const rev=cloud.meta(user.id).revision||0;cloud.stage(user.id,normalized,rev,true);accountMessage('Importing backup and syncing to cloud…');await sync(true);location.reload()}catch(e){accountMessage(e?.message||'Could not import backup file.')}});input.click()}
 function safeGuestSnapshot(){return cloud.normalize(cloud.snap(null))}
-function showAccount(){overlay(user?.name||'Your workspace',conflict?'A newer version exists on another device. Resolve it before saving.':'Your learning records are saved to this account.');if(conflict){conflictActions();return}add('Sync now',async()=>{accountMessage('Checking your cloud workspace…');const ok=await sync(true);if(!conflict)accountMessage(ok?'Synced at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.':'Sync is pending. Please try again.')},true);add('Export a backup',exportBackup);add('Sign out',signOut)}
-async function mount(data,rev,dirty){
+function showAccount(){const subtitle=conflict?'A newer version exists on another device. Resolve it before saving.':(user?.email?user.email+' · Learning records sync automatically to this account.':'Your learning records are saved to this account.');overlay(user?.name||'Your workspace',subtitle);if(conflict){conflictActions();return}add('Sync now',async()=>{accountMessage('Checking your cloud workspace…');const ok=await sync(true);if(!conflict)accountMessage(ok?'Synced at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.':'Sync is pending. Please try again.')},true);if(mounted)add('Open Portfolio & Transcript',()=>{closeOverlay();location.hash='#portfolio'});add('Export backup (.json)',exportBackup);add('Import backup (.json)',importBackup);add('Sign out',signOut)}
+async function mount(data,rev,dirty,wsPromise){
  overlay('Opening workspace','Loading your courses and learning records.',false);add('Return to sign in',safeReturn);
- const payload=await request('/api/workspace');
+ let payload=wsPromise?await wsPromise:await request('/api/workspace');
+ if(payload&&payload.__err)payload=await request('/api/workspace');
  if(typeof payload.body!=='string'||typeof payload.script!=='string'||typeof payload.style!=='string')throw Error('Workspace response is incomplete.');
  cloud.stage(user.id,data,rev,dirty);verified=true;conflict=false;
  const sheet=document.createElement('style');sheet.id='memberStyles';sheet.textContent=payload.style;document.head.append(sheet);
@@ -49,12 +53,12 @@ async function mount(data,rev,dirty){
  $('accessShell').hidden=true;$('memberWorkspace').hidden=false;$('memberWorkspace').inert=false;
  if(!location.hash||location.hash.startsWith('#access')||location.hash==='#preview')history.replaceState(null,'','#dashboard');
  const run=document.createElement('script');run.textContent=payload.script;$('memberWorkspace').append(run);mounted=true;
- $('memberAccountButton').addEventListener('click',showAccount);$('accountOverlay').hidden=true;status(dirty?'Saving soon':'Cloud connected');if(cloud.meta(user.id).dirty)schedule();window.scrollTo(0,0)
+ syncProfileAvatars();$('memberAccountButton').addEventListener('click',showAccount);$('accountOverlay').hidden=true;status(dirty?'Saving soon':'Cloud connected');if(cloud.meta(user.id).dirty)schedule();window.scrollTo(0,0)
 }
-function chooseWorkspace(r){overlay('Your learning workspace','Choose how to begin. Guest data stays separate unless you import it.',false);if(r.exists){add('Continue learning',()=>mount(r.snapshot,r.revision,false),true)}else{add('Start learning',()=>mount({},0,true),true);if(Object.keys(safeGuestSnapshot()).length)add('Import previous guest progress',()=>mount(safeGuestSnapshot(),0,true))}add('Sign out',signOut)}
+function chooseWorkspace(r,wsPromise){overlay('Your learning workspace','Choose how to begin. Guest data stays separate unless you import it.',false);if(r.exists){add('Continue learning',()=>mount(r.snapshot,r.revision,false,wsPromise),true)}else{add('Start learning',()=>mount({},0,true,wsPromise),true);if(Object.keys(safeGuestSnapshot()).length)add('Import previous guest progress',()=>mount(safeGuestSnapshot(),0,true,wsPromise))}add('Sign out',signOut)}
 function conflictActions(){add('Use cloud version',async()=>{const r=await request('/api/cloud');if(confirm('Replace this tab’s account copy with the newer cloud version?')){cloud.stage(user.id,r.snapshot,r.revision,false);location.reload()}},true);add('Keep this tab’s version',async()=>{const r=await request('/api/cloud');if(confirm('Replace the cloud version with your current account copy?')){cloud.setMeta(user.id,{revision:r.revision,dirty:true});conflict=false;if(!mounted){await mount(cloud.snap(user.id),r.revision,true)}else{const ok=await sync(true);if(ok)showAccount()}}});add('Export this tab’s backup',exportBackup)}
 let enterSeq=0;
-async function enter(u){if(!u?.id)throw Error('No verified session. Please sign in.');if(u.emailVerified===false){$('accessEmail').value=u.email||$('accessEmail').value;formMode('otp');msg('Verify your email to continue.');return}const op=++enterSeq;user=u;cloud.userName=typeof u.name==='string'?u.name:'';try{localStorage.setItem('lai-returning-learner','1')}catch{}invalidateToken();overlay('Opening workspace','Connecting to your learning records.',false);add('Return to sign in',safeReturn);const r=await request('/api/cloud');if(op!==enterSeq)return;remote=r;const same=cloud.subject===u.id;const cached=cloud.meta(u.id);if(cloud.subject&&!same)cloud.park();if(same||cached.dirty){const m=cached;if(m.dirty&&r.revision!==m.revision){if(cloud.subject!==u.id)cloud.stage(u.id,cloud.snap(u.id),m.revision||0,true);conflict=true;overlay('Two workspace versions','Your local account copy has unsaved edits and the cloud has a newer revision.',false);conflictActions();return}if(m.dirty){await mount(cloud.snap(u.id),m.revision||0,true);return}await mount(r.snapshot,r.revision,false);return}if(r.exists){await mount(r.snapshot,r.revision,false);return}chooseWorkspace(r)}
+async function enter(u){if(!u?.id)throw Error('No verified session. Please sign in.');if(u.emailVerified===false){$('accessEmail').value=u.email||$('accessEmail').value;formMode('otp');msg('Verify your email to continue.');return}const op=++enterSeq;user=u;cloud.userName=typeof u.name==='string'?u.name:'';try{localStorage.setItem('lai-returning-learner','1')}catch{}invalidateToken();overlay('Opening workspace','Connecting to your learning records.',false);add('Return to sign in',safeReturn);const wsPromise=request('/api/workspace').catch(e=>({__err:e}));const r=await request('/api/cloud');if(op!==enterSeq)return;remote=r;const same=cloud.subject===u.id;const cached=cloud.meta(u.id);if(cloud.subject&&!same)cloud.park();if(same||cached.dirty){const m=cached;if(m.dirty&&r.revision!==m.revision){if(cloud.subject!==u.id)cloud.stage(u.id,cloud.snap(u.id),m.revision||0,true);conflict=true;overlay('Two workspace versions','Your local account copy has unsaved edits and the cloud has a newer revision.',false);conflictActions();return}if(m.dirty){await mount(cloud.snap(u.id),m.revision||0,true,wsPromise);return}await mount(r.snapshot,r.revision,false,wsPromise);return}if(r.exists){await mount(r.snapshot,r.revision,false,wsPromise);return}chooseWorkspace(r,wsPromise)}
 async function afterAuth(){const a=await client();const s=result(await deadline(a.getSession()));if(s?.user){await enter(s.user);return}formMode('signin');msg('Your email is verified. Sign in to continue.')}
 function recovery(e){overlay('Connection interrupted',e?.message||'The workspace could not be opened.',false);add('Try again',async()=>{try{if(user)await enter(user);else await restore(false)}catch(err){recovery(err)}},true);add('Return to sign in',async()=>{await safeReturn()})}
 async function safeReturn(){enterSeq++;pending(false);if(cloud.subject)cloud.park();invalidateToken();user=null;$('accountOverlay').hidden=true;$('accessShell').hidden=false;formMode('signin')}
@@ -82,6 +86,73 @@ $('accessForm').addEventListener('submit',async e=>{
 $('resendCode').addEventListener('click',async()=>{if(busy||Date.now()<resendUntil)return;pending(true,'Sending…');try{const a=await client(),email=$('accessEmail').value.trim();if(mode==='reset')await requestReset(a,email);else result(await deadline(a.emailOtp.sendVerificationOtp({email,type:'email-verification'})));cooldown();msg('A new code was requested.')}catch(e){msg(e.message,true)}finally{pending(false)}});
 $('forgotPassword').addEventListener('click',()=>{if(!busy){epoch++;formMode('forgot')}});
 $('togglePassword').addEventListener('click',()=>{const el=$('accessPassword'),show=el.type==='password';el.type=show?'text':'password';$('togglePassword').textContent=show?'Hide':'Show';$('togglePassword').setAttribute('aria-label',show?'Hide password':'Show password')});
-$('switchMode').addEventListener('click',()=>{if(!busy){epoch++;formMode(mode==='signup'||mode==='forgot'?'signin':mode==='reset'?'forgot':'signup')}});$('previewButton').addEventListener('click',()=>{if(busy)return;$('accessGrid').hidden=true;$('previewScreen').hidden=false;window.scrollTo(0,0)});$('accessHome').addEventListener('click',()=>{if(!busy)formMode('signup')});$('previewJoin').addEventListener('click',()=>{formMode('signup');window.scrollTo(0,0)});$('previewSignIn').addEventListener('click',()=>{formMode('signin');window.scrollTo(0,0)});$('overlayClose').addEventListener('click',closeOverlay);
+$('switchMode').addEventListener('click',()=>{if(!busy){epoch++;formMode(mode==='signup'||mode==='forgot'?'signin':mode==='reset'?'forgot':'signup')}});
+$('previewButton').addEventListener('click',()=>{if(busy)return;$('accessGrid').hidden=true;$('previewScreen').hidden=false;window.scrollTo(0,0)});
+if($('previewBack'))$('previewBack').addEventListener('click',()=>{if(!busy){formMode('signin');window.scrollTo(0,0)}});
+$('accessHome').addEventListener('click',()=>{if(!busy)formMode('signup')});
+$('previewJoin').addEventListener('click',()=>{formMode('signup');window.scrollTo(0,0)});
+$('previewSignIn').addEventListener('click',()=>{formMode('signin');window.scrollTo(0,0)});
+$('overlayClose').addEventListener('click',closeOverlay);
+
+/* Interactive Public Preview Labs */
+(function initPublicPreview(){
+ const traceSteps=[
+  {epochs:'int(10)',prev:'unbound',note:'Python creates integer object 10 and binds the name epochs to it.'},
+  {epochs:'int(10)',prev:'int(10)  (same object)',note:'previous_epochs now points to the exact same integer 10 object—no copy is needed for immutable ints.'},
+  {epochs:'int(20)',prev:'int(10)  (unchanged)',note:'Rebinding epochs points it to a new int(20) object. previous_epochs still refers to 10.'}
+ ];
+ let traceIdx=0;
+ function renderTrace(){
+  const s=traceSteps[traceIdx];
+  if(!$('prevLabStep'))return;
+  $('prevLabStep').textContent=`Step ${traceIdx+1} / ${traceSteps.length}`;
+  $('prevLabEpoch').textContent=s.epochs;
+  $('prevLabPrev').textContent=s.prev;
+  $('prevLabNote').textContent=s.note;
+  $('prevLabBack').disabled=traceIdx===0;
+  $('prevLabNext').textContent=traceIdx===traceSteps.length-1?'Restart trace ↺':'Next step →';
+  document.querySelectorAll('.prev-line').forEach((el)=>el.classList.toggle('active',Number(el.dataset.step)===traceIdx));
+ }
+ if($('prevLabBack'))$('prevLabBack').addEventListener('click',()=>{if(traceIdx>0){traceIdx--;renderTrace()}});
+ if($('prevLabNext'))$('prevLabNext').addEventListener('click',()=>{traceIdx=(traceIdx+1)%traceSteps.length;renderTrace()});
+ renderTrace();
+
+ const gdCurve=$('prevGdCurve'),gdPath=$('prevGdPath'),gdDot=$('prevGdDot'),gdLr=$('prevGdLr'),gdLrVal=$('prevGdLrVal'),gdReadout=$('prevGdReadout');
+ if(gdCurve&&gdPath&&gdDot&&gdLr){
+  const mapX=(w)=>36+((w+3)/8)*416;
+  const mapY=(loss)=>148-Math.min(130,(loss/16)*126);
+  let curveD='';
+  for(let w=-2.6;w<=6.6;w+=0.15){const x=mapX(w),y=mapY((w-2)*(w-2));curveD+=(curveD?' L ':'M ')+x.toFixed(1)+' '+y.toFixed(1)}
+  gdCurve.setAttribute('d',curveD);
+  let gdW=-1.5,gdStep=0,gdPts=[{w:gdW,l:(gdW-2)*(gdW-2)}];
+  function renderGd(){
+   const lr=Number(gdLr.value),loss=(gdW-2)*(gdW-2);
+   gdLrVal.textContent=lr.toFixed(2);
+   const cx=Math.max(36,Math.min(452,mapX(gdW))),cy=Math.max(18,Math.min(148,mapY(loss)));
+   gdDot.setAttribute('cx',cx.toFixed(1));gdDot.setAttribute('cy',cy.toFixed(1));
+   gdPath.setAttribute('d',gdPts.map((p,i)=>(i?'L ':'M ')+Math.max(36,Math.min(452,mapX(p.w))).toFixed(1)+' '+Math.max(18,Math.min(148,mapY(p.l))).toFixed(1)).join(' '));
+   const statusMsg=loss<0.01?'Converged near global minimum w* = 2.0!':lr>1.0?'η > 1.0 overshoots and diverges! Lower η to stabilize.':lr===1.0?'η = 1.0 oscillates endlessly across the valley.':'Descending along −η·∇L(w).';
+   gdReadout.textContent=`Step ${gdStep} · w = ${gdW.toFixed(2)} · L(w) = ${loss.toFixed(2)} · ${statusMsg}`;
+  }
+  gdLr.addEventListener('input',renderGd);
+  $('prevGdStep').addEventListener('click',()=>{
+   const lr=Number(gdLr.value),grad=2*(gdW-2);
+   gdW=Math.max(-6,Math.min(10,gdW-lr*grad));
+   gdStep++;
+   gdPts.push({w:gdW,l:(gdW-2)*(gdW-2)});
+   if(gdPts.length>14)gdPts.shift();
+   renderGd();
+  });
+  $('prevGdReset').addEventListener('click',()=>{gdW=-1.5;gdStep=0;gdPts=[{w:gdW,l:(gdW-2)*(gdW-2)}];renderGd()});
+  renderGd();
+ }
+})();
+
+window.addEventListener('load',()=>{
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+ setTimeout(()=>{const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap';document.head.append(f)},0);
+});
+
 window.addEventListener('lai-cloud-change',schedule);window.addEventListener('online',()=>{if(mounted)sync()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mounted&&!conflict)sync()});window.addEventListener('beforeunload',e=>{if(mounted&&user&&!closed&&cloud.meta(user.id).dirty){e.preventDefault();e.returnValue=''}});
-let returning=false;try{returning=localStorage.getItem('lai-returning-learner')==='1'}catch{}formMode(returning?'signin':'signup');if(authUrl){if(cloud.subject)restore();else{const warm=()=>{client().catch(()=>{})};$('accessForm').addEventListener('focusin',warm,{once:true});const check=()=>restore(true);if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(check,{timeout:1800});else setTimeout(check,1200)}}
+let returning=false;try{returning=localStorage.getItem('lai-returning-learner')==='1'}catch{}formMode(returning?'signin':'signup');if(authUrl){if(cloud.subject)restore();else if(returning)restore(true);else{const warm=()=>{client().catch(()=>{})};$('accessForm').addEventListener('focusin',warm,{once:true});const check=()=>restore(true);if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(check,{timeout:1200});else setTimeout(check,600)}}
+

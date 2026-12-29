@@ -102,16 +102,22 @@ const runnerJs = read('src/workspace/scripts/python-runner.js');
 const visualLabsJs = read('src/workspace/scripts/visual-labs.js');
 const portfolioJs = read('src/workspace/scripts/portfolio.js');
 const coachJs = read('src/workspace/scripts/coach.js');
+const projectsJs = read('src/workspace/scripts/projects.js');
+const sandboxJs = read('src/workspace/scripts/sandbox.js');
 const appJs = read('src/workspace/scripts/app.js');
+
+const catalogLessonIds = [];
+for (const l of catalog.lessons) catalogLessonIds[l.legacyIndex] = l.id;
 
 const dataBlock = [
   `const more = ${JSON.stringify(lessons)};`,
   `const courseModules = ${JSON.stringify(structure.courseModules)};`,
   `const programmeCourses = ${JSON.stringify(structure.programmeCourses)};`,
-  `const divisionNames = ${JSON.stringify(structure.divisionNames)};`
+  `const divisionNames = ${JSON.stringify(structure.divisionNames)};`,
+  `const catalogLessonIds = ${JSON.stringify(catalogLessonIds)};`
 ].join('\n');
 
-const script = `(()=>{\n'use strict';\n${syntaxJs}\n${dataBlock}\n${runnerJs}\n${visualLabsJs}\n${portfolioJs}\n${coachJs}\n${appJs}\n})();`;
+const script = `(()=>{\n'use strict';\n${syntaxJs}\n${dataBlock}\n${runnerJs}\n${visualLabsJs}\n${portfolioJs}\n${coachJs}\n${projectsJs}\n${sandboxJs}\n${appJs}\n})();`;
 
 // Verify JS parses cleanly and all 102 catalog lessons are represented in body
 new Function(script);

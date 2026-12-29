@@ -10,6 +10,7 @@
   <symbol id="lai-outline" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h11M4 19h16"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></g></symbol>
   <symbol id="lai-done" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v18h5m8-18h5v18h-5"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></g></symbol>
   <symbol id="lai-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/><circle cx="10.5" cy="10.5" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="lai-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5.2 19.2c1.2-3.2 3.7-4.8 6.8-4.8s5.6 1.6 6.8 4.8"/></g></symbol>
 </svg>
 
 <header>
@@ -27,6 +28,8 @@
       <a href="#dashboard" data-view-link="dashboard" aria-current="page">Dashboard</a>
       <a href="#curriculum" data-view-link="curriculum">Curriculum</a>
       <a href="#lesson" data-view-link="lesson">Workspace</a>
+      <a href="#projects" data-view-link="projects">Projects</a>
+      <a href="#sandbox" data-view-link="sandbox">Sandbox</a>
       <a href="#performance" data-view-link="performance">Performance</a>
       <a href="#portfolio" data-view-link="portfolio">Portfolio</a>
     </nav>
@@ -37,7 +40,10 @@
     </button>
     <div class="member-account">
       <span class="sync-pill"><i class="sync-dot" aria-hidden="true"></i><span id="memberSyncStatus" aria-live="polite">Connecting</span></span>
-      <button id="memberAccountButton" type="button" class="member-account-button">Account</button>
+      <button id="memberAccountButton" type="button" class="member-account-button" aria-label="Open account and profile settings">
+        <span class="account-avatar" id="memberAvatar" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><use href="#lai-user"></use></svg></span>
+        <span class="account-label" id="memberAccountLabel">Account</span>
+      </button>
     </div>
     <div class="status" id="topStatus">Lesson 1 of 102</div>
   </div>
@@ -299,6 +305,65 @@
   </section>
 
   <footer class="platform-footer"><span>[·] learnAI</span><span>Self-paced learning record · Not independent certification</span></footer>
+</main>
+
+<main id="projectsView" class="platform page" hidden>
+  <section class="dash-header">
+    <div>
+      <span class="eyebrow">HANDS-ON MILESTONES</span>
+      <h1>Guided Division Projects</h1>
+      <p class="dash-subtitle">Turn lessons into verifiable portfolio artifacts across all 5 divisions. Check off acceptance criteria and link your repos.</p>
+    </div>
+    <div class="dash-header-actions">
+      <span class="pill" id="projSummaryCount">0 / 5 projects complete</span>
+      <span class="subtle" id="projCriteriaCount">0 / 25 criteria verified</span>
+      <a class="secondary" href="#portfolio">Export in Portfolio →</a>
+    </div>
+  </section>
+  <section id="projectsGrid" class="projects-grid"></section>
+  <footer class="platform-footer"><span>[·] learnAI</span><span>5 Guided Engineering Projects · Exported automatically in Portfolio (.md)</span></footer>
+</main>
+
+<main id="sandboxView" class="platform page" hidden>
+  <section class="dash-header">
+    <div>
+      <span class="eyebrow">PYTHON 3 + NUMPY · WEBASSEMBLY</span>
+      <h1>Python Sandbox</h1>
+      <p class="dash-subtitle">Prototype algorithms, test NumPy math, and save reusable experiments synced to your workspace.</p>
+    </div>
+    <div class="dash-header-actions">
+      <label class="visually-hidden" for="sandboxPreset">Starter preset</label>
+      <select id="sandboxPreset" class="sandbox-select" aria-label="Choose a starter preset"></select>
+      <button type="button" id="sandboxSave" class="secondary">Save snippet</button>
+      <button type="button" id="sandboxDownload" class="secondary">Download .py</button>
+    </div>
+  </section>
+
+  <section class="sandbox-layout">
+    <div class="py-studio sandbox-studio">
+      <div class="py-toolbar">
+        <span class="py-lang">Python 3 + NumPy</span>
+        <button type="button" class="py-btn run" id="sandboxRun">▶ Run</button>
+        <button type="button" class="py-btn" id="sandboxClear">Clear output</button>
+        <span class="py-status" id="sandboxStatus">Ready · ⌘↵ to run</span>
+      </div>
+      <label class="visually-hidden" for="sandboxCode">Python sandbox code editor</label>
+      <textarea id="sandboxCode" class="attempt sandbox-editor" spellcheck="false" maxlength="12000" placeholder="Write Python 3 or NumPy code…"></textarea>
+      <div class="py-console" id="sandboxConsole" hidden></div>
+    </div>
+
+    <aside class="sandbox-sidebar">
+      <div class="eyebrow">SAVED SNIPPETS</div>
+      <p class="subtle" style="margin:6px 0 12px;font-size:12.5px">Synced with your cloud workspace.</p>
+      <div id="sandboxSavedList" class="snippet-list"></div>
+      <div class="mini" style="margin-top:16px">
+        <div class="eyebrow">NUMPY SUPPORT</div>
+        <p>Import <code>numpy as np</code> directly—Pyodide loads NumPy automatically on first run.</p>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="platform-footer"><span>[·] learnAI</span><span>In-Browser Python 3 + NumPy Sandbox</span></footer>
 </main>
 
 <main id="curriculumView" class="platform page" hidden>

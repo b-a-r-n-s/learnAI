@@ -9,13 +9,14 @@ Live deployment: [learnaiworkspace.vercel.app](https://learnaiworkspace.vercel.a
 ## Highlights
 
 - **Full 5-Division AI Engineering Syllabus:** 22 courses, 80 modules, and 102 structured lessons spanning *Engineering Foundations*, *Data & Machine Intelligence*, *Deep Learning & Model Development*, *Applied AI & Production Engineering*, and *Research & Professional Engineering*.
-- **In-Browser Python 3 Lab (Pyodide WebAssembly):** Run Python snippets directly inside lessons and solve 48 hands-on coding & math labs with 81 automated assertion checks — zero local install required.
+- **5 Guided Division Mini-Projects (`#projects`):** End-to-end engineering capstones (`P01`–`P05`) with acceptance checklists, artifact/GitHub URL tracking, downloadable `.md` specifications, and automatic inclusion in the exported Portfolio Dossier.
+- **In-Browser Python 3 + NumPy Lab & Persistent Sandbox (`#sandbox`):** Pyodide WebAssembly engine with on-demand `numpy` loading powering 48 lesson labs (81 automated assertion checks) plus a persistent scratchpad with 5 AI/ML presets and cloud-synced saved snippets.
 - **Interactive AI Visual Labs:** Embedded simulators for Gradient Descent convergence, Confusion Matrix & Decision Thresholds, Neuron Activation Saturation, Self-Attention & Causal Masking Heatmaps, and RAG Chunking/Retrieval budgets.
+- **Interactive Public Preview:** Try an interactive 3-step Python binding trace, mini Gradient Descent explorer, and 5-division roadmap without creating an account.
 - **Spaced Repetition & Quick Review:** Leitner-style review scheduling with a 5-question Mixed Review drill right from the Dashboard and a `Needs review` curriculum filter.
 - **Contextual Study Coach:** Built-in lesson coach (`✦ Coach` / `?` shortcut) with progressive mental-model breakdowns, practice guides, pitfalls, and a static Python draft analyzer.
-- **Engineering Portfolio & Transcript Export:** Live deep-forest/mint SVG credential card, 22-course transcript table, print/PDF support, and one-click Markdown portfolio dossier compiling all saved notes and Python lab drafts.
-- **Unified Editorial Experience:** Deep-forest & mint design system across onboarding, dashboard, curriculum browser, lesson workspace, performance analytics, and portfolio.
-- **Power-User Navigation:** Command Palette (`⌘K` / `Ctrl+K` or `/`), `[` / `]` lesson stepping, division & completion/bookmark filters, Markdown note export, and configurable daily study goals.
+- **Engineering Portfolio & Transcript Export:** Live deep-forest/mint SVG credential card, 22-course transcript table, print/PDF support, and one-click Markdown portfolio dossier compiling projects, saved notes, and Python lab drafts.
+- **Installable Mobile PWA & Data Portability:** Web App Manifest + privacy-safe Service Worker (never caches `/api/*`), plus full Account & Data Settings with validated `.json` workspace backup export & import.
 - **Authenticated Cloud Sync & Normalized APIs:** Email/password + OTP verification + password recovery via Neon Auth, JWT-verified serverless endpoints (`workspace`, `cloud`, `assessments`, `me`, `progress`, `study-events`), optimistic concurrency conflict resolution, and PostgreSQL Row-Level Security (`FORCE ROW LEVEL SECURITY`).
 
 ---
@@ -23,20 +24,23 @@ Live deployment: [learnaiworkspace.vercel.app](https://learnaiworkspace.vercel.a
 ## Project Architecture
 
 ```text
-index.html                     Public onboarding shell & sample lesson preview
-cloud/                         Auth client, session store, and onboarding styling
+index.html                     Public onboarding shell & interactive lesson/GD preview
+public/                        Favicon, PWA manifest.webmanifest & privacy-safe sw.js
+cloud/                         Auth client, session store, backup import/export & onboarding CSS
 src/workspace/                 Modular source for the authenticated learning workspace
   ├── data/lessons.json        101 3-section lessons, hints, pitfalls, Python labs & checks
   ├── data/structure.json      Divisions, courses, and module hierarchy
   ├── styles/workspace.css     Unified forest-mint editorial design system
-  ├── templates/body.html      Semantic workspace views, command palette, coach & review drill
+  ├── templates/body.html      Semantic workspace views, projects, sandbox, palette & coach
   └── scripts/
       ├── syntax.js            Zero-dependency syntax highlighter
-      ├── python-runner.js     Lazy-loaded Pyodide WebAssembly Python 3 engine
+      ├── python-runner.js     Lazy-loaded Pyodide WebAssembly Python 3 + on-demand NumPy
       ├── visual-labs.js       5 interactive AI concept visualizers
+      ├── projects.js          5 Guided Division Mini-Projects (P01–P05) & .md spec export
+      ├── sandbox.js           Persistent Python/NumPy Scratchpad, presets & saved snippets
       ├── portfolio.js         SVG transcript generator & Markdown portfolio dossier export
       ├── coach.js             Contextual Study Coach & static Python draft analyzer
-      └── app.js               Routing, dashboard, labs, spaced review & analytics
+      └── app.js               Routing, dashboard, labs, spaced review, telemetry & analytics
 scripts/build-workspace.mjs    Compiles src/workspace/ -> server/workspace.js & answer-keys.js
 api/
   ├── workspace.js             JWT-authenticated workspace payload endpoint
@@ -48,7 +52,7 @@ api/
 db/                            Catalog metadata and versioned PostgreSQL migrations (001–004)
 tests/
   ├── api.test.mjs             Node unit tests covering all 6 API handlers & curriculum sync
-  └── smoke.cjs                Playwright E2E tests (onboarding + workspace + labs + portfolio)
+  └── smoke.cjs                Playwright E2E tests (onboarding, preview, labs, projects, sandbox)
 ```
 
 ---

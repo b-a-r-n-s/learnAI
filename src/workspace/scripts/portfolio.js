@@ -137,6 +137,16 @@ function buildPortfolioMarkdown(summary) {
     ...summary.courses.map((c) => `| ${c.id} · ${c.title} | ${c.done} / ${c.total} | ${c.accuracy} | ${c.time} |`)
   ];
 
+  if (typeof DIVISION_PROJECTS !== 'undefined' && typeof getProjectState === 'function') {
+    lines.push('', '## Guided Division Mini-Projects', '', '| Project | Criteria Verified | Artifact Link |', '| --- | ---: | --- |');
+    for (const p of DIVISION_PROJECTS) {
+      const st = getProjectState(p.id);
+      const done = p.criteria.filter((_, idx) => st.checks.includes(idx)).length;
+      const link = st.repoUrl ? `[Repository / Demo](${st.repoUrl})` : '—';
+      lines.push(`| ${p.code} · ${p.title} | ${done} / ${p.criteria.length} | ${link} |`);
+    }
+  }
+
   const savedNotes = [];
   summary.states.forEach((s, i) => {
     if (typeof s.notes === 'string' && s.notes.trim()) {
@@ -167,8 +177,25 @@ function buildPortfolioMarkdown(summary) {
   return lines.join('\n') + '\n';
 }
 
+function updateHeaderProfileBadge(name) {
+  const av = $('#memberAvatar');
+  const lbl = $('#memberAccountLabel');
+  if (!av) return;
+  const clean = typeof name === 'string' ? name.trim() : '';
+  if (clean && clean !== 'AI Engineer') {
+    const parts = clean.split(/\s+/).filter(Boolean);
+    const initials = (parts.length >= 2 ? parts[0][0] + parts[parts.length - 1][0] : clean.slice(0, 2)).toUpperCase();
+    av.textContent = initials;
+    if (lbl) lbl.textContent = parts[0].slice(0, 14);
+  } else {
+    av.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24"><use href="#lai-user"></use></svg>';
+    if (lbl) lbl.textContent = 'Account';
+  }
+}
+
 function renderPortfolio() {
   const summary = collectPortfolioSummary();
+  updateHeaderProfileBadge(summary.learnerName);
   const nameInput = $('#portfolioName');
   if (nameInput && document.activeElement !== nameInput) {
     nameInput.value = summary.learnerName;
@@ -201,8 +228,14 @@ function wirePortfolioControls() {
       metrics.displayName = e.target.value.slice(0, 80);
       writeMetrics();
       const summary = collectPortfolioSummary();
+      updateHeaderProfileBadge(summary.learnerName);
       const svgWrap = $('#portfolioCardPreview');
       if (svgWrap) svgWrap.innerHTML = buildTranscriptSvg(summary);
+    });
+    nameInput.addEventListener('change', () => {
+      if (typeof bgApiSync === 'function' && metrics.displayName && metrics.displayName.trim()) {
+        bgApiSync('/api/me', 'PATCH', { displayName: metrics.displayName.trim() });
+      }
     });
   }
 

@@ -1,0 +1,20 @@
+{
+  "name": "learnAI — AI Engineering Workspace",
+  "short_name": "learnAI",
+  "description": "A practical, self-paced AI engineering curriculum with 102 structured lessons, in-browser Python & NumPy labs, interactive visualizers, and guided projects.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1411",
+  "theme_color": "#0d1411",
+  "orientation": "any",
+  "categories": ["education", "developer tools"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
