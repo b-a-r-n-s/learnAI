@@ -1,10 +1,13 @@
 {
   "name": "learnai",
-  "version": "0.10.2",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build"
+    "dev": "vite",
+    "build:workspace": "node scripts/build-workspace.mjs",
+    "build": "node scripts/build-workspace.mjs && vite build",
+    "test": "node tests/smoke.cjs"
   },
   "dependencies": {
     "@neon/auth": "0.8.2",
