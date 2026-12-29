@@ -141,6 +141,16 @@
     </article>
   </section>
 
+  <section class="review-panel" id="reviewPanel" aria-label="Spaced repetition review">
+    <div class="review-panel-info">
+      <span class="eyebrow">SPACED REPETITION</span>
+      <h2 id="reviewHeading">Daily retention drill</h2>
+      <p class="subtle" id="reviewSummary" style="margin:0">Reinforce studied topics or run a 5-question diagnostic across the syllabus.</p>
+      <div class="review-chips" id="reviewChips"></div>
+    </div>
+    <button type="button" class="primary" id="startReviewDrill">Quick review (5Q) →</button>
+  </section>
+
   <section class="dashboard-section">
     <div class="section-heading">
       <h2>Programme overview</h2>
@@ -271,6 +281,7 @@
     <button type="button" class="filter-chip" data-status-filter="all" aria-pressed="true">All</button>
     <button type="button" class="filter-chip" data-status-filter="remaining" aria-pressed="false">Remaining</button>
     <button type="button" class="filter-chip" data-status-filter="done" aria-pressed="false">Completed</button>
+    <button type="button" class="filter-chip" data-status-filter="review" aria-pressed="false">Needs review</button>
     <button type="button" class="filter-chip" data-status-filter="bookmarked" aria-pressed="false">Bookmarked</button>
   </div>
   <div id="divisionList"><!-- CURRICULUM_HTML --></div>
@@ -621,6 +632,19 @@ print(backup)  # [72, 81, 90]</code></pre></div><p>A shallow copy creates a dist
       <span>↑↓ Navigate · ↵ Open</span>
       <span id="cmdCount">102 lessons</span>
     </div>
+  </div>
+</div>
+
+<div id="reviewModal" class="cmd-backdrop" hidden>
+  <div class="review-dialog" role="dialog" aria-modal="true" aria-label="Mixed review drill">
+    <div class="review-dialog-head">
+      <div>
+        <span class="eyebrow" id="reviewProgressLabel">QUESTION 1 OF 5</span>
+        <h2>Quick review drill</h2>
+      </div>
+      <button type="button" id="reviewClose" class="ghost-btn">Close</button>
+    </div>
+    <div id="reviewBody"></div>
   </div>
 </div>
 
