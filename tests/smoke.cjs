@@ -221,6 +221,14 @@ async function mountWorkspaceInPage(page) {
         'Lesson 1 overflows viewport at ' + viewport.width
       );
 
+      // Study Coach drawer & static Python draft analysis
+      await page.locator('#lesson1Coach').click();
+      await page.locator('#coachDrawer').waitFor({ state: 'visible' });
+      await page.locator('[data-coach-mode="analyze"]').click();
+      assert((await page.locator('#coachOutput').innerText()).length > 20);
+      await page.locator('#coachClose').click();
+      assert(await page.locator('#coachDrawer').isHidden());
+
       // Performance analytics view
       await page.locator('a[data-view-link="performance"]').click();
       await page.locator('#performanceView').waitFor({ state: 'visible' });
@@ -230,6 +238,17 @@ async function mountWorkspaceInPage(page) {
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         'Performance overflows viewport at ' + viewport.width
+      );
+
+      // Portfolio & Transcript view
+      await page.locator('a[data-view-link="portfolio"]').click();
+      await page.locator('#portfolioView').waitFor({ state: 'visible' });
+      await page.locator('#portfolioName').fill('Ada Lovelace');
+      assert((await page.locator('#portfolioCardPreview').innerHTML()).includes('Ada Lovelace'));
+      assert.equal(await page.locator('#portfolioTableBody tr').count(), 22);
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        'Portfolio overflows viewport at ' + viewport.width
       );
 
       assert.deepEqual(errors, [], 'Unexpected page errors at ' + viewport.width + ': ' + errors.join('; '));

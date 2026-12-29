@@ -7,7 +7,8 @@
     "dev": "vite",
     "build:workspace": "node scripts/build-workspace.mjs",
     "build": "node scripts/build-workspace.mjs && vite build",
-    "test": "node tests/smoke.cjs"
+    "test:api": "node --test tests/api.test.mjs",
+    "test": "node --test tests/api.test.mjs && node tests/smoke.cjs"
   },
   "dependencies": {
     "@neon/auth": "0.8.2",

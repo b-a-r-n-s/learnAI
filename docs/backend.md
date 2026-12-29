@@ -25,5 +25,7 @@ Require authenticated identity and server-side ownership for every private opera
 - `GET / PUT /api/cloud`: Optimistic-concurrency cloud snapshot sync (`learnai.cloud_workspaces` with `FORCE ROW LEVEL SECURITY` via `003_cloud_workspaces.sql`).
 - `POST /api/assessments`: JWT-authenticated server-side knowledge-check grading against authoritative `server/answer-keys.js`.
 - `GET / PATCH /api/me`: JWT-authenticated learner profile & daily goal endpoint backed by `learnai.learners` (ready once `004_runtime_grants.sql` is applied to the runtime role).
+- `GET / POST /api/progress`: JWT-authenticated normalized progress (`read_at`), resume position, and optimistic-revision notes endpoint backed by `learnai.lesson_progress`, `learnai.lesson_notes`, and `learnai.learner_resume`.
+- `POST /api/study-events`: JWT-authenticated, UUID-deduplicated active study telemetry endpoint (`1..60s`, bounded timestamp window) backed by `learnai.study_events`.
 
 Database provisioning and migrations `001`–`003` are applied. Apply `004_runtime_grants.sql` on development first and verify two-account RLS isolation, concurrent revisions, server-scored quiz submissions, logout/login, offline edits, and mobile navigation before enabling full normalized table writes in production. No production secrets belong in HTML or Git.

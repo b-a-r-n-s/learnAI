@@ -201,14 +201,14 @@ header {
 /* Dashboard */
 .dash-header {
   display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 16px; margin-bottom: 24px;
+  gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
 }
 .dash-header h1 {
   font-family: var(--font-display); font-size: clamp(28px, 4vw, 38px);
   font-weight: 600; letter-spacing: -0.04em; line-height: 1.08; margin: 4px 0 0;
 }
 .dash-subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
-.dash-header-actions { display: flex; align-items: center; gap: 10px; }
+.dash-header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .dash-icon {
   display: inline-flex; align-items: center; justify-content: center;
   width: 38px; height: 38px; border-radius: 10px;
@@ -1078,6 +1078,45 @@ details[open] > summary > .chev, details[open] > summary > .module-chevron { tra
 .review-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--panel-2); }
 .review-opt.is-right { border-color: var(--good); background: var(--good-soft); color: var(--good); }
 .review-opt.is-wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+/* Portfolio & Study Coach */
+.portfolio-name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 100%; }
+.portfolio-name-row input {
+  background: var(--bg-elev); border: 1px solid var(--line-strong); color: var(--text);
+  border-radius: 9px; padding: 8px 12px; font-size: 13.5px; width: 100%; max-width: 240px; min-width: 0;
+}
+.portfolio-name-row input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.portfolio-card-preview {
+  border-radius: 14px; overflow: hidden; border: 1px solid var(--line-strong);
+  background: var(--code-bg); box-shadow: var(--shadow-card); max-width: 100%;
+}
+.portfolio-card-preview svg { width: 100%; height: auto; display: block; }
+.portfolio-table-wrap { overflow-x: auto; max-width: 100%; }
+.portfolio-table a { text-decoration: none; color: var(--text); font-weight: 500; }
+.portfolio-table a:hover { color: var(--accent); }
+
+.coach-dialog { max-width: 660px; }
+.coach-card {
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px;
+}
+.coach-card p { margin: 8px 0; color: #d8e3dc; line-height: 1.65; }
+.coach-card ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 7px; color: #d3dfd7; }
+.coach-hint {
+  padding: 10px 12px; border-radius: 8px; background: var(--accent-soft);
+  border-left: 3px solid var(--accent); color: var(--text);
+}
+.coach-findings { display: grid; gap: 8px; margin-top: 10px; }
+.coach-finding { padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+.coach-finding.good { background: var(--good-soft); color: var(--good); }
+.coach-finding.warn { background: var(--amber-soft); color: var(--amber); }
+.coach-finding.bad { background: var(--danger-soft); color: var(--danger); }
+
+@media print {
+  header, .dash-header-actions, .portfolio-name-row, .cmd-backdrop, .toast { display: none !important; }
+  body { background: #fff; color: #111; }
+  .performance-panel, .metric-tile { box-shadow: none; break-inside: avoid; }
+}
 
 /* Responsive Breakpoints */
 @media (max-width: 1120px) {
