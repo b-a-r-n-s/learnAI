@@ -1,0 +1,627 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon-library" width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none">
+  <symbol id="lai-accuracy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="38 16" transform="rotate(-105 12 12)"/><circle cx="12" cy="12" r="4.3"/><path d="M12 12 19 5"/><circle cx="19" cy="5" r="1.5" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="lai-time" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H17M7 21H17M8 3v4c0 2.6 4 4 4 5s-4 2.4-4 5v4M16 3v4c0 2.6-4 4-4 5s4 2.4 4 5v4"/><path d="m9.5 18 2.5-2 2.5 2" stroke-width="2.5"/></g></symbol>
+  <symbol id="lai-streak" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="14" width="4.2" height="7" rx="1.6"/><rect x="9.9" y="9" width="4.2" height="12" rx="1.6"/><rect x="16.8" y="3" width="4.2" height="18" rx="1.6" fill="currentColor" fill-opacity=".22"/><path d="M3 9 7 5l3 2 5-5" stroke-dasharray="1 3"/></g></symbol>
+  <symbol id="lai-complete" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20.2 7.5v9L12 21.2 3.8 16.5v-9L12 2.8Z"/><path d="m3.8 7.5 8.2 4.7 8.2-4.7M12 12.2v9"/><path d="m8 10 4 2.2 4-2.2v4.8l-4 2.3-4-2.3Z" fill="currentColor" fill-opacity=".3" stroke="none"/></g></symbol>
+  <symbol id="lai-disclose" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5 15.5 12 8 18.5" stroke-width="1.8"/></g></symbol>
+  <symbol id="lai-forward" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/><circle cx="4" cy="12" r="1.8" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="lai-external" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/><circle cx="6" cy="18" r="1.8" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="lai-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5m6-6-6 6 6 6"/><circle cx="20" cy="12" r="1.8" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="lai-outline" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h11M4 19h16"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="lai-done" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v18h5m8-18h5v18h-5"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="lai-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/><circle cx="10.5" cy="10.5" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
+</svg>
+
+<header>
+  <div class="top">
+    <div class="brand">
+      <button class="mobile-menu" id="menu" type="button" aria-label="Toggle course outline" aria-expanded="false" aria-controls="outline">
+        <svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-outline"></use></svg>
+      </button>
+      <a class="brand-link" href="#dashboard" aria-label="learnAI home">
+        <span class="logo" aria-hidden="true">[·]</span>
+        <span>learnAI<span class="sub" style="display:block">AI Engineering</span></span>
+      </a>
+    </div>
+    <nav class="platform-nav" aria-label="Main navigation">
+      <a href="#dashboard" data-view-link="dashboard" aria-current="page">Dashboard</a>
+      <a href="#curriculum" data-view-link="curriculum">Curriculum</a>
+      <a href="#lesson" data-view-link="lesson">Workspace</a>
+      <a href="#performance" data-view-link="performance">Performance</a>
+    </nav>
+    <button type="button" id="cmdTrigger" class="cmd-trigger" aria-label="Quick search lessons">
+      <svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-search"></use></svg>
+      <span>Jump to lesson…</span>
+      <kbd>⌘K</kbd>
+    </button>
+    <div class="member-account">
+      <span class="sync-pill"><i class="sync-dot" aria-hidden="true"></i><span id="memberSyncStatus" aria-live="polite">Connecting</span></span>
+      <button id="memberAccountButton" type="button" class="member-account-button">Account</button>
+    </div>
+    <div class="status" id="topStatus">Lesson 1 of 102</div>
+  </div>
+  <div class="track"><span id="topProgress"></span></div>
+</header>
+
+<main id="dashboardView" class="platform page">
+  <section class="dash-header">
+    <div>
+      <span class="eyebrow">AI ENGINEERING PROGRAMME</span>
+      <h1>Dashboard</h1>
+      <p class="dash-subtitle">Pick up right where you left off across 5 divisions and 102 lessons.</p>
+    </div>
+    <div class="dash-header-actions">
+      <a class="secondary" href="#curriculum">Browse syllabus</a>
+      <a class="dash-icon" href="#performance" aria-label="Open performance analytics">
+        <svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-streak"></use></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="dash-grid">
+    <article class="dash-resume">
+      <div class="card-meta">
+        <span class="overline" id="dashModule">PYTHON / 01</span>
+        <span class="available-dot"><span class="core-indicator"></span> CORE LAB</span>
+      </div>
+      <div class="dash-resume-body">
+        <div>
+          <span class="subtle">CONTINUE LEARNING</span>
+          <h2 id="dashTitle">Variables, objects and data types</h2>
+          <p class="dash-resume-intro" id="dashIntro">Understand how Python represents information before using it to process data and configure AI systems.</p>
+          <div class="dash-cta-row">
+            <a class="platform-primary" href="#lesson" id="heroResume">Start learning <span>↗</span></a>
+            <a id="resumeAction" href="#lesson" hidden>Open lesson</a>
+          </div>
+        </div>
+        <div class="dash-orbit" aria-hidden="true">
+          <svg viewBox="0 0 180 120" fill="none">
+            <g stroke="#b7e9c9" stroke-opacity=".28">
+              <circle cx="90" cy="60" r="46"/>
+              <ellipse cx="90" cy="60" rx="74" ry="24" transform="rotate(-24 90 60)"/>
+              <ellipse cx="90" cy="60" rx="74" ry="24" transform="rotate(24 90 60)"/>
+            </g>
+            <circle cx="90" cy="60" r="24" fill="#172c20" stroke="#b7e9c9" stroke-width="1.4"/>
+            <text x="90" y="66" fill="#b7e9c9" font-size="18" text-anchor="middle" font-family="monospace">[·]</text>
+            <circle cx="44" cy="60" r="3.8" fill="#b7e9c9"/>
+            <circle cx="136" cy="60" r="3.8" fill="#e6c27a"/>
+          </svg>
+        </div>
+      </div>
+    </article>
+
+    <article class="dash-metrics">
+      <div class="card-meta">
+        <span class="overline">PROGRAMME PROGRESS</span>
+        <a class="analytics-link" href="#performance">Performance <svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-external"></use></svg></a>
+      </div>
+      <a class="ring-grid ring-link" href="#performance" aria-label="View detailed learning performance">
+        <div class="ring-unit reading-ring">
+          <div class="ring" role="img" aria-label="Reading">
+            <svg viewBox="0 0 112 112" aria-hidden="true">
+              <circle cx="56" cy="56" r="47" class="ring-base"/>
+              <circle cx="56" cy="56" r="47" pathLength="100" class="ring-fill" id="readRingArc" stroke-dasharray="0 100"/>
+            </svg>
+            <div class="ring-value" id="readRingValue">0%</div>
+          </div>
+          <span>Reading</span>
+          <small id="readRingDetail">0 / 102</small>
+        </div>
+        <div class="ring-unit assessment-ring">
+          <div class="ring" role="img" aria-label="Knowledge checks">
+            <svg viewBox="0 0 112 112" aria-hidden="true">
+              <circle cx="56" cy="56" r="47" class="ring-base"/>
+              <circle cx="56" cy="56" r="47" pathLength="100" class="ring-fill" id="passRingArc" stroke-dasharray="0 100"/>
+            </svg>
+            <div class="ring-value" id="passRingValue">0%</div>
+          </div>
+          <span>Checks passed</span>
+          <small id="passRingDetail">0 / 102</small>
+        </div>
+      </a>
+      <div class="daily-goal-box">
+        <div class="daily-goal-head">
+          <span class="subtle">Today’s goal: <strong id="dailyGoalProgress">0 / 20 min</strong></span>
+          <label class="visually-hidden" for="dailyGoalSelect">Daily study goal</label>
+          <select id="dailyGoalSelect" class="goal-select" aria-label="Daily study goal">
+            <option value="15">15 min</option>
+            <option value="20" selected>20 min</option>
+            <option value="30">30 min</option>
+            <option value="45">45 min</option>
+            <option value="60">60 min</option>
+          </select>
+        </div>
+        <div class="goal-bar"><span id="dailyGoalBar"></span></div>
+      </div>
+      <div class="dash-foot dash-activity">
+        <span><i class="activity-dot" aria-hidden="true"></i> Streak <b id="miniStreak">0 days</b></span>
+        <span>Accuracy <b id="miniAccuracy">—</b></span>
+      </div>
+      <div hidden><span id="dashReading"></span><span id="dashProgress"></span><span id="dashDrafts"></span><span id="dashQuiz"></span></div>
+    </article>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <h2>Programme overview</h2>
+      <a class="plain-link" href="#curriculum">Explore all 5 divisions <svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-external"></use></svg></a>
+    </div>
+    <div class="division-strip" id="divisionStrip"></div>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <h2>Active learning path</h2>
+      <a class="plain-link" href="#curriculum">All courses <svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-external"></use></svg></a>
+    </div>
+    <div class="active-course-label">
+      <span class="overline" id="activeCourseLabel">PYTHON PROGRAMMING</span>
+      <a class="plain-link" href="#curriculum">Change course <svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-external"></use></svg></a>
+    </div>
+    <div class="path-grid" id="activeCoursePath"></div>
+  </section>
+
+  <footer class="platform-footer"><span>[·] learnAI</span><span>v1.0 · Interactive AI Engineering Workspace</span></footer>
+</main>
+
+<main id="performanceView" class="platform page" hidden>
+  <section class="dash-header">
+    <div>
+      <a class="plain-link" href="#dashboard"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-back"></use></svg> Dashboard</a>
+      <h1>Performance</h1>
+    </div>
+    <span class="performance-tag">CLOUD SYNCED</span>
+  </section>
+
+  <section class="analytics-grid">
+    <article class="metric-tile">
+      <div class="metric-top"><span>Quiz accuracy</span><span class="metric-glyph"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-accuracy"></use></svg></span></div>
+      <strong id="perfAccuracy">—</strong>
+      <small id="perfAccuracyDetail">No recorded attempts</small>
+      <div class="metric-rail"><span id="accuracyBar"></span></div>
+    </article>
+    <article class="metric-tile blue">
+      <div class="metric-top"><span>Active study time</span><span class="metric-glyph"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-time"></use></svg></span></div>
+      <strong id="perfTime">—</strong>
+      <small id="perfTimeDetail">Active reading & lab time</small>
+    </article>
+    <article class="metric-tile amber">
+      <div class="metric-top"><span>Current streak</span><span class="metric-glyph"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-streak"></use></svg></span></div>
+      <strong id="perfStreak">0 <small>days</small></strong>
+      <small id="perfBest">Best: 0 days</small>
+    </article>
+    <article class="metric-tile green">
+      <div class="metric-top"><span>Lessons completed</span><span class="metric-glyph"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-complete"></use></svg></span></div>
+      <strong id="perfCompleted">0 / 102</strong>
+      <small>Reading + passed knowledge check</small>
+      <div class="metric-rail"><span id="completedBar"></span></div>
+    </article>
+  </section>
+
+  <section class="performance-panel">
+    <div class="section-heading">
+      <div><h2>Study rhythm</h2></div>
+      <div class="rhythm-ranges" role="group" aria-label="Study history range">
+        <button type="button" data-rhythm-range="7" aria-pressed="true">7D</button>
+        <button type="button" data-rhythm-range="30" aria-pressed="false">30D</button>
+        <button type="button" data-rhythm-range="90" aria-pressed="false">90D</button>
+      </div>
+    </div>
+    <div class="rhythm-summary">
+      <div><span class="subtle">Active study</span><strong id="rhythmTotal">0 min</strong></div>
+      <div class="rhythm-detail" id="rhythmDetail" aria-live="polite">Select a day to inspect activity</div>
+    </div>
+    <div class="rhythm-chart" id="weekChart"></div>
+    <div class="chart-key">
+      <span><i class="legend-dot"></i> Active study · minutes</span>
+      <span><i class="rhythm-goal-dot"></i> Streak day</span>
+    </div>
+    <details class="metric-explanation">
+      <summary>How activity is recorded</summary>
+      <p class="subtle rhythm-note" id="rhythmNote">A streak day requires at least one minute of active study, a completed reading, or a passed knowledge check.</p>
+    </details>
+  </section>
+
+  <section class="performance-panel course-analysis">
+    <div class="section-heading">
+      <div><h2>Course breakdown</h2><p class="subtle">Inspect completion, accuracy, and time across modules.</p></div>
+    </div>
+    <div class="analysis-controls">
+      <label for="analysisCourse" class="visually-hidden">Course</label>
+      <select id="analysisCourse" aria-label="Choose course"></select>
+      <label class="analysis-toggle"><input id="analysisStarted" type="checkbox" checked> Studied only</label>
+    </div>
+    <div id="courseSummary"></div>
+    <div id="moduleBreakdown"></div>
+    <div id="lessonBreakdown" hidden></div>
+    <details class="metric-explanation">
+      <summary>About completion and accuracy</summary>
+      <p class="subtle">Completion requires finishing the reading and passing the knowledge check. Accuracy aggregates all recorded attempts. Practical mastery requires independent project evidence beyond self-paced checks.</p>
+    </details>
+  </section>
+
+  <footer class="platform-footer"><span>[·] learnAI</span><span>Performance Analytics</span></footer>
+</main>
+
+<main id="curriculumView" class="platform page" hidden>
+  <section class="curriculum-intro">
+    <div class="curriculum-title-row">
+      <h1>Curriculum</h1>
+      <span class="curriculum-count">22 courses · 102 lessons</span>
+    </div>
+    <p>Filter by division, completion status, or search any topic across the full AI engineering syllabus.</p>
+  </section>
+  <div class="curriculum-toolbar">
+    <label for="curriculumSearch" class="visually-hidden">Find a course or lesson</label>
+    <div class="search-wrap">
+      <svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-search"></use></svg>
+      <input type="search" id="curriculumSearch" placeholder="Search courses, modules, or lessons…" autocomplete="off">
+    </div>
+    <button type="button" id="toggleExpandAll" class="secondary">Expand all</button>
+    <span id="searchCount" class="subtle" aria-live="polite"></span>
+  </div>
+  <div class="filter-row" role="group" aria-label="Filter curriculum">
+    <button type="button" class="filter-chip" data-div-filter="all" aria-pressed="true">All divisions</button>
+    <button type="button" class="filter-chip" data-div-filter="1" aria-pressed="false">01 Foundations</button>
+    <button type="button" class="filter-chip" data-div-filter="2" aria-pressed="false">02 Data &amp; ML</button>
+    <button type="button" class="filter-chip" data-div-filter="3" aria-pressed="false">03 Deep Learning</button>
+    <button type="button" class="filter-chip" data-div-filter="4" aria-pressed="false">04 Applied AI</button>
+    <button type="button" class="filter-chip" data-div-filter="5" aria-pressed="false">05 Research</button>
+    <span class="filter-sep" aria-hidden="true"></span>
+    <button type="button" class="filter-chip" data-status-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="filter-chip" data-status-filter="remaining" aria-pressed="false">Remaining</button>
+    <button type="button" class="filter-chip" data-status-filter="done" aria-pressed="false">Completed</button>
+    <button type="button" class="filter-chip" data-status-filter="bookmarked" aria-pressed="false">Bookmarked</button>
+  </div>
+  <div id="divisionList"><!-- CURRICULUM_HTML --></div>
+  <p id="noResults" hidden class="subtle">No matching courses or lessons. Try clearing your filters or search query.</p>
+  <footer class="platform-footer"><span>[·] learnAI</span><span>5 Divisions · 22 Courses · 80 Modules · 102 Lessons</span></footer>
+</main>
+
+<div class="layout" id="lessonView" hidden>
+  <aside id="outline">
+    <div class="eyebrow">Engineering foundations</div>
+    <div class="course">Python Programming</div>
+    <!-- COURSE_1_OUTLINE_HTML -->
+    <div class="mini">
+      <div class="eyebrow">Your learning record</div>
+      <p id="sideReading">Reading: not completed</p>
+      <p id="sideQuiz">Knowledge check: not attempted</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="extended-top">
+      <a href="#curriculum">← Curriculum</a>
+      <div class="lesson-meta-bar">
+        <span class="pill">Python Lab · 1.1</span>
+        <button type="button" class="ghost-btn" id="lesson1Bookmark" aria-pressed="false">☆ Bookmark</button>
+      </div>
+    </div>
+    <div class="crumb">Engineering Foundations / Python Programming / Module 01</div>
+    <section class="hero" aria-labelledby="lesson-title">
+      <div class="kicker"><span class="pill">Core lesson</span><span>01.01</span><span>·</span><span>~15 min + interactive Python lab</span></div>
+      <div class="hero-grid">
+        <div>
+          <h1 id="lesson-title">Variables, objects and data types</h1>
+          <p class="lede">Understand how Python represents information, before using it to process data, configure models and build intelligent systems.</p>
+        </div>
+        <svg class="hero-art" viewBox="0 0 150 160" fill="none" aria-hidden="true">
+          <defs><pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" stroke="currentColor" stroke-opacity=".14"/></pattern></defs>
+          <rect width="150" height="160" fill="url(#grid)"/>
+          <g stroke="currentColor" stroke-width="1.1">
+            <rect x="10" y="35" width="61" height="30" rx="4" fill="#172c20"/>
+            <rect x="10" y="97" width="61" height="30" rx="4" fill="#172c20"/>
+            <path d="M71 50H95V80H107M71 112H95V80"/>
+            <circle cx="118" cy="80" r="16" fill="#234532"/>
+            <circle cx="95" cy="80" r="2.2" fill="currentColor"/>
+          </g>
+          <g fill="currentColor" font-size="11.5" font-family="monospace" text-anchor="middle">
+            <text x="40" y="54">name</text>
+            <text x="40" y="116">alias</text>
+            <text x="118" y="84">10</text>
+            <text x="75" y="149" font-size="9" opacity=".7">REFERENCE / 01</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <nav class="journey" aria-label="Learning journey">
+      <button type="button" data-go="learn"><span class="step">01 / STUDY</span><strong>Understand</strong><small id="journeyRead">Not completed</small></button>
+      <button type="button" data-go="practice"><span class="step">02 / BUILD</span><strong>Run Python</strong><small id="journeyPractice">0 of 3 drafts</small></button>
+      <button type="button" data-go="check"><span class="step">03 / CHECK</span><strong>Verify</strong><small id="journeyCheck">Not attempted</small></button>
+    </nav>
+
+    <nav class="tabs" aria-label="Lesson sections" role="tablist">
+      <button id="t-learn" class="tab" type="button" role="tab" aria-selected="true" aria-controls="learn" data-tab="learn">Learn</button>
+      <button id="t-practice" class="tab" type="button" role="tab" aria-selected="false" aria-controls="practice" data-tab="practice" tabindex="-1">Practice</button>
+      <button id="t-check" class="tab" type="button" role="tab" aria-selected="false" aria-controls="check" data-tab="check" tabindex="-1">Knowledge check</button>
+      <button id="t-resources" class="tab" type="button" role="tab" aria-selected="false" aria-controls="resources" data-tab="resources" tabindex="-1">Resources</button>
+      <button id="t-notes" class="tab" type="button" role="tab" aria-selected="false" aria-controls="notes" data-tab="notes" tabindex="-1">Notes</button>
+    </nav>
+
+    <section class="panel" id="learn" role="tabpanel" aria-labelledby="t-learn">
+      <div class="callout">
+        <div class="eyebrow">Learning outcomes</div>
+        <ul>
+          <li>Distinguish a variable name from the object it references.</li>
+          <li>Identify common Python data types and inspect them with <code>type()</code>.</li>
+          <li>Predict the effects of assignment, rebinding and mutation.</li>
+          <li>Represent basic model-training configuration with suitable types.</li>
+        </ul>
+      </div>
+
+      <h2 id="objects">01. Names and objects</h2>
+      <p>A Python variable is a name bound to an object. An object represents a value and has a type and an identity. Assignment with <code>=</code> binds a name to an object; it is not a mathematical equality test.</p>
+      <p>Consider a training configuration:</p>
+      <div class="code" data-lang="python">
+        <div class="codebar"><span>Python · configuration.py</span><div class="codebar-actions"><button type="button" class="run-snippet">▶ Run</button><button type="button" class="copy">Copy</button></div></div>
+        <pre><code>epochs = 10
+learning_rate = 0.01
+model_name = "baseline"
+use_gpu = False
+validation_score = None
+print(model_name, epochs, learning_rate, use_gpu, validation_score)</code></pre>
+      </div>
+      <p>These names refer to five objects with different types. Python determines the type from the object, so you don’t need to declare a variable’s type in advance.</p>
+
+      <h2 id="types">02. Choosing the right type</h2>
+      <table class="types">
+        <thead><tr><th>Type</th><th>Example</th><th>AI application</th></tr></thead>
+        <tbody>
+          <tr><td><code>int</code></td><td><code>10</code></td><td>Number of epochs</td></tr>
+          <tr><td><code>float</code></td><td><code>0.01</code></td><td>Learning rate</td></tr>
+          <tr><td><code>str</code></td><td><code>"baseline"</code></td><td>Model identifier</td></tr>
+          <tr><td><code>bool</code></td><td><code>False</code></td><td>GPU preference</td></tr>
+          <tr><td><code>NoneType</code></td><td><code>None</code></td><td>Score not yet available</td></tr>
+        </tbody>
+      </table>
+      <p>Use <code>type()</code> when you want to inspect the type of an object. This is particularly useful when diagnosing data coming from files and APIs.</p>
+      <div class="code" data-lang="python">
+        <div class="codebar"><span>Python · inspect.py</span><div class="codebar-actions"><button type="button" class="run-snippet">▶ Run</button><button type="button" class="copy">Copy</button></div></div>
+        <pre><code>epochs = 10
+print(type(epochs).__name__)
+print(type("10").__name__)
+# int
+# str</code></pre>
+      </div>
+      <p>The number <code>10</code> and the text <code>"10"</code> are not interchangeable. A missing score (<code>None</code>) also differs from a measured score of zero.</p>
+
+      <h2 id="assignment">03. Assignment and rebinding</h2>
+      <p>Assignment does not generally copy an object. Two names can refer to the same object. Reassigning one name does not automatically change the other name’s binding.</p>
+      <div class="code" data-lang="python">
+        <div class="codebar"><span>Python · binding.py</span><div class="codebar-actions"><button type="button" class="run-snippet">▶ Run</button><button type="button" class="copy">Copy</button></div></div>
+        <pre><code>epochs = 10
+previous_epochs = epochs
+epochs = 20
+print(previous_epochs, epochs)
+# 10 20</code></pre>
+      </div>
+      <div class="diagram">
+        <svg viewBox="0 0 340 136" role="img" aria-label="Before rebinding both names point to 10. After rebinding previous_epochs still points to 10 and epochs points to 20">
+          <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b7e9c9"/></marker></defs>
+          <text x="8" y="15" fill="#98aba0" font-size="10" font-family="monospace">AFTER REBINDING</text>
+          <g fill="#16281f" stroke="#3b5446">
+            <rect x="8" y="29" width="150" height="35" rx="6"/>
+            <rect x="8" y="84" width="150" height="35" rx="6"/>
+            <rect x="246" y="29" width="84" height="35" rx="6"/>
+            <rect x="246" y="84" width="84" height="35" rx="6"/>
+          </g>
+          <g font-size="12" fill="#edf3ee" text-anchor="middle" font-family="monospace">
+            <text x="83" y="51">previous_epochs</text>
+            <text x="83" y="106">epochs</text>
+            <text x="288" y="51" fill="#b7e9c9">10</text>
+            <text x="288" y="106" fill="#e6c27a">20</text>
+          </g>
+          <g stroke="#b7e9c9" stroke-width="1.5" marker-end="url(#arrow)">
+            <path d="M158 46H242"/>
+            <path d="M158 101H242"/>
+          </g>
+        </svg>
+        <p>The names now reference different integer objects.</p>
+      </div>
+
+      <section class="lab" aria-labelledby="lab-title">
+        <div class="lab-head"><span>INTERACTIVE TRACE / 01</span><span id="labStep">STEP 1 OF 3</span></div>
+        <div class="lab-body">
+          <h3 id="lab-title">Trace a name binding</h3>
+          <p class="muted">Step through each statement and watch which object each name references.</p>
+          <div class="lab-lines" id="labLines">
+            <div class="lab-line current">epochs = 10</div>
+            <div class="lab-line">previous_epochs = epochs</div>
+            <div class="lab-line">epochs = 20</div>
+          </div>
+          <div class="lab-state" aria-live="polite">
+            <div class="binding-row"><span>epochs</span><span aria-hidden="true">→</span><output id="labEpoch">10</output></div>
+            <div class="binding-row"><span>previous_epochs</span><span aria-hidden="true">→</span><output id="labPrevious">Unbound</output></div>
+          </div>
+          <p id="labExplanation" class="lab-caption" aria-live="polite">The name epochs is bound to the integer object 10.</p>
+          <div class="lab-controls">
+            <button type="button" class="secondary" id="labBack">Back</button>
+            <button type="button" class="primary" id="labNext">Next statement</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="mutation">04. Mutable and immutable objects</h2>
+      <p>Integers, floats, strings and booleans are immutable: their values cannot be changed in place. Lists, which you’ll study in the data structures module, are mutable. This means two names referring to one list can observe the same changes.</p>
+      <div class="code" data-lang="python">
+        <div class="codebar"><span>Python · shared_data.py</span><div class="codebar-actions"><button type="button" class="run-snippet">▶ Run</button><button type="button" class="copy">Copy</button></div></div>
+        <pre><code>scores = [80, 90]
+backup = scores
+scores.append(95)
+print(backup)
+# [80, 90, 95]</code></pre>
+      </div>
+      <p>The operation <code>append()</code> adds an item to the existing list. The name <code>backup</code> does not refer to an independent copy. In data processing, accidental shared mutation can change data you intended to preserve.</p>
+
+      <div class="callout pitfall">
+        <strong>Common pitfalls</strong>
+        <ul>
+          <li>Using quotes around a numeric value that should be a number.</li>
+          <li>Using <code>"False"</code> instead of the Boolean <code>False</code>.</li>
+          <li>Confusing a missing value (<code>None</code>) with zero.</li>
+          <li>Assuming assignment creates an independent copy of mutable data.</li>
+        </ul>
+      </div>
+
+      <div class="footer">
+        <p class="muted">Reading completion records activity only. It does not certify mastery.</p>
+        <div class="actions">
+          <button type="button" class="primary" id="readBtn">Finish reading → practice</button>
+          <button type="button" class="secondary" data-go="practice">Go to practice →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="practice" role="tabpanel" aria-labelledby="t-practice" hidden>
+      <h2>Practice in Python 3</h2>
+      <p class="muted">Write and execute real Python 3 right in your browser (powered by Pyodide WebAssembly), or press <kbd>⌘/Ctrl+Enter</kbd> to run.</p>
+
+      <article class="exercise" data-l1-exercise="0">
+        <div class="eyebrow">01 / Foundation</div>
+        <h3>Model metadata</h3>
+        <p>Create five variables: <code>model_name</code> (string), <code>epochs = 25</code>, <code>learning_rate = 0.001</code>, <code>logging_enabled = True</code>, and <code>test_score = None</code>. Print each variable’s type.</p>
+        <details><summary>Hint</summary>Use a string, integer, float, Boolean and None; inspect each with <code>type()</code>.</details>
+        <details><summary>Example solution</summary><div class="code" data-lang="python"><div class="codebar"><span>Python</span><div class="codebar-actions"><button type="button" class="copy">Copy</button></div></div><pre><code>model_name = "classifier"
+epochs = 25
+learning_rate = 0.001
+logging_enabled = True
+test_score = None
+for val in (model_name, epochs, learning_rate, logging_enabled, test_score):
+    print(type(val).__name__)</code></pre></div></details>
+      </article>
+
+      <article class="exercise" data-l1-exercise="1">
+        <div class="eyebrow">02 / Reasoning</div>
+        <h3>Trace a binding</h3>
+        <div class="code" data-lang="python"><div class="codebar"><span>Python</span><div class="codebar-actions"><button type="button" class="run-snippet">▶ Run</button><button type="button" class="copy">Copy</button></div></div><pre><code>batch_size = 32
+initial_size = batch_size
+batch_size = 64
+print(initial_size, batch_size)</code></pre></div>
+        <p>Predict the output first, then run or explain why the original value remains accessible.</p>
+        <details><summary>Hint</summary>Rebinding <code>batch_size</code> does not rebind <code>initial_size</code>.</details>
+        <details><summary>Solution</summary><p><code>32 64</code>. Each name retains its own binding; the original integer remains referenced by <code>initial_size</code>.</p></details>
+      </article>
+
+      <article class="exercise" data-l1-exercise="2">
+        <div class="eyebrow">03 / Challenge</div>
+        <h3>Preserve a dataset</h3>
+        <p>Given <code>scores = [72, 81, 90]</code>, create a separate shallow copy named <code>backup</code> using <code>.copy()</code>, append <code>97</code> to <code>scores</code>, and print both lists.</p>
+        <details><summary>Hint</summary>Call <code>backup = scores.copy()</code> before appending. This is sufficient for a list of immutable integers.</details>
+        <details><summary>Solution</summary><div class="code" data-lang="python"><div class="codebar"><span>Python</span><div class="codebar-actions"><button type="button" class="copy">Copy</button></div></div><pre><code>scores = [72, 81, 90]
+backup = scores.copy()
+scores.append(97)
+print(scores)  # [72, 81, 90, 97]
+print(backup)  # [72, 81, 90]</code></pre></div><p>A shallow copy creates a distinct list object while sharing references to immutable elements.</p></details>
+      </article>
+
+      <div class="actions"><button type="button" class="primary" data-go="check">Take knowledge check →</button></div>
+    </section>
+
+    <section class="panel" id="check" role="tabpanel" aria-labelledby="t-check" hidden>
+      <h2>Knowledge check</h2>
+      <p class="muted">Answer all three questions correctly to pass this check. Formative feedback is separate from verified mastery.</p>
+      <form id="quiz">
+        <div id="questions"></div>
+        <div class="actions">
+          <button class="primary" type="submit">Check answers</button>
+          <button class="secondary" type="button" id="resetQuiz">Try again</button>
+        </div>
+        <div class="result" id="quizResult" role="status"></div>
+        <a class="platform-primary next-lesson" id="firstNext" href="#lesson-2" hidden>Continue to lesson 1.2 →</a>
+      </form>
+    </section>
+
+    <section class="panel" id="resources" role="tabpanel" aria-labelledby="t-resources" hidden>
+      <h2>Curated resources</h2>
+      <p class="muted">Study the lesson first, then use these references to reinforce or deepen the concepts.</p>
+      <a class="resource" href="https://docs.python.org/3/tutorial/introduction.html" target="_blank" rel="noopener">Python tutorial · An informal introduction ↗<small>Read numbers and text; then the first part of lists, especially the example on assignment.</small></a>
+      <a class="resource" href="https://docs.python.org/3/reference/datamodel.html" target="_blank" rel="noopener">Python language reference · Data model ↗<small>Read section 3.1, Objects, values and types.</small></a>
+      <a class="resource" href="https://www.youtube.com/watch?v=rfscVS0vtbw&t=906s" target="_blank" rel="noopener">freeCodeCamp · Python variables and data types ↗<small>Optional video reinforcement: 15:06–27:03.</small></a>
+    </section>
+
+    <section class="panel" id="notes" role="tabpanel" aria-labelledby="t-notes" hidden>
+      <h2>Personal notes</h2>
+      <p class="muted">Write an explanation in your own words, record an insight, or save questions to revisit.</p>
+      <label for="noteText" class="attempt-label">LESSON 1.1 NOTES</label>
+      <textarea id="noteText" placeholder="What have you learned?" maxlength="12000"></textarea>
+      <div class="notes-meta">
+        <span id="noteStatus" role="status">Synced to your workspace.</span>
+        <span id="noteCount">0 chars</span>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" id="exportNote">Export .md</button>
+        <button type="button" class="secondary" id="clearNote">Clear notes</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="right">
+    <div class="eyebrow">On this page</div>
+    <nav id="toc">
+      <a href="#objects">01 · Names and objects</a>
+      <a href="#types">02 · Choosing the right type</a>
+      <a href="#assignment">03 · Assignment and rebinding</a>
+      <a href="#mutation">04 · Mutable and immutable</a>
+    </nav>
+    <div class="mini">
+      <div class="eyebrow">Lesson progress</div>
+      <strong id="readLabel">Not completed</strong>
+      <div class="smalltrack"><span id="readTrack"></span></div>
+      <p id="checkLabel">Knowledge check: not attempted.</p>
+    </div>
+    <div class="mini">
+      <div class="eyebrow">Shortcuts</div>
+      <div class="shortcut-list">
+        <div><span>Quick jump</span><kbd>⌘K</kbd></div>
+        <div><span>Next lesson</span><kbd>]</kbd></div>
+        <div><span>Run Python</span><kbd>⌘↵</kbd></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="extendedView" class="layout" hidden>
+  <aside id="extendedOutline">
+    <div class="eyebrow" id="extendedDivisionName">Engineering foundations</div>
+    <div class="course" id="extendedCourseName">Python Programming</div>
+    <div id="extendedLinks"></div>
+  </aside>
+  <main class="main" id="extendedMain"></main>
+  <div class="right">
+    <div class="eyebrow">On this page</div>
+    <nav id="extToc"></nav>
+    <div class="mini">
+      <div class="eyebrow">Lesson status</div>
+      <strong id="extSideStatus">Not completed</strong>
+      <div class="smalltrack"><span id="extSideTrack"></span></div>
+      <p id="extSideCheck">Knowledge check: not attempted.</p>
+    </div>
+    <div class="mini">
+      <div class="eyebrow">Shortcuts</div>
+      <div class="shortcut-list">
+        <div><span>Quick jump</span><kbd>⌘K</kbd></div>
+        <div><span>Prev / Next</span><kbd>[ / ]</kbd></div>
+        <div><span>Run Python</span><kbd>⌘↵</kbd></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="cmdPalette" class="cmd-backdrop" hidden>
+  <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Quick jump to lesson">
+    <div class="cmd-input-row">
+      <svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-search"></use></svg>
+      <input id="cmdInput" type="search" placeholder="Search 102 lessons, 22 courses, or views…" autocomplete="off" spellcheck="false">
+      <button type="button" id="cmdClose" class="ghost-btn">Esc</button>
+    </div>
+    <div id="cmdResults" class="cmd-results" role="listbox"></div>
+    <div class="cmd-foot">
+      <span>↑↓ Navigate · ↵ Open</span>
+      <span id="cmdCount">102 lessons</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
