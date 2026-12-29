@@ -947,6 +947,138 @@ details[open] > summary > .chev, details[open] > summary > .module-chevron { tra
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
+/* Interactive Visual Labs */
+.vlab {
+  background: radial-gradient(ellipse at 92% 8%, rgba(44, 78, 59, 0.34), transparent 58%), var(--panel);
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  padding: 20px 22px; margin: 22px 0; box-shadow: var(--shadow-card);
+}
+.vlab-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: 0.08em;
+}
+.vlab-badge {
+  padding: 3px 9px; border-radius: 999px; font-size: 10.5px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.vlab-badge[data-tone="amber"] { background: var(--amber-soft); color: var(--amber); }
+.vlab-badge[data-tone="danger"] { background: var(--danger-soft); color: var(--danger); }
+.vlab-body h3 {
+  font-family: var(--font-display); font-size: 18px; font-weight: 600;
+  letter-spacing: -0.02em; margin: 0 0 6px;
+}
+.vlab-canvas {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px; margin: 14px 0;
+}
+.vlab-canvas svg { width: 100%; height: auto; display: block; }
+.vlab-controls-grid {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  margin: 12px 0 14px;
+}
+.vlab-sliders-3 {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0;
+}
+.vlab-slider {
+  display: grid; gap: 6px; flex: 1 1 200px;
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
+}
+.vlab-slider strong { color: var(--accent); }
+.vlab-slider input[type="range"] { accent-color: var(--accent); width: 100%; cursor: pointer; }
+.vlab-btn-row, .vlab-toggle-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.vlab-stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px;
+}
+.vlab-stats > div {
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px;
+}
+.vlab-stats small { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+.vlab-stats strong {
+  font-family: var(--font-mono); font-size: 15px; color: var(--text); font-variant-numeric: tabular-nums;
+}
+
+/* Confusion Matrix Grid */
+.cm-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0;
+}
+.cm-cell {
+  padding: 13px 15px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-elev);
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+}
+.cm-cell small { font-size: 12px; color: var(--muted); }
+.cm-cell strong { font-family: var(--font-display); font-size: 22px; font-variant-numeric: tabular-nums; }
+.cm-cell.good { border-color: rgba(134, 219, 167, 0.35); background: var(--good-soft); }
+.cm-cell.good strong { color: var(--good); }
+.cm-cell.warn { border-color: rgba(230, 194, 122, 0.35); background: var(--amber-soft); }
+.cm-cell.warn strong { color: var(--amber); }
+.cm-cell.bad { border-color: rgba(239, 154, 138, 0.35); background: var(--danger-soft); }
+.cm-cell.bad strong { color: var(--danger); }
+
+/* Attention Heatmap Matrix */
+.att-matrix {
+  display: grid; gap: 5px; overflow-x: auto; margin-top: 12px;
+  font-family: var(--font-mono); font-size: 12px;
+}
+.att-row {
+  display: grid; grid-template-columns: 96px repeat(4, minmax(56px, 1fr)) 68px; gap: 5px; align-items: center;
+}
+.att-head { font-size: 10.5px; color: var(--muted); text-align: center; }
+.att-head span:first-child { text-align: left; }
+.att-tok { color: var(--text); font-weight: 500; }
+.att-cell {
+  text-align: center; padding: 8px 4px; border-radius: 7px; color: var(--text);
+  border: 1px solid rgba(183, 233, 201, 0.14); font-variant-numeric: tabular-nums;
+}
+.att-cell.masked { color: var(--faint); border-style: dashed; }
+.att-out { text-align: center; color: var(--amber); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Spaced Repetition Review Card & Drill Modal */
+.review-panel {
+  background: radial-gradient(ellipse at 95% 20%, rgba(230, 194, 122, 0.14), transparent 55%), var(--panel);
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  padding: 20px 22px; margin-top: 22px;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+}
+.review-panel-info { flex: 1 1 300px; }
+.review-panel-info h2 {
+  font-family: var(--font-display); font-size: 19px; font-weight: 600; margin: 4px 0 6px;
+}
+.review-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.review-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px;
+  background: var(--bg-elev); border: 1px solid var(--line); color: var(--text);
+  text-decoration: none; font-size: 12px;
+}
+.review-chip:hover { border-color: var(--amber); color: var(--amber); }
+.review-chip small { font-family: var(--font-mono); font-size: 10.5px; color: var(--amber); }
+
+.lesson-entry .vlab-badge-pill {
+  font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 5px;
+  background: var(--amber-soft); color: var(--amber); letter-spacing: 0.03em;
+}
+
+.review-dialog {
+  width: 100%; max-width: 620px; max-height: 82vh; overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 16px;
+  padding: 24px 26px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+.review-dialog-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+}
+.review-dialog h2 { font-family: var(--font-display); font-size: 21px; margin: 0; }
+.review-q-stem { font-size: 16px; font-weight: 600; margin: 14px 0 12px; line-height: 1.45; }
+.review-options { display: grid; gap: 8px; }
+.review-opt {
+  text-align: left; padding: 11px 14px; border-radius: 9px;
+  background: var(--bg-elev); border: 1px solid var(--line); color: var(--text);
+  font-size: 14px; transition: all 0.14s;
+}
+.review-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--panel-2); }
+.review-opt.is-right { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+.review-opt.is-wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
 /* Responsive Breakpoints */
 @media (max-width: 1120px) {
   .layout { grid-template-columns: 248px minmax(0, 1fr); }
@@ -981,6 +1113,8 @@ details[open] > summary > .chev, details[open] > summary > .module-chevron { tra
   .analytics-grid { grid-template-columns: 1fr; }
   .division-strip { grid-template-columns: 1fr; }
   .course-summary-grid { grid-template-columns: 1fr; }
+  .vlab-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vlab-sliders-3 { grid-template-columns: 1fr; }
   .toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) {
