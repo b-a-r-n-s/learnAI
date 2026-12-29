@@ -2,7 +2,7 @@
 
 **A practical, self-paced AI engineering curriculum & interactive workspace.**
 
-Live deployment: [learnai-orpin.vercel.app](https://learnai-orpin.vercel.app)
+Live deployment: [leanaiworkspace.vercel.app](https://leanaiworkspace.vercel.app)
 
 ---
 
