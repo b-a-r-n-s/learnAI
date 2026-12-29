@@ -96,8 +96,8 @@ function estimateMinutes(lesson) {
   return Math.max(5, Math.round(words / 70) + (hasLab ? 8 : 5));
 }
 
-/* Analytics & Synced Preferences (Daily Goal + Bookmarks live in learnai-analytics-v05) */
-let metrics = { seconds: {}, days: {}, attempts: {}, module1: null, legacy: false, moduleRecords: {}, completions: {}, dailyGoal: 20, bookmarks: [] };
+/* Analytics & Synced Preferences (Daily Goal + Bookmarks + Spaced Review live in learnai-analytics-v05) */
+let metrics = { seconds: {}, days: {}, attempts: {}, module1: null, legacy: false, moduleRecords: {}, completions: {}, dailyGoal: 20, bookmarks: [], review: {} };
 try {
   const raw = JSON.parse(window.learnAIStore.getItem(analyticsKey) || 'null');
   if (raw && typeof raw === 'object') {
@@ -110,15 +110,59 @@ try {
     metrics.completions = raw.completions && typeof raw.completions === 'object' ? raw.completions : {};
     metrics.dailyGoal = [15, 20, 30, 45, 60].includes(Number(raw.dailyGoal)) ? Number(raw.dailyGoal) : 20;
     metrics.bookmarks = Array.isArray(raw.bookmarks) ? [...new Set(raw.bookmarks.filter((n) => Number.isInteger(n) && n >= 0 && n <= more.length))] : [];
+    metrics.review = raw.review && typeof raw.review === 'object' && !Array.isArray(raw.review) ? raw.review : {};
+    metrics.displayName = typeof raw.displayName === 'string' ? raw.displayName.slice(0, 80) : '';
   } else {
     metrics.legacy = stats().some((s) => s.read || Number.isInteger(s.score));
   }
 } catch {}
 if (!metrics.completions) metrics.completions = {};
+if (!metrics.review) metrics.review = {};
 stats().forEach((s, i) => { if (isComplete(s) && !metrics.completions[i]) metrics.completions[i] = 'historical'; });
 
 function writeMetrics() {
   try { window.learnAIStore.setItem(analyticsKey, JSON.stringify(metrics)); } catch {}
+}
+
+const REVIEW_INTERVALS = [0, 1, 3, 7, 14, 30];
+function addDays(baseKey, days) {
+  const d = new Date(baseKey + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return dayKey(d);
+}
+function scheduleReview(lessonIdx, score) {
+  if (!metrics.review || typeof metrics.review !== 'object') metrics.review = {};
+  const today = dayKey();
+  const prev = metrics.review[lessonIdx] || { box: 0 };
+  if (score < 3) {
+    metrics.review[lessonIdx] = { box: 1, due: today, last: today, lastScore: score };
+  } else {
+    const nextBox = Math.min(5, (Number(prev.box) || 0) + 1);
+    metrics.review[lessonIdx] = { box: nextBox, due: addDays(today, REVIEW_INTERVALS[nextBox]), last: today, lastScore: score };
+  }
+  writeMetrics();
+}
+function isReviewDue(lessonIdx) {
+  const entry = metrics.review && metrics.review[lessonIdx];
+  const s = stats()[lessonIdx];
+  if (entry && typeof entry.due === 'string' && entry.due <= dayKey()) return true;
+  if (s && Number.isInteger(s.score) && s.score < 3) return true;
+  return false;
+}
+function dueReviewIndices() {
+  return Array.from({ length: more.length + 1 }, (_, i) => i).filter((i) => isReviewDue(i));
+}
+
+async function gradeAssessment(lessonIndex, answers, localFallback) {
+  if (window.learnAICloud && typeof window.learnAICloud.request === 'function') {
+    try {
+      const data = await window.learnAICloud.request('/api/assessments', 'POST', { lessonIndex, answers });
+      if (data && Number.isInteger(data.score) && Array.isArray(data.results)) {
+        return { ...data, verified: true };
+      }
+    } catch {}
+  }
+  return { ...localFallback(), verified: false };
 }
 function isBookmarked(i) {
   return Array.isArray(metrics.bookmarks) && metrics.bookmarks.includes(i);
@@ -383,6 +427,7 @@ $('#menu').addEventListener('click', () => {
   $('#menu').setAttribute('aria-expanded', String(on));
 });
 $('#lesson1Bookmark').addEventListener('click', () => toggleBookmark(0));
+$('#lesson1Coach').addEventListener('click', () => { if (window.openStudyCoach) window.openStudyCoach('mental'); });
 $('#readBtn').addEventListener('click', () => {
   state.read = true;
   const ok = save();
@@ -420,23 +465,31 @@ questions.forEach((q, i) => {
   f.append(feedback);
   qbox.append(f);
 });
-$('#quiz').addEventListener('submit', (e) => {
+$('#quiz').addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = new FormData(e.target);
-  let score = 0;
-  questions.forEach((q, i) => {
-    const ok = Number(data.get(`q${i}`)) === q.answer;
-    if (ok) score++;
-    const f = $(`#f${i}`);
-    f.textContent = (ok ? 'Correct. ' : 'Review this concept. ') + q.why;
-    f.className = 'feedback ' + (ok ? 'good' : 'bad');
+  const answers = questions.map((_, i) => Number(data.get(`q${i}`)));
+  const graded = await gradeAssessment(0, answers, () => {
+    let sc = 0;
+    const results = questions.map((q, i) => {
+      const ok = answers[i] === q.answer;
+      if (ok) sc++;
+      return { correct: ok, explanation: q.why };
+    });
+    return { score: sc, results };
   });
-  state.score = score;
-  if (score === 3) state.passed = true;
+  graded.results.forEach((r, i) => {
+    const f = $(`#f${i}`);
+    f.textContent = (r.correct ? 'Correct. ' : 'Review this concept. ') + r.explanation;
+    f.className = 'feedback ' + (r.correct ? 'good' : 'bad');
+  });
+  state.score = graded.score;
+  if (graded.score === 3) state.passed = true;
   const ok = save();
-  recordAction(0, score);
+  scheduleReview(0, graded.score);
+  recordAction(0, graded.score);
   render();
-  $('#quizResult').textContent = `${score}/3 correct. ${score === 3 ? 'All three concepts verified!' : 'Review the feedback and try again.'} ${ok ? '' : '(Session only)'}`;
+  $('#quizResult').textContent = `${graded.score}/3 correct. ${graded.score === 3 ? 'All three concepts verified!' : 'Review the feedback and try again.'}${graded.verified ? ' (Server verified)' : ''}${ok ? '' : ' (Session only)'}`;
 });
 $('#resetQuiz').addEventListener('click', () => {
   $('#quiz').reset();
@@ -596,6 +649,7 @@ function dashboard() {
   });
 
   renderDailyGoal();
+  renderReviewPanel();
 
   const next = states.findIndex((x) => !isComplete(x));
   let recent = null;
@@ -766,6 +820,7 @@ function showExtra(i) {
       '<div class="lesson-meta-bar">' +
         '<span class="pill">' + (pyEnabled ? 'Python Lab' : 'Core') + ' · ' + E(lesson.number) + '</span>' +
         '<span class="subtle">~' + estMin + ' min</span>' +
+        '<button type="button" class="ghost-btn" id="extCoach">✦ Coach</button>' +
         '<button type="button" class="ghost-btn" id="extBookmark" aria-pressed="' + String(isBookmarked(i)) + '">' + (isBookmarked(i) ? '★ Bookmarked' : '☆ Bookmark') + '</button>' +
       '</div>' +
     '</div>' +
@@ -797,6 +852,7 @@ function showExtra(i) {
             : '') +
         '</article>'
       ).join('') +
+      (lesson.visualLab ? '<div id="extVisualLab"></div>' : '') +
       (pitfalls.length
         ? '<div class="callout pitfall"><strong>Key engineering pitfalls</strong><ul>' +
             pitfalls.map((p) => '<li>' + E(p) + '</li>').join('') +
@@ -872,9 +928,11 @@ function showExtra(i) {
     '</nav>';
 
   enhanceCodeBlocks($('#extendedMain'));
+  if (lesson.visualLab) mountVisualLab($('#extVisualLab'), lesson.visualLab);
   updateExtendedSidebar(s);
 
   $('#extBookmark').addEventListener('click', () => toggleBookmark(i));
+  $('#extCoach').addEventListener('click', () => { if (window.openStudyCoach) window.openStudyCoach('mental'); });
 
   const notesEl = $('#extNotes');
   notesEl.value = typeof s.notes === 'string' ? s.notes : '';
@@ -951,26 +1009,34 @@ function showExtra(i) {
   $('#extCheck').addEventListener('click', () => extShow('check'));
   document.querySelectorAll('[data-ext-tab]').forEach((b) => b.addEventListener('click', () => extShow(b.dataset.extTab)));
 
-  $('#extQuiz').addEventListener('submit', (e) => {
+  $('#extQuiz').addEventListener('submit', async (e) => {
     e.preventDefault();
-    let score = 0;
     const fd = new FormData(e.target);
-    lesson.quiz.forEach((q, n) => {
-      const correct = Number(fd.get('e' + n)) === q[2];
-      if (correct) score++;
-      const f = $('#extFeedback' + n);
-      f.textContent = (correct ? 'Correct. ' : 'Review. ') + q[3];
-      f.className = 'feedback ' + (correct ? 'good' : 'bad');
+    const answers = lesson.quiz.map((_, n) => Number(fd.get('e' + n)));
+    const graded = await gradeAssessment(i, answers, () => {
+      let sc = 0;
+      const results = lesson.quiz.map((q, n) => {
+        const correct = answers[n] === q[2];
+        if (correct) sc++;
+        return { correct, explanation: q[3] };
+      });
+      return { score: sc, results };
     });
-    s.score = score;
-    if (score === 3) s.passed = true;
+    graded.results.forEach((r, n) => {
+      const f = $('#extFeedback' + n);
+      f.textContent = (r.correct ? 'Correct. ' : 'Review. ') + r.explanation;
+      f.className = 'feedback ' + (r.correct ? 'good' : 'bad');
+    });
+    s.score = graded.score;
+    if (graded.score === 3) s.passed = true;
     saveExtra();
-    recordAction(i, score);
+    scheduleReview(i, graded.score);
+    recordAction(i, graded.score);
     dashboard();
     updateExtendedSidebar(s);
-    $('#extResult').textContent = score + '/3 · ' + (score === 3
+    $('#extResult').textContent = graded.score + '/3 · ' + (graded.score === 3
       ? (s.read ? 'Knowledge check passed! Continue below.' : 'Knowledge check passed! Finish reading to mark lesson complete.')
-      : 'Review the feedback and try again.');
+      : 'Review the feedback and try again.') + (graded.verified ? ' (Server verified)' : '');
     $('#extNext').hidden = !isComplete(s);
   });
 
@@ -1248,9 +1314,11 @@ function filterCurriculum() {
           const s = states[i];
           const done = isComplete(s);
           const bm = isBookmarked(i);
+          const due = isReviewDue(i);
           const statusOk = activeStatusFilter === 'all'
             || (activeStatusFilter === 'done' && done)
             || (activeStatusFilter === 'remaining' && !done)
+            || (activeStatusFilter === 'review' && due)
             || (activeStatusFilter === 'bookmarked' && bm);
           const textOk = !q || divMatchesQuery || courseMatchesQuery || a.textContent.toLowerCase().includes(q);
           const showEntry = statusOk && textOk;
@@ -1308,6 +1376,7 @@ const cmdAllItems = [
   { href: '#dashboard', num: 'VIEW', title: 'Dashboard', meta: 'Programme overview & daily goal' },
   { href: '#curriculum', num: 'VIEW', title: 'Curriculum', meta: '22 courses · 102 lessons' },
   { href: '#performance', num: 'VIEW', title: 'Performance Analytics', meta: 'Study rhythm, accuracy & streaks' },
+  { href: '#portfolio', num: 'VIEW', title: 'Portfolio & Transcript', meta: 'SVG credential & Markdown dossier export' },
   ...Array.from({ length: more.length + 1 }, (_, i) => {
     const c = lessonCourse(i);
     return {
@@ -1381,16 +1450,19 @@ document.addEventListener('keydown', (e) => {
     if (cmdPalette.hidden) openCmd(); else closeCmd();
     return;
   }
-  if (!cmdPalette.hidden && e.key === 'Escape') {
-    e.preventDefault();
-    closeCmd();
-    return;
+  if (e.key === 'Escape') {
+    if (!cmdPalette.hidden) { e.preventDefault(); closeCmd(); return; }
+    if (reviewModal && !reviewModal.hidden) { e.preventDefault(); closeReviewDrill(); return; }
+    if (window.closeStudyCoach && $('#coachDrawer') && !$('#coachDrawer').hidden) { e.preventDefault(); window.closeStudyCoach(); return; }
   }
   const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || !cmdPalette.hidden) return;
   if (e.key === '/') {
     e.preventDefault();
     openCmd();
+  } else if (e.key === '?' && (currentView === 'lesson' || currentView === 'extended')) {
+    e.preventDefault();
+    if (window.openStudyCoach) window.openStudyCoach('mental');
   } else if (e.key === ']' && (currentView === 'lesson' || currentView === 'extended')) {
     const cur = currentView === 'lesson' ? 0 : extIndex;
     if (cur < more.length) location.hash = lessonLink(cur + 1);
@@ -1399,13 +1471,127 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+/* Spaced Repetition Review Panel & 5-Question Mixed Review Drill */
+function renderReviewPanel() {
+  const due = dueReviewIndices();
+  const chipsEl = $('#reviewChips');
+  if (!chipsEl) return;
+  if (due.length) {
+    metricText('reviewHeading', due.length + ' lesson' + (due.length === 1 ? '' : 's') + ' due for review');
+    metricText('reviewSummary', 'Reinforce concepts you missed or studied earlier before they fade.');
+    chipsEl.innerHTML = due.slice(0, 5).map((idx) =>
+      '<a class="review-chip" href="' + lessonLink(idx) + '"><small>' + escapeHTML(lessonNumber(idx)) + '</small>' + escapeHTML(lessonTitle(idx)) + '</a>'
+    ).join('');
+  } else {
+    metricText('reviewHeading', 'Daily retention drill');
+    metricText('reviewSummary', 'No overdue reviews right now. Run a quick 5-question mixed drill across AI engineering fundamentals.');
+    chipsEl.innerHTML = '';
+  }
+}
+
+const reviewModal = $('#reviewModal');
+const reviewBody = $('#reviewBody');
+let drillQueue = [];
+let drillIdx = 0;
+let drillCorrect = 0;
+
+function questionPoolForLesson(idx) {
+  if (idx === 0) {
+    return questions.map((q) => ({ lessonIdx: 0, stem: q.q, options: q.options, answer: q.answer, why: q.why }));
+  }
+  const l = more[idx - 1];
+  if (!l || !Array.isArray(l.quiz)) return [];
+  return l.quiz.map((q) => ({ lessonIdx: idx, stem: q[0], options: q[1], answer: q[2], why: q[3] }));
+}
+
+function buildDrillQueue() {
+  const due = dueReviewIndices();
+  const states = stats();
+  const studied = states.map((s, i) => (s.read || s.score !== null ? i : -1)).filter((i) => i >= 0);
+  const fallback = [0, 35, 38, 56, 59, 68, 77, 80];
+  const sourceIndices = [...new Set([...due, ...studied, ...fallback])];
+  const pool = [];
+  for (const idx of sourceIndices) {
+    const qs = questionPoolForLesson(idx);
+    if (qs.length) pool.push(qs[Math.floor(Math.random() * qs.length)]);
+    if (pool.length >= 12) break;
+  }
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, 5);
+}
+
+function renderDrillStep() {
+  if (drillIdx >= drillQueue.length) {
+    metricText('reviewProgressLabel', 'DRILL COMPLETE');
+    reviewBody.innerHTML =
+      '<p class="review-q-stem">You scored ' + drillCorrect + ' / ' + drillQueue.length + '.</p>' +
+      '<p class="muted">' + (drillCorrect === drillQueue.length ? 'Sharp recall across every concept!' : 'Missed topics have been scheduled in your spaced-repetition queue.') + '</p>' +
+      '<div class="actions">' +
+        '<button type="button" class="primary" id="reviewAgain">Run another drill</button>' +
+        '<button type="button" class="secondary" id="reviewDone">Done</button>' +
+      '</div>';
+    $('#reviewAgain').addEventListener('click', openReviewDrill);
+    $('#reviewDone').addEventListener('click', closeReviewDrill);
+    dashboard();
+    return;
+  }
+  const item = drillQueue[drillIdx];
+  metricText('reviewProgressLabel', 'QUESTION ' + (drillIdx + 1) + ' OF ' + drillQueue.length + ' · ' + lessonNumber(item.lessonIdx));
+  reviewBody.innerHTML =
+    '<p class="subtle" style="margin:0">' + escapeHTML(lessonTitle(item.lessonIdx)) + '</p>' +
+    '<p class="review-q-stem">' + escapeHTML(item.stem) + '</p>' +
+    '<div class="review-options">' +
+      item.options.map((opt, j) => '<button type="button" class="review-opt" data-drill-opt="' + j + '">' + escapeHTML(opt) + '</button>').join('') +
+    '</div>' +
+    '<p class="feedback" id="drillFeedback" aria-live="polite"></p>' +
+    '<div class="actions"><button type="button" class="primary" id="drillNext" hidden>' + (drillIdx + 1 === drillQueue.length ? 'View summary →' : 'Next question →') + '</button></div>';
+
+  reviewBody.querySelectorAll('[data-drill-opt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const choice = Number(btn.dataset.drillOpt);
+      const ok = choice === item.answer;
+      if (ok) drillCorrect++;
+      reviewBody.querySelectorAll('[data-drill-opt]').forEach((b) => {
+        b.disabled = true;
+        const idx = Number(b.dataset.drillOpt);
+        if (idx === item.answer) b.classList.add('is-right');
+        else if (idx === choice && !ok) b.classList.add('is-wrong');
+      });
+      const fb = $('#drillFeedback');
+      fb.textContent = (ok ? 'Correct. ' : 'Review: ') + item.why;
+      fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+      scheduleReview(item.lessonIdx, ok ? 3 : 1);
+      $('#drillNext').hidden = false;
+    });
+  });
+  $('#drillNext').addEventListener('click', () => { drillIdx++; renderDrillStep(); });
+}
+
+function openReviewDrill() {
+  drillQueue = buildDrillQueue();
+  drillIdx = 0;
+  drillCorrect = 0;
+  reviewModal.hidden = false;
+  renderDrillStep();
+}
+function closeReviewDrill() {
+  reviewModal.hidden = true;
+}
+$('#startReviewDrill').addEventListener('click', openReviewDrill);
+$('#reviewClose').addEventListener('click', closeReviewDrill);
+reviewModal.addEventListener('click', (e) => { if (e.target === reviewModal) closeReviewDrill(); });
+
 /* Router */
 const platformViews = {
   dashboard: $('#dashboardView'),
   curriculum: $('#curriculumView'),
   lesson: $('#lessonView'),
   extended: $('#extendedView'),
-  performance: $('#performanceView')
+  performance: $('#performanceView'),
+  portfolio: $('#portfolioView')
 };
 let currentView = '';
 
@@ -1438,6 +1624,7 @@ function route() {
   }
   if (extraRoute) showExtra(Number(hash.slice(7)) - 1);
   if (next === 'performance' || next === 'dashboard') { dashboard(); renderAnalytics(); }
+  if (next === 'portfolio') { dashboard(); renderPortfolio(); }
   if (division) {
     const divId = hash.slice(-1);
     activeDivFilter = divId;
@@ -1458,6 +1645,8 @@ function route() {
   }
 }
 
+wirePortfolioControls();
+wireStudyCoach();
 window.addEventListener('hashchange', route);
 checkModule();
 writeMetrics();

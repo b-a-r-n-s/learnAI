@@ -20,5 +20,12 @@ Apply migrations 001_schema.sql, then 002_catalog.sql to a dedicated development
 
 Require authenticated identity and server-side ownership for every private operation. Do not accept a learner UUID from the browser as authorization. Use parameterized queries and transaction-local set_config('learnai.learner_id', verified_id, true); never a session-level setting on a pooled connection. Add CSRF protection for cookie-authenticated mutations, rate limits, payload limits, audit-safe logging and an account-data deletion path. Server scoring is not a verified mastery assessment. Keep guest mode available and don't auto-upload browser storage on sign-in without consent.
 
-## Release gate
-Database provisioning and initial migrations are complete. Development RLS read-isolation tests passed: no identity exposes zero rows, learner A can read its own record but not learner B's. Runtime credentials remain read-only. Production authentication, narrow write grants, server-side API implementation, client sync, and end-to-end app connectivity/auth testing remain outstanding. Development contains two synthetic learners used for isolation tests; production has no learner records. Test two-account isolation and missing identity, concurrent note revisions, repeated event imports, failed quizzes after pass, logout/login, offline edits, storage failure, mobile navigation, and multi-device recovery before enabling cloud sync in production. No production secrets belong in HTML or Git.
+## Shipped endpoints & release gate
+- `GET /api/workspace`: JWT-authenticated workspace payload (`server/workspace.js`, compiled from `src/workspace/`).
+- `GET / PUT /api/cloud`: Optimistic-concurrency cloud snapshot sync (`learnai.cloud_workspaces` with `FORCE ROW LEVEL SECURITY` via `003_cloud_workspaces.sql`).
+- `POST /api/assessments`: JWT-authenticated server-side knowledge-check grading against authoritative `server/answer-keys.js`.
+- `GET / PATCH /api/me`: JWT-authenticated learner profile & daily goal endpoint backed by `learnai.learners` (ready once `004_runtime_grants.sql` is applied to the runtime role).
+- `GET / POST /api/progress`: JWT-authenticated normalized progress (`read_at`), resume position, and optimistic-revision notes endpoint backed by `learnai.lesson_progress`, `learnai.lesson_notes`, and `learnai.learner_resume`.
+- `POST /api/study-events`: JWT-authenticated, UUID-deduplicated active study telemetry endpoint (`1..60s`, bounded timestamp window) backed by `learnai.study_events`.
+
+Database provisioning and migrations `001`–`003` are applied. Apply `004_runtime_grants.sql` on development first and verify two-account RLS isolation, concurrent revisions, server-scored quiz submissions, logout/login, offline edits, and mobile navigation before enabling full normalized table writes in production. No production secrets belong in HTML or Git.

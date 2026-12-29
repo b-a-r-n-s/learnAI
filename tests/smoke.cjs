@@ -132,11 +132,17 @@ async function mountWorkspaceInPage(page) {
       await page.goto(url + '/');
       await mountWorkspaceInPage(page);
 
-      // Dashboard check
+      // Dashboard check + Mixed Review drill
       await page.locator('#dashboardView').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#divisionStrip .div-card').count(), 5);
       await page.locator('#dailyGoalSelect').selectOption('30');
       assert((await page.locator('#dailyGoalProgress').innerText()).includes('30 min'));
+      await page.locator('#startReviewDrill').click();
+      await page.locator('#reviewModal').waitFor({ state: 'visible' });
+      await page.locator('[data-drill-opt]').first().click();
+      await page.locator('#drillNext').waitFor({ state: 'visible' });
+      await page.locator('#reviewClose').click();
+      assert(await page.locator('#reviewModal').isHidden());
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         'Dashboard overflows viewport at ' + viewport.width
@@ -149,8 +155,25 @@ async function mountWorkspaceInPage(page) {
       await page.locator('#cmdResults .cmd-item').first().click();
       await page.locator('#extendedView').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#extendedMain h1').innerText(), 'Attention and embeddings');
+      assert.equal(await page.locator('#extendedMain .extended-section').count(), 3);
 
-      // Bookmark, syntax highlighting, Python lab, quiz, and notes on extended lesson
+      // Attention Heatmap Visual Lab interaction
+      await page.locator('[data-vlab="attention"]').waitFor({ state: 'visible' });
+      await page.locator('[data-att-causal]').check();
+      assert.equal(await page.locator('[data-att-mode]').innerText(), 'Causal (decoder)');
+
+      // Gradient Descent Visual Lab (#lesson-42) & Confusion Matrix Lab (#lesson-58)
+      await page.evaluate(() => { location.hash = '#lesson-42'; });
+      await page.locator('[data-vlab="gradient"]').waitFor({ state: 'visible' });
+      await page.locator('[data-gd-step]').click();
+      assert.equal(await page.locator('[data-gd-steps]').innerText(), '1');
+      await page.evaluate(() => { location.hash = '#lesson-58'; });
+      await page.locator('[data-vlab="threshold"]').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('.cm-grid .cm-cell').count(), 4);
+
+      // Return to Lesson 70 for bookmark, Python lab, quiz, and notes checks
+      await page.evaluate(() => { location.hash = '#lesson-70'; });
+      await page.locator('#extendedView').waitFor({ state: 'visible' });
       await page.locator('#extBookmark').click();
       assert.equal(await page.locator('#extBookmark').getAttribute('aria-pressed'), 'true');
       await page.locator('[data-ext-tab="practice"]').click();
@@ -198,6 +221,14 @@ async function mountWorkspaceInPage(page) {
         'Lesson 1 overflows viewport at ' + viewport.width
       );
 
+      // Study Coach drawer & static Python draft analysis
+      await page.locator('#lesson1Coach').click();
+      await page.locator('#coachDrawer').waitFor({ state: 'visible' });
+      await page.locator('[data-coach-mode="analyze"]').click();
+      assert((await page.locator('#coachOutput').innerText()).length > 20);
+      await page.locator('#coachClose').click();
+      assert(await page.locator('#coachDrawer').isHidden());
+
       // Performance analytics view
       await page.locator('a[data-view-link="performance"]').click();
       await page.locator('#performanceView').waitFor({ state: 'visible' });
@@ -207,6 +238,17 @@ async function mountWorkspaceInPage(page) {
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         'Performance overflows viewport at ' + viewport.width
+      );
+
+      // Portfolio & Transcript view
+      await page.locator('a[data-view-link="portfolio"]').click();
+      await page.locator('#portfolioView').waitFor({ state: 'visible' });
+      await page.locator('#portfolioName').fill('Ada Lovelace');
+      assert((await page.locator('#portfolioCardPreview').innerHTML()).includes('Ada Lovelace'));
+      assert.equal(await page.locator('#portfolioTableBody tr').count(), 22);
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        'Portfolio overflows viewport at ' + viewport.width
       );
 
       assert.deepEqual(errors, [], 'Unexpected page errors at ' + viewport.width + ': ' + errors.join('; '));

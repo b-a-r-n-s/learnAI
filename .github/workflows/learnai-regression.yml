@@ -21,5 +21,7 @@ jobs:
         run: npm run build
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Run API & curriculum unit tests
+        run: npm run test:api
       - name: Run public onboarding and curriculum checks
         run: node tests/smoke.cjs

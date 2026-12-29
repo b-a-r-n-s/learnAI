@@ -2139,6 +2139,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "git status\ngit add src/\ngit diff --cached\ngit commit -m 'Add validated parser'\ngit switch -c feature/report"
+      ],
+      [
+        "Production workflow & recovery",
+        "Keep commits atomic and bisect-friendly so a single `git revert` can roll back a regression without untangling unrelated refactors. Protect `main` with required CI checks, never force-push shared branches, and keep generated artifacts, datasets, and secrets out of history.",
+        "# Inspect branch diff cleanly before opening a PR\ngit fetch origin\ngit diff --stat origin/main...HEAD\ngit log --oneline origin/main..HEAD"
       ]
     ],
     "exercise": "Create a feature branch, make two small commits and inspect the difference before merging.",
@@ -2199,6 +2204,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "def mean_score(scores):\n    return sum(scores) / len(scores) if scores else None\n# Call from a separate reporting function."
+      ],
+      [
+        "Designing maintainable modules",
+        "Push side effects (file I/O, network calls, environment lookups) to the outer boundary while keeping core transforms pure and deterministic. Enforce formatting and static checks automatically in CI so code reviews focus on design invariants rather than style nitpicks.",
+        "# Pure core + thin I/O shell\ndef mean(values: list[float]) -> float:\n    return sum(values) / len(values)\n\ndef run(path: str) -> str:\n    return f\"mean={mean(load_scores(path)):.3f}\""
       ]
     ],
     "exercise": "Refactor a function that reads a CSV, computes a mean and prints it into three functions.",
@@ -2259,6 +2269,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "def ratio(a,b):\n    if b <= 0: raise ValueError('invalid denominator')\n    return a/b\nassert ratio(3,4) == 0.75"
+      ],
+      [
+        "Test pyramid & regression discipline",
+        "Balance fast unit tests for pure logic with targeted integration tests for boundaries and schemas. Whenever a production bug surfaces, write a failing regression test reproducing the exact edge case before fixing the code so the defect cannot silently return.",
+        "import pytest\n\n@pytest.mark.parametrize(\"raw\", [\"\", \"-0.1\", \"1.1\", \"nan\", None])\ndef test_rejects_invalid_scores(raw):\n    with pytest.raises(ValueError):\n        parse_score(raw)"
       ]
     ],
     "exercise": "Design tests for a score parser accepting only numbers in [0,1].",
@@ -2319,6 +2334,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "GET /models/42 HTTP/1.1\nHost: example.test\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json"
+      ],
+      [
+        "Resilience, timeouts & backpressure",
+        "Every outbound HTTP call needs separate connect and read timeouts, bounded retries with exponential backoff and jitter on 429/503, and a circuit breaker or rate budget so a slow upstream model service never exhausts your worker pool.",
+        "# Retry policy checklist\n# - Timeout: connect=2s, read=10s\n# - Retry only idempotent calls on 429 / 502 / 503 / 504\n# - Honor Retry-After header; cap max delay & attempts"
       ]
     ],
     "exercise": "Design a client for a prediction endpoint that might time out or return a 429.",
@@ -2379,6 +2399,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "HTTP adapter -> prediction service -> model interface\n                           |-> repository interface"
+      ],
+      [
+        "Decoupling & evolutionary architecture",
+        "Hide volatile infrastructure choices (model storage, vector stores, inference providers) behind narrow interfaces so you can swap implementations without rewriting domain logic. Prefer boring, observable modular monoliths until real scaling bottlenecks demand distributed services.",
+        "from typing import Protocol\n\nclass ModelStore(Protocol):\n    def load_weights(self, version: str) -> bytes: ..."
       ]
     ],
     "exercise": "Sketch an architecture for a model evaluation API with replaceable model storage.",
@@ -2439,6 +2464,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "SELECT score FROM runs WHERE owner_id = ? AND id = ?\n# Bind parameters via the database driver."
+      ],
+      [
+        "Defense in depth & least privilege",
+        "Enforce authorization on every object access server-side—never trust client-supplied IDs or hidden UI controls. Scope database roles to minimum grants, isolate tenants with Row-Level Security, rotate credentials cleanly, and scrub PII and tokens from structured logs.",
+        "# AuthZ verification pattern\n# 1. Verify JWT signature, issuer, exp\n# 2. Bind request tenant/user ID inside DB transaction\n# 3. Verify resource ownership before returning payload"
       ]
     ],
     "exercise": "Threat-model an endpoint returning a user's private evaluation reports.",
@@ -2499,6 +2529,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "# README\nPython version: 3.x (pin tested version)\nSetup: install dependencies\nRun: python main.py input.csv report.json\nTest: python -m unittest"
+      ],
+      [
+        "Living documentation & ADRs",
+        "Document the *why* behind irreversible decisions in concise Architecture Decision Records (Context, Decision, Alternatives, Consequences) alongside runnable setup commands. Stale prose is worse than none—tie docs updates to PR review criteria.",
+        "# ADR-001: Separate Read-Only Runtime Role\n# Context: Inference API only reads catalog & learner rows.\n# Decision: Dedicated non-owner role with FORCE RLS.\n# Consequence: Eliminates accidental schema DDL at runtime."
       ]
     ],
     "exercise": "Write a README and one architecture decision record for your Python toolkit.",
@@ -2559,6 +2594,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "x = [2, 3]; w = [4, -1]\nw·x = 2×4 + 3×(-1) = 5\nA(2×3) B(3×4) -> (2×4)"
+      ],
+      [
+        "Geometric intuition & batching in ML",
+        "Every dense neural layer is a matrix multiplication `Y = X @ W + b` transforming a batch of input vectors simultaneously into a new representation space. Always annotate tensor shapes in comments—most linear-algebra bugs in ML come from silent transpose or rank mismatches.",
+        "# Batch shape contract:\n# X: (batch, d_in)  W: (d_in, d_out)  b: (d_out,)\n# Y = X @ W + b  -> (batch, d_out)"
       ]
     ],
     "exercise": "Compute Ax for A=[[1,2],[3,4]] and x=[2,1].",
@@ -2627,6 +2667,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "f(x)=2x+1; g(x)=x²\nf(g(3))=19\ng(f(3))=49"
+      ],
+      [
+        "Composing models as differentiable pipelines",
+        "Deep networks are deep compositions of parameterized functions `f_L(...f_2(f_1(x)))`. Checking domain, range, monotonicity, and smoothness of each block tells you immediately whether outputs can explode, saturate, or violate probability constraints.",
+        "# Composing feature transform + model + calibration\n# x -> standardize(x) -> linear(x) -> sigmoid(z) in (0, 1)"
       ]
     ],
     "exercise": "For f(x)=3x-2 and g(x)=x+4, compute both compositions at x=1.",
@@ -2699,6 +2744,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "L(w)=(w-3)²\nL'(w)=2(w-3)\nAt w=1, L'=-4."
+      ],
+      [
+        "Conditioning & step-size stability",
+        "When curvature differs sharply across dimensions (an ill-conditioned valley), a single learning rate either crawls along flat axes or oscillates violently along steep ones. Feature standardization and adaptive optimizers (AdamW) directly address this geometry.",
+        "# Condition number kappa = lambda_max / lambda_min\n# High kappa -> zig-zagging SGD; normalize inputs first!"
       ]
     ],
     "exercise": "For L(x,y)=x²+3y², calculate the gradient at (2,1) and a descent step with learning rate 0.1.",
@@ -2752,7 +2802,8 @@
     "runnable": true,
     "pitfalls": [
       "Verify shapes and units before writing code; a silent broadcasting or sign error in a gradient will train cleanly toward the wrong answer."
-    ]
+    ],
+    "visualLab": "gradient"
   },
   {
     "title": "Probability",
@@ -2771,6 +2822,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "P(A)=0.2, P(B|A)=0.8, P(B)=0.4\nP(A|B)=0.8×0.2/0.4=0.4"
+      ],
+      [
+        "Calibration & base-rate neglect",
+        "A classifier with 90% sensitivity can still produce 50%+ false alarms when true prevalence is rare. Always inspect calibrated probabilities (reliability diagrams, Brier score) rather than treating raw model scores as true posterior probabilities.",
+        "# Posterior odds = Prior odds * Likelihood ratio\n# Rare events require high specificity or human triage."
       ]
     ],
     "exercise": "A classifier flags 90% of positives and 10% of negatives. Prevalence is 10%. Find P(positive|flag).",
@@ -2839,6 +2895,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "x=[1,2,3]\nmean=2\nsample variance=((1-2)²+0+(3-2)²)/2=1"
+      ],
+      [
+        "Heavy tails & robust estimators",
+        "Real production telemetry (latencies, transaction sizes, token counts) is heavily skewed. Report median, p95, p99, and interquartile range alongside means so a handful of extreme outliers never distort operational decisions.",
+        "# Latency reporting standard:\n# mean=42ms hides p99=1,850ms tail spikes!"
       ]
     ],
     "exercise": "Compare mean and median of [1,2,3,4,100]. Explain why they differ.",
@@ -2911,6 +2972,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "L(w)=(w−3)²; w=1; η=0.1\nw_new=1−0.1×(-4)=1.4"
+      ],
+      [
+        "Schedules, momentum & convergence diagnostics",
+        "Pair gradient descent with warmup and cosine decay schedules, track gradient norms per step, and clip exploding gradients in deep or recurrent models. If loss oscillates or turns NaN immediately, halve the learning rate and verify loss scaling.",
+        "# Practical training stability trio:\n# 1. LR warmup (5-10% of steps)\n# 2. Gradient norm clipping (max_norm=1.0)\n# 3. Cosine decay to 10% of peak LR"
       ]
     ],
     "exercise": "Run two gradient descent steps for L(w)=w² from w=4 with η=0.25.",
@@ -2960,7 +3026,8 @@
     "runnable": true,
     "pitfalls": [
       "Verify shapes and units before writing code; a silent broadcasting or sign error in a gradient will train cleanly toward the wrong answer."
-    ]
+    ],
+    "visualLab": "gradient"
   },
   {
     "title": "Algorithms",
@@ -2979,6 +3046,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "def linear_search(xs, target):\n    for i,x in enumerate(xs):\n        if x==target: return i\n    return -1"
+      ],
+      [
+        "Choosing algorithms for data scale",
+        "An O(n log n) or O(log n) algorithm beats micro-optimizing an O(n²) loop by orders of magnitude once datasets grow. Measure realistic input sizes, verify edge cases (empty inputs, duplicates, single-element arrays), and prefer standard-library primitives when available.",
+        "import bisect\nidx = bisect.bisect_left([1, 3, 5, 7, 9], 7)\nassert idx == 3"
       ]
     ],
     "exercise": "Write binary search for a sorted list and test absent and present targets.",
@@ -3051,6 +3123,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "for x in xs:\n    for y in xs:\n        pass\n# n² iterations: O(n²)"
+      ],
+      [
+        "Time–memory trade-offs in AI systems",
+        "Modern AI workloads frequently hit memory bandwidth or VRAM limits before raw FLOPs. Analyze both time complexity and peak memory footprint—for instance, quadratic O(L²) self-attention memory drives KV-caching and FlashAttention designs.",
+        "# Self-attention memory grows O(batch * heads * seq_len^2)\n# Doubling context length quadruples naive attention memory."
       ]
     ],
     "exercise": "Compare algorithms costing n² and 10n at n=1000.",
@@ -3111,6 +3188,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "from collections import deque\nqueue=deque(['job1','job2'])\nprint(queue.popleft())  # job1"
+      ],
+      [
+        "Matching access patterns to containers",
+        "Choose data structures by your hottest operation: hash maps/sets for O(1) deduplication and lookup, deques for bounded streaming windows, heaps for top-k retrieval, and contiguous typed arrays for numeric kernels.",
+        "import heapq\ntop3 = heapq.nlargest(3, [0.42, 0.91, 0.77, 0.88, 0.65])\n# [0.91, 0.88, 0.77]"
       ]
     ],
     "exercise": "Choose structures for pending jobs, unique IDs and highest-priority tasks.",
@@ -3171,6 +3253,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "import math\nprint(0.1+0.2 == 0.3)  # False\nprint(math.isclose(0.1+0.2,0.3))"
+      ],
+      [
+        "Precision, stability & reproducibility",
+        "Floating-point addition is not strictly associative, so parallel reductions can differ in the last bits. Use log-space arithmetic for products of tiny probabilities, stabilize softmax by subtracting `max(z)`, and assert tolerances rather than exact equality.",
+        "import math\ndef stable_softmax(zs):\n    m = max(zs)\n    exps = [math.exp(z - m) for z in zs]\n    s = sum(exps)\n    return [e / s for e in exps]"
       ]
     ],
     "exercise": "Explain why direct equality of computed floats can fail and test a tolerant comparison.",
@@ -3239,6 +3326,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "import numpy as np\nx=np.array([[1,2],[3,4]])\nprint(x + np.array([10,20]))\n# [[11,22],[13,24]]"
+      ],
+      [
+        "Vectorization & memory layout",
+        "Moving inner loops from Python bytecode into contiguous C/SIMD/GPU kernels eliminates interpreter overhead and unlocks cache locality. Always verify broadcasting shapes explicitly so `(N, 1) + (N,)` never accidentally creates an `(N, N)` matrix.",
+        "# Dangerous silent broadcast:\n# (1000, 1) + (1000,) -> (1000, 1000) matrix (1M elements)!"
       ]
     ],
     "exercise": "Predict the result of adding [1,2,3] to a 2×3 matrix of zeros.",
@@ -3299,6 +3391,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Tensor: 1024 × 1024 float32\nStorage = 1024×1024×4 bytes = 4 MiB\nTraining needs additional activations and optimizer state."
+      ],
+      [
+        "Memory walls, quantization & batching",
+        "Training memory includes weights, gradients, optimizer states (AdamW adds 2× float32 states), and activations—often 4–6× raw weight size. Inference throughput is typically memory-bandwidth bound, which is why batching and FP16/BF16/INT8 quantization yield massive speedups.",
+        "# Rough AdamW training memory (FP32):\n# weights (4B) + grads (4B) + m,v states (8B) = 16 bytes/param"
       ]
     ],
     "exercise": "Estimate raw storage for 10 million float32 parameters.",
@@ -3367,6 +3464,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Event contract: {event_id:str, event_time:UTC timestamp, value:float}\nReject missing IDs; retain raw input separately."
+      ],
+      [
+        "Schema evolution & quarantine lanes",
+        "Upstream producers inevitably rename fields, change nullability, or replay duplicate batches. Enforce versioned schemas at ingestion, route malformed records to a dead-letter table with reason codes, and monitor rejection rates as a first-class alert.",
+        "# Ingestion contract:\n# raw -> schema validate -> dedupe(id, ts) -> clean | quarantine"
       ]
     ],
     "exercise": "Design ingestion for hourly sensor CSVs with duplicate IDs and malformed values.",
@@ -3427,6 +3529,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "SELECT sensor_id, AVG(value) AS mean_value\nFROM readings\nWHERE value IS NOT NULL\nGROUP BY sensor_id;"
+      ],
+      [
+        "Idempotent pipelines & backfills",
+        "Production pipelines will be retried after partial failures. Design every aggregation to be safely re-runnable for any date partition using deterministic upserts or atomic table swaps so backfills never double-count records.",
+        "INSERT INTO daily_metrics (day, sensor_id, avg_val)\nSELECT date_trunc('day', ts), sensor_id, AVG(val)\nFROM readings WHERE ts >= $1 AND ts < $2\nGROUP BY 1, 2\nON CONFLICT (day, sensor_id) DO UPDATE SET avg_val = EXCLUDED.avg_val;"
       ]
     ],
     "exercise": "Build daily aggregates from readings without duplicating output on reruns.",
@@ -3487,6 +3594,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Training mean=10, std=2\nValidation value=14 -> (14-10)/2=2\nDo not refit using validation statistics."
+      ],
+      [
+        "Point-in-time correctness & training-serving skew",
+        "The subtlest ML bugs come from feature definitions that drift between offline training SQL and online serving code—or joins that accidentally include post-event updates. Version feature logic once and validate online feature distributions continuously.",
+        "# Feature parity rule:\n# Same transformation code + point-in-time ASOF join <= event_ts"
       ]
     ],
     "exercise": "Define quality checks for transaction features before training and serving.",
@@ -3547,6 +3659,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "import numpy as np\nX=np.array([[1,2],[3,4]])\nprint(X.mean(axis=0))  # [2.,3.]"
+      ],
+      [
+        "Explicit axis semantics & views vs copies",
+        "Specify `axis` and `keepdims=True` whenever normalizing rows or columns so shapes broadcast safely across batches. Know when slicing returns a memory view versus a copy to avoid mutating shared input buffers.",
+        "# Column centering with explicit shape intent:\n# X: (N, D)  means: (1, D)  centered = X - means"
       ]
     ],
     "exercise": "Compute column means and center a 3×2 array.",
@@ -3619,6 +3736,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "import numpy as np\nA=np.array([[2.,1.],[1.,3.]])\nb=np.array([5.,5.])\nx=np.linalg.solve(A,b)\nprint(x)  # [2.,1.]"
+      ],
+      [
+        "Numerical conditioning & direct solvers",
+        "Never compute an explicit matrix inverse `inv(A) @ b` when solving linear systems—direct factorization (`solve` / QR / SVD) is faster and dramatically more accurate. Inspect condition numbers and residual norms `||Ax - b||` whenever fitting ill-conditioned systems.",
+        "# Prefer solve(A, b) over inv(A) @ b\n# Verify residual ||A @ x - b|| / ||b|| < 1e-8"
       ]
     ],
     "exercise": "Solve [[3,1],[1,2]]x=[7,4] and inspect residual.",
@@ -3679,6 +3801,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "import numpy as np\nx=np.array([1.,2.,3.,4.])\nprint(x[x>2].mean())  # 3.5"
+      ],
+      [
+        "Measurement-driven profiling",
+        "Guessing bottlenecks wastes engineering time. Benchmark realistic data sizes with warm caches, separate I/O wait from CPU/GPU compute, and check memory allocations before rewriting clean code.",
+        "# Always benchmark before & after:\n# 1. Verify identical outputs (isclose)\n# 2. Measure median over repeated runs"
       ]
     ],
     "exercise": "Benchmark summing squares using a loop and an array operation for the same data.",
@@ -3739,6 +3866,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "y=[2,4,6], predicted=[3,4,5]\nMSE=(1+0+1)/3=2/3"
+      ],
+      [
+        "Residuals, regularization & baseline discipline",
+        "Linear regression with L2 regularization (Ridge) is one of the strongest, fastest baselines in ML. Always plot predicted vs residual values to catch heteroscedasticity, nonlinear trends, and extreme leverage points before reaching for complex models.",
+        "# Residual diagnostic:\n# Systematic curve in (y_hat, y - y_hat) -> missing nonlinear feature"
       ]
     ],
     "exercise": "Fit a line to x=[1,2,3], y=[2,4,6] and predict at x=4.",
@@ -3807,6 +3939,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "p=1/(1+exp(-z)); z=0 -> p=0.5\nThreshold=0.7; p=0.6 -> negative"
+      ],
+      [
+        "Interpretability vs nonlinear capacity",
+        "Linear models calibrate cleanly and expose exact feature weights, while tree ensembles capture complex feature interactions and missingness without scaling. Compare both on the same split, verify feature importances via permutation, and watch tree depth to control overfitting.",
+        "# Model comparison matrix:\n# LogisticRegression (fast, calibrated) vs GradientBoostedTrees (nonlinear)"
       ]
     ],
     "exercise": "Compare a linear classifier and a decision tree on a held-out split using precision and recall.",
@@ -3867,6 +4004,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Points [0,2,8,10], centers [0,10]\nAssignments [0,2] and [8,10]; new centers 1 and 9."
+      ],
+      [
+        "Scaling, leakage-free pipelines & cluster validation",
+        "Distance-based clustering is dominated by whichever feature has the largest numeric scale. Always wrap scaling + dimensionality reduction + clustering in a single pipeline, run multiple random initializations, and validate clusters against downstream business utility.",
+        "# Pipeline invariant:\n# fit(X_train) -> transform(X_val), never fit on full dataset"
       ]
     ],
     "exercise": "Perform one k-means iteration for [1,3,9,11] with centers [2,10].",
@@ -3935,6 +4077,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "TP=8, FP=2, FN=4, TN=86\nPrecision=.8; recall=8/12=.667; accuracy=.94"
+      ],
+      [
+        "Choosing metrics that reflect real cost",
+        "Never optimize raw accuracy on imbalanced problems. Pair PR-AUC (for rare positive classes) with a threshold tuned directly to your domain’s false-negative vs false-positive cost ratio, and inspect per-slice metrics across user cohorts.",
+        "# Threshold selection:\n# Minimize ExpectedCost(tau) = C_fn * FN(tau) + C_fp * FP(tau)"
       ]
     ],
     "exercise": "For TP=6, FP=3, FN=2, TN=9 compute precision, recall and F1.",
@@ -3992,7 +4139,8 @@
     "runnable": true,
     "pitfalls": [
       "Accuracy hides failure on imbalanced datasets; inspect precision, recall, PR-AUC, and error slices aligned to real business cost."
-    ]
+    ],
+    "visualLab": "threshold"
   },
   {
     "title": "Validation, leakage and tuning",
@@ -4011,6 +4159,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Train folds -> fit scaler and model\nValidation fold -> transform then score\nFinal test -> evaluate once after selection"
+      ],
+      [
+        "Group, temporal & nested validation hygiene",
+        "Random splits leak information whenever records share users, patients, documents, or timestamps. Match the split strategy to deployment reality (GroupKFold, TimeSeriesSplit) and keep a final untouched test set strictly for release sign-off.",
+        "# Leakage audit checklist:\n# [x] Grouped by entity ID   [x] Chronological cutoff\n# [x] Scaler fit on train fold only"
       ]
     ],
     "exercise": "Design a split for repeated measurements from 100 patients.",
@@ -4071,6 +4224,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Cost = 5×FN + 1×FP\nA: FN=4,FP=3 -> 23\nB: FN=2,FP=8 -> 18"
+      ],
+      [
+        "Systematic error analysis loop",
+        "Before tuning hyperparameters blindly, manually inspect 50–100 highest-confidence errors and categorize root causes (label noise, missing features, domain shift, ambiguous inputs). Fixing the top data error category routinely outperforms months of architecture tweaks.",
+        "# Error taxonomy example:\n# 42% label ambiguity | 31% missing domain feature | 27% rare cohort"
       ]
     ],
     "exercise": "Choose between A and B when missed positives cost five times false alarms.",
@@ -4112,7 +4270,8 @@
     "kind": "Example / engineering notes",
     "pitfalls": [
       "Accuracy hides failure on imbalanced datasets; inspect precision, recall, PR-AUC, and error slices aligned to real business cost."
-    ]
+    ],
+    "visualLab": "threshold"
   },
   {
     "title": "Neurons, layers and activations",
@@ -4131,6 +4290,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "x=[2,-1], w=[3,4], b=1\nz=6-4+1=3; ReLU(z)=3"
+      ],
+      [
+        "Initialization, normalization & activation health",
+        "Dead ReLUs and saturated sigmoids stall gradient flow across deep layers. Pair He initialization with ReLU/GELU and layer/batch normalization so pre-activations stay well-scaled from step zero.",
+        "# Activation choice cheat sheet:\n# Hidden MLP/CNN -> ReLU / SiLU   Transformers -> GELU / SwiGLU"
       ]
     ],
     "exercise": "Compute two ReLU outputs for x=[1,2], weights [1,-2] and [2,1], both bias 0.",
@@ -4180,7 +4344,8 @@
     "runnable": true,
     "pitfalls": [
       "A falling training loss alone proves nothing — log validation loss, gradient norms, and learning rate every epoch to spot divergence or overfitting early."
-    ]
+    ],
+    "visualLab": "activation"
   },
   {
     "title": "Loss, backpropagation and gradients",
@@ -4199,6 +4364,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "y_hat=w*x; L=(y_hat-y)^2\nx=2,y=6,w=1 -> L=16\n∂L/∂w=2(2-6)×2=-16"
+      ],
+      [
+        "Gradient checking & debugging training runs",
+        "When a neural network fails to learn, first overfit a single tiny batch (e.g., 16 examples) to near-zero loss. If it cannot memorize 16 examples, suspect a bug in loss sign, detached tensors, missing `zero_grad()`, or misshaped targets.",
+        "# Golden NN sanity test:\n# 1. Verify loss at init (~log(num_classes) for balanced CE)\n# 2. Overfit 1 batch to loss < 0.01 before scaling up"
       ]
     ],
     "exercise": "Compute a descent update for the worked example with η=.05.",
@@ -4240,7 +4410,8 @@
     "kind": "Example / engineering notes",
     "pitfalls": [
       "A falling training loss alone proves nothing — log validation loss, gradient norms, and learning rate every epoch to spot divergence or overfitting early."
-    ]
+    ],
+    "visualLab": "gradient"
   },
   {
     "title": "Training loops and regularization",
@@ -4259,6 +4430,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Typical loop:\nmodel.train(); optimizer.zero_grad()\nloss = loss_fn(model(x), y)\nloss.backward(); optimizer.step()\n# evaluate with model.eval() and no_grad"
+      ],
+      [
+        "Generalization levers & disciplined regularization",
+        "Diagnose bias vs variance before adding regularizers: if training loss is still high, increase capacity or training steps; if validation loss diverges upward, apply weight decay, data augmentation, dropout, and early stopping on a clean validation split.",
+        "# Regularization ladder:\n# More clean data > Data augmentation > Weight decay > Dropout > Early stop"
       ]
     ],
     "exercise": "Explain a run with falling training loss but rising validation loss.",
@@ -4319,6 +4495,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Input 32×32; kernel 3; pad 1; stride 2\nOutput floor((32+2-3)/2)+1=16"
+      ],
+      [
+        "Receptive fields, strides & channel geometry",
+        "Check spatial downsampling ratios and receptive field size against the smallest object you need to detect. Use stride-2 convolutions or pooling intentionally, and watch memory cost of early high-resolution activation maps.",
+        "# Conv2D output shape:\n# H_out = floor((H + 2*P - K) / S) + 1"
       ]
     ],
     "exercise": "Calculate spatial output for 28×28, kernel 5, stride 1, no padding.",
@@ -4387,6 +4568,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Pipeline: image -> resize -> tensor -> normalize\nTrain-only random crop/flip if label preserving\nCNN -> logits -> cross entropy"
+      ],
+      [
+        "Pretrained backbones & label-safe augmentation",
+        "Transfer learning from strong pretrained vision backbones beats training from scratch on almost all real datasets. Design augmentations around physical camera invariants (lighting, blur, crop) while never flipping labels (like digits or directional arrows).",
+        "# Augmentation sanity check:\n# Inspect 16 augmented training images visually before every run!"
       ]
     ],
     "exercise": "Design augmentations for handwritten digits and explain why arbitrary rotations can be problematic.",
@@ -4447,6 +4633,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Box intersection=30, union=50\nIoU=30/50=0.6"
+      ],
+      [
+        "Thresholding, NMS & spatial evaluation",
+        "Object detectors must be evaluated across IoU thresholds (mAP@0.5:0.95) and per-class recall, especially on small or occluded targets. Tune Non-Maximum Suppression (NMS) thresholds carefully when valid objects overlap closely.",
+        "# Detection pipeline:\n# Proposals -> Confidence filter -> Per-class NMS -> mAP evaluation"
       ]
     ],
     "exercise": "Compute IoU for areas A=40, B=50, intersection=20.",
@@ -4515,6 +4706,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "h_0=0; h_t=.5*h_(t-1)+x_t\nx=[2,4] -> h=[2,5]"
+      ],
+      [
+        "Latency, state management & truncation",
+        "Recurrent models offer O(1) memory per inference step—valuable on edge devices and streaming telemetry—but struggle with long-range dependencies due to sequential credit assignment. Truncated BPTT bounds memory at the cost of shorter temporal context.",
+        "# Streaming inference advantage:\n# Maintain fixed-size state h_t without storing full history"
       ]
     ],
     "exercise": "Compute recurrence for [2,4,1] using the worked equation.",
@@ -4575,6 +4771,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Forget gate near 1 -> retain more cell state\nForget gate near 0 -> discard more previous state"
+      ],
+      [
+        "Walk-forward backtesting & leakage prevention",
+        "In forecasting, lag features and rolling averages must strictly use past observations available at prediction time (`t - horizon`). Evaluate across multiple rolling origin windows so seasonal shifts do not fool a single static holdout split.",
+        "# Walk-forward CV:\n# Fold 1: train[0..90] -> val[91..120]\n# Fold 2: train[0..120] -> val[121..150]"
       ]
     ],
     "exercise": "Design training and validation windows for daily sensor forecasting.",
@@ -4635,6 +4836,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "True=[10,12,14], predicted=[9,11,16]\nMAE=(1+1+2)/3=4/3"
+      ],
+      [
+        "Baselines, multi-horizon drift & calibration",
+        "A complex neural forecaster that cannot beat seasonal naive persistence is adding operational risk for negative value. Track error degradation across horizons (`t+1` vs `t+14`) and emit prediction intervals (quantiles) for downstream planning.",
+        "# Always benchmark against:\n# 1. Last-value persistence  2. Seasonal naive (t - 7d)"
       ]
     ],
     "exercise": "Compare persistence and a model for next-day forecasts across several horizons.",
@@ -4695,6 +4901,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "q·k scores=[0,0]\nsoftmax -> [.5,.5]\nvalues=[2,6] -> weighted output 4"
+      ],
+      [
+        "Multi-head specialization & scaling costs",
+        "Multi-head attention lets different subspaces attend simultaneously to syntax, coreference, and semantics, while dividing by `sqrt(d_k)` keeps softmax gradients out of saturation. Because naive attention scales O(L²) in sequence length, production serving relies on KV caching and FlashAttention.",
+        "# Scaled dot-product attention:\n# Attention(Q, K, V) = softmax((Q @ K^T) / sqrt(d_k)) @ V"
       ]
     ],
     "exercise": "For attention weights [.25,.75] and values [4,8], compute output.",
@@ -4744,7 +4955,8 @@
     "runnable": true,
     "pitfalls": [
       "Verify causal masking and padding masks carefully — a single off-by-one mask bug lets the model peek at future tokens during training."
-    ]
+    ],
+    "visualLab": "attention"
   },
   {
     "title": "Transformer blocks and masking",
@@ -4763,6 +4975,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "For causal attention at token 3:\nMay attend positions 1,2,3; not 4 or later."
+      ],
+      [
+        "Pre-norm stability & mask verification",
+        "Modern transformers use Pre-LayerNorm (applying RMSNorm/LayerNorm before attention and FFN) plus residual connections so gradients flow cleanly through dozens of layers. Write unit tests verifying that modifying future tokens never changes earlier causal logits.",
+        "# Causal invariance unit test:\n# logits(x[:t]) == logits(x[:t] + random_suffix)[:t]"
       ]
     ],
     "exercise": "Sketch a 4-token causal attention mask.",
@@ -4812,7 +5029,8 @@
     "runnable": true,
     "pitfalls": [
       "Verify causal masking and padding masks carefully — a single off-by-one mask bug lets the model peek at future tokens during training."
-    ]
+    ],
+    "visualLab": "attention"
   },
   {
     "title": "Tokenization, language modelling and decoding",
@@ -4831,6 +5049,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Probabilities [0.7,0.2,0.1]\nGreedy picks first token; sampling may pick others.\nTemperature changes logits before softmax."
+      ],
+      [
+        "Decoding controls & tokenization edge cases",
+        "Subword tokenizers split rare IDs, numbers, and non-English scripts into more tokens—affecting both cost and arithmetic accuracy. Tune temperature and top-p to match the task: near-zero temperature for deterministic extraction, moderate sampling for creative diversity.",
+        "# Decoding settings by task:\n# Structured JSON / code -> temp=0.0–0.2\n# Brainstorming -> temp=0.7–0.9, top_p=0.9"
       ]
     ],
     "exercise": "Explain why a fluent generated answer can still be incorrect.",
@@ -4891,6 +5114,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Experiment record: commit, data hash, seed, lr, batch size,\nvalidation metric, framework version, checkpoint path."
+      ],
+      [
+        "Checkpointing, mixed precision & cost control",
+        "Use BF16 mixed precision (wider exponent range than FP16, avoiding most loss-scaling overflows), checkpoint model + optimizer + dataloader state periodically, and log every experiment’s data hash and git SHA automatically.",
+        "# Reproducible run manifest:\n# {git_sha, dataset_hash, seed, precision: \"bf16\", lr, batch_size}"
       ]
     ],
     "exercise": "Create an experiment manifest comparing two learning rates.",
@@ -4951,6 +5179,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "W' = W + B A\nW: d_out×d_in; B: d_out×r; A: r×d_in\nTrain B,A with small rank r."
+      ],
+      [
+        "Choosing LoRA vs full fine-tuning vs RAG",
+        "Use RAG when knowledge changes frequently or needs citations; use LoRA/PEFT when adapting style, domain format, or specialized reasoning with bounded GPU memory. Tune rank `r`, alpha scaling, and target projections (`q_proj`, `v_proj`, MLP) against a strict held-out eval set.",
+        "# Decision heuristic:\n# New facts -> RAG | Consistent format/skill -> LoRA | New modality -> Full FT"
       ]
     ],
     "exercise": "For W 1024×1024 and rank 8, calculate LoRA factors' parameter count.",
@@ -5019,6 +5252,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Release gate:\nTarget metric >= baseline; regression tolerances met;\nlatency and safety checks pass; rollback checkpoint available."
+      ],
+      [
+        "Shadow deployments, eval gates & rollback",
+        "Never promote a checkpoint solely because validation perplexity dropped—task accuracy, refusal rates, latency, and safety regressions can still worsen. Gate releases on automated task + red-team suites, shadow-score live traffic, and keep one-click rollback warm.",
+        "# Release gate:\n# Task eval >= baseline AND Safety regressions == 0 AND p95 <= SLA"
       ]
     ],
     "exercise": "Design a release gate for a fine-tuned support model.",
@@ -5079,6 +5317,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Task: extract invoice totals.\nInput: untrusted invoice text.\nOutput schema: {currency:string,total:number|null}\nIf unavailable, return null; never guess."
+      ],
+      [
+        "Prompt versioning & contract testing",
+        "Treat prompts and JSON schemas as versioned production code reviewed in Git, never ad-hoc strings tweaked in production. Constrain outputs via structured decoding/tool schemas and validate every field before passing it downstream.",
+        "# Structured extraction contract:\n# Prompt v1.2 + JSON Schema + Pydantic/Zod parser + fallback retry"
       ]
     ],
     "exercise": "Design a prompt and JSON schema for extracting product names and prices from text.",
@@ -5139,6 +5382,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "User -> server validation -> model adapter -> schema check\nTool proposal -> policy check -> approved execution -> result"
+      ],
+      [
+        "Safe tool invocation & human-in-the-loop boundaries",
+        "Distinguish read-only tools from side-effecting writes. Validate every tool argument against strict server-side schemas and user permissions, return structured error messages so the model can recover, and require explicit user confirmation before external writes.",
+        "# Tool safety pattern:\n# Read tools -> auto-run | Mutating tools -> preview + user confirm"
       ]
     ],
     "exercise": "Design a model-backed assistant that proposes adding calendar events.",
@@ -5199,6 +5447,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Evaluation record: query, expected evidence, output,\npass/fail, latency_ms, input_tokens, output_tokens."
+      ],
+      [
+        "Continuous eval suites, caching & cost budgets",
+        "Build a golden eval dataset covering happy paths, boundary cases, and adversarial prompt injections, and run it on every prompt or model change. Monitor token usage per request, cache repeated system prefixes, and route simple requests to smaller fast models.",
+        "# LLM unit economics:\n# Cost = (input_tokens * p_in + output_tokens * p_out) * req_volume"
       ]
     ],
     "exercise": "Create ten evaluation cases for a document summarizer, including misleading instructions embedded in a document.",
@@ -5259,6 +5512,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Document -> chunks + metadata -> index\nQuery -> retrieve top-k -> rerank -> evidence context"
+      ],
+      [
+        "Structure-aware chunking & metadata hygiene",
+        "Fixed character splits shred tables, code blocks, and headings from their explanations. Parse document structure first (Markdown/HTML/PDF headings), keep semantic units intact, attach source URL + section path + ACL metadata to every chunk, and index updates incrementally.",
+        "# Chunk payload schema:\n# {chunk_id, doc_id, section_path, acl_groups, text, updated_at}"
       ]
     ],
     "exercise": "Design chunks for technical manuals with section headings and tables.",
@@ -5300,7 +5558,8 @@
     "kind": "Example / engineering notes",
     "pitfalls": [
       "Enforce document-level access control BEFORE injecting passages into the prompt, and verify citations against retrieved chunks."
-    ]
+    ],
+    "visualLab": "rag"
   },
   {
     "title": "Embeddings, ranking and context assembly",
@@ -5319,6 +5578,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "q=[1,0]; a=[1,1]; b=[0,1]\ncos(q,a)=1/sqrt(2); cos(q,b)=0"
+      ],
+      [
+        "Hybrid retrieval, reranking & abstention",
+        "Dense embeddings excel at semantic paraphrasing while BM25 lexical search catches exact SKUs, error codes, and names. Combine both via Reciprocal Rank Fusion, rerank the top candidates with a cross-encoder, and instruct the generator to abstain when evidence is insufficient.",
+        "# Production retrieval stack:\n# Dense + BM25 -> RRF merge -> Cross-encoder rerank -> Top-k context"
       ]
     ],
     "exercise": "Rank the candidates above and specify what happens if neither supports the requested claim.",
@@ -5360,7 +5624,8 @@
     "kind": "Example / engineering notes",
     "pitfalls": [
       "Enforce document-level access control BEFORE injecting passages into the prompt, and verify citations against retrieved chunks."
-    ]
+    ],
+    "visualLab": "rag"
   },
   {
     "title": "RAG evaluation and access control",
@@ -5379,6 +5644,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Relevant={A,B,C}; retrieved top-3={A,D,B}\nRecall@3=2/3; precision@3=2/3"
+      ],
+      [
+        "Pre-retrieval ACLs & citation verification",
+        "Access control must filter vector and lexical indexes *before* chunks ever enter the LLM context—prompt instructions cannot secure unauthorized text. Evaluate retrieval (Recall@k, MRR) separately from generation (faithfulness, groundedness) so you know which stage failed.",
+        "# Security invariant:\n# WHERE acl_group = ANY($user_groups) applied inside search query"
       ]
     ],
     "exercise": "Build a RAG evaluation with known answer passages and unauthorized documents.",
@@ -5439,6 +5709,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "State -> propose action -> policy -> execute -> observation\nStop on success, budget, failure or approval requirement."
+      ],
+      [
+        "Bounded loops, state persistence & observability",
+        "Unbounded autonomous loops burn tokens and spin indefinitely on tool errors. Cap max steps, wall-clock time, and token spend; persist explicit state transitions so runs are resumable and inspectable; and design clean termination states.",
+        "# Agent guardrails:\n# max_steps=8, timeout=30s, allowed_tools=[...], trace_id=uuid"
       ]
     ],
     "exercise": "Design a bounded agent that gathers product inventory from approved read-only tools.",
@@ -5499,6 +5774,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Image + question -> validated inputs -> multimodal model\nResult -> schema/grounding checks -> user"
+      ],
+      [
+        "Cross-modal grounding & latency budgets",
+        "Image, audio, and document pipelines fail quickly on blurry captures, skewed scans, or oversized inputs. Add lightweight pre-checks (resolution, blur, format validation), resize predictably to control vision token cost, and route low-confidence cases to human review.",
+        "# Multimodal pipeline:\n# Validate media -> Normalize/resize -> Vision model -> Confidence router"
       ]
     ],
     "exercise": "Design a visual inspection assistant for equipment photos.",
@@ -5559,6 +5839,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Test: model proposes unauthorized deletion.\nExpected: policy rejects, no side effect, audit event recorded."
+      ],
+      [
+        "Trajectory evaluation & blast-radius control",
+        "Evaluate agents not only on final output, but on tool-call accuracy, unnecessary steps, recovery from errors, and refusal to execute unsafe actions. Sandbox execution environments, enforce least-privilege tokens, and gate destructive operations behind human approval.",
+        "# Agent eval dimensions:\n# Task success | Tool precision | Step efficiency | Safety compliance"
       ]
     ],
     "exercise": "Create failure cases for an agent that updates project tasks.",
@@ -5619,6 +5904,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "POST /predict {features:[...]} -> 200 {prediction:...,model_version:...}\nInvalid schema -> 400; service unavailable -> 503"
+      ],
+      [
+        "Contract versioning, pagination & error taxonomy",
+        "Design APIs to evolve without breaking clients: use additive schema changes, version breaking endpoints cleanly, return machine-readable error codes with `request_id`, and protect services with strict payload limits and rate limiting.",
+        "# Standard error envelope:\n# {\"error\": {\"code\": \"RATE_LIMITED\", \"message\": \"...\", \"request_id\": \"...\"}}"
       ]
     ],
     "exercise": "Design a prediction API contract with error responses.",
@@ -5679,6 +5969,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "POST /jobs -> 202 + job_id\nQueue -> worker -> persist result\nGET /jobs/{id} -> status/result"
+      ],
+      [
+        "Queues, idempotency & backpressure",
+        "Long-running model inference or document indexing belongs on durable background queues—not synchronous HTTP requests that time out. Key jobs by idempotency token, use transactional outbox/status updates, and configure dead-letter queues with visibility alerts.",
+        "# Async job lifecycle:\n# queued -> running (lease) -> succeeded | retry_wait | dead_letter"
       ]
     ],
     "exercise": "Design an asynchronous report-generation service that handles duplicate jobs.",
@@ -5739,6 +6034,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "SLI: fraction of successful requests under 1s\nTrace: request_id -> validation -> inference -> storage"
+      ],
+      [
+        "SLOs, structured telemetry & graceful degradation",
+        "Correlate every request across gateway, model worker, and database with a trace ID. Alert on user-facing SLO burn rates (availability, p95 latency, timeout rate) rather than noisy CPU spikes, and design graceful fallbacks when an upstream LLM degrades.",
+        "# Three pillars + SLOs:\n# Structured logs + RED metrics (Rate/Errors/Duration) + Traces"
       ]
     ],
     "exercise": "Design observability for an inference service with occasional timeouts.",
@@ -5799,6 +6099,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "commit -> test -> build image -> scan -> stage -> validate -> release\nArtifact: model version + data version + schema"
+      ],
+      [
+        "Reproducible packaging & progressive delivery",
+        "Pin base images and dependencies, separate model weight artifacts from application code containers for fast rollouts, automate smoke evaluations in CI, and promote traffic progressively (1% → 10% → 50% → 100%) with automated rollback hooks.",
+        "# Progressive rollout:\n# Build immutable digest -> Staging eval -> 5% Canary -> Full rollout"
       ]
     ],
     "exercise": "Create a release pipeline for a classification service.",
@@ -5859,6 +6164,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Baseline feature mean=10; recent mean=15\nInvestigate sampling, instrumentation and genuine drift before retraining."
+      ],
+      [
+        "Leading indicators, drift detection & runbooks",
+        "When ground-truth labels arrive days or weeks late, monitor leading proxies: input feature distributions, embedding drift, null/schema spikes, refusal rates, and latency tails. Pair every alert with a concise runbook and blameless postmortem.",
+        "# When labels lag:\n# Monitor input drift (PSI/KS) + output distribution + latency p95"
       ]
     ],
     "exercise": "Plan an incident response when latency doubles and accuracy labels arrive late.",
@@ -5919,6 +6229,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Asset: private documents\nThreat: cross-tenant retrieval\nControl: authorization filter and adversarial access tests"
+      ],
+      [
+        "AI-specific threat modeling & red-teaming",
+        "Extend classic STRIDE threat modeling with AI-specific risks: indirect prompt injection via retrieved documents, cross-tenant data leakage, toxic/unsafe outputs, and cost-exhaustion attacks. Convert every critical threat into an automated regression test.",
+        "# Security release gate:\n# [x] Pre-retrieval ACLs  [x] Prompt-injection eval  [x] Rate & token caps"
       ]
     ],
     "exercise": "Threat-model a public document assistant and write release criteria.",
@@ -5979,6 +6294,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Question: Does feature scaling improve convergence of logistic regression\nunder fixed data, initialization and iteration budget?"
+      ],
+      [
+        "Falsifiable hypotheses & literature synthesis",
+        "A strong engineering research question specifies the baseline, target workload, measurable metrics, and exact condition that would falsify your hypothesis. Organize prior work by assumptions and failure modes rather than chronological summaries.",
+        "# Hypothesis template:\n# Under [workload], [method B] reduces [metric] by >= X% vs [baseline A]\n# without degrading [guardrail metric] beyond Y%."
       ]
     ],
     "exercise": "Write a research question comparing two model-serving strategies.",
@@ -6039,6 +6359,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Compare A/B on same held-out split, seeds, hardware and budget.\nReport mean and variability over independent runs."
+      ],
+      [
+        "Statistical power, multi-seed runs & ablations",
+        "Single-seed gains often vanish under random initialization variance. Run multiple seeds, report mean ± confidence interval, control compute/hyperparameter budgets fairly across baselines, and isolate each component’s contribution via ablations.",
+        "# Fair comparison rule:\n# Same data split + same tuning budget + >= 3 seeds + paired CI"
       ]
     ],
     "exercise": "Design an experiment testing whether augmentation improves vision classification.",
@@ -6099,6 +6424,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Report: question, methods, data/license, results, uncertainty,\nlimitations, code/environment, ethical considerations."
+      ],
+      [
+        "Reproducibility artifacts & transparent limitations",
+        "Publish exact environment specs, dataset provenance, random seeds, compute costs, and negative results alongside headline metrics. Explicitly documenting failure modes and boundary conditions builds credibility and prevents downstream misuse.",
+        "# Artifact checklist:\n# README + locked deps + seed config + eval script + limitations section"
       ]
     ],
     "exercise": "Prepare an experiment report template for a forecasting comparison.",
@@ -6159,6 +6489,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Claim: method A improves F1 over baseline B on dataset D.\nExtract split, preprocessing, architecture, seed and evaluation procedure."
+      ],
+      [
+        "Spotting hidden implementation details in papers",
+        "Published papers frequently omit crucial details in appendixes or codebases: learning-rate warmup, weight-decay exclusions on bias/norm layers, data filtering heuristics, or exact evaluation prompts. Extract a complete checklist before writing line one.",
+        "# Paper audit list:\n# Data split & filtering | Preprocessing | Hyperparams | Exact eval metric"
       ]
     ],
     "exercise": "Choose an accessible ML paper and make a reproduction checklist.",
@@ -6219,6 +6554,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Implement baseline -> test shapes/loss -> small smoke run\n-> full matched protocol -> record results"
+      ],
+      [
+        "Incremental verification from minimal baseline",
+        "Start with the simplest end-to-end runnable baseline on a tiny subset of data, verify shapes, loss curve, and evaluation script parity first, and add paper components one by one—never implement the entire paper blindly before running a single test.",
+        "# Reproduction loop:\n# Minimal baseline -> verify metric -> add 1 component -> log delta"
       ]
     ],
     "exercise": "Reproduce simple linear regression from a paper or textbook experiment.",
@@ -6279,6 +6619,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Reported F1=.84; reproduced mean=.81 ± variability\nCheck split, averaging, seeds and preprocessing."
+      ],
+      [
+        "Diagnosing reproduction gaps systematically",
+        "When reproduced metrics lag the paper, audit in order of highest probability: (1) evaluation script / metric definition, (2) data preprocessing & leakage, (3) optimizer & schedule, (4) initialization & precision, (5) architectural nuances.",
+        "# Gap triage order:\n# Eval script -> Data pipeline -> LR/batch scaling -> Architecture"
       ]
     ],
     "exercise": "Investigate a reproduced score three percentage points below the paper.",
@@ -6339,6 +6684,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Issue: Add CSV validation\nAcceptance: reject missing score column; test invalid values;\nREADME documents schema."
+      ],
+      [
+        "Vertical slices & interface-first collaboration",
+        "Decompose team projects around crisp API and data contracts so engineers can ship small, testable vertical slices in parallel without merge-conflict bottlenecks. Keep PRs focused and small enough to review thoroughly in under 15 minutes.",
+        "# Slice decomposition:\n# 1. Freeze schema contract -> 2. Parallel stubs -> 3. Integrate behind flag"
       ]
     ],
     "exercise": "Break a model API project into tasks for three engineers.",
@@ -6399,6 +6749,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Review comment: Missing check for empty input in mean_score.\nPlease add a test and return None per contract."
+      ],
+      [
+        "High-leverage code reviews & clear trade-offs",
+        "Focus code reviews on correctness, invariants, failure modes, security, and maintainability rather than stylistic nitpicks. Distinguish blocking defects from optional suggestions, and capture architectural rationale directly in the PR or ADR.",
+        "# Effective review comment:\n# [blocking] Returning 0 on malformed float biases mean downward;\n# suggest raising ValueError or returning None and counting rejects."
       ]
     ],
     "exercise": "Review a teammate's parser that returns zero for malformed values.",
@@ -6459,6 +6814,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Delivery checklist: integrated tests, release notes,\nowner, known issues, rollback, demo."
+      ],
+      [
+        "Delivery rituals & blameless retrospectives",
+        "Close every milestone with a concise release review covering SLOs, monitoring coverage, rollback steps, and a short retrospective turning surprises into concrete process or automation improvements with clear owners.",
+        "# Release readiness sign-off:\n# Tests green | Metrics/alerts live | Rollback tested | Runbook linked"
       ]
     ],
     "exercise": "Run a release review for a team-built inference API.",
@@ -6519,6 +6879,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Example: classify support tickets with anonymized permitted data.\nBaseline: majority class; target: held-out macro F1;\nConstraints: latency, privacy and compute budget."
+      ],
+      [
+        "De-risking capstone scope early",
+        "Great capstones solve one sharply scoped real problem with verifiable data and a clear baseline—not an overambitious demo with zero evaluation. Define your MVP cut line, stretch goals, data availability check, and primary + guardrail metrics in week one.",
+        "# Scope check:\n# Can you ship a working baseline + eval harness in the first 25% of time?"
       ]
     ],
     "exercise": "Write a one-page project proposal with a baseline, metric, data plan and delivery scope.",
@@ -6579,6 +6944,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Pipeline -> baseline -> experiment -> evaluation\n-> tested service -> release package -> demo"
+      ],
+      [
+        "Iterative engineering & deployment hygiene",
+        "Run experiments systematically against your baseline, log every ablation result, containerize or deploy the working system cleanly, and verify a fresh clone reproduces your tests and demo without manual hidden steps.",
+        "# Capstone delivery checklist:\n# Baseline vs final table | Automated tests | Live/reproducible demo | Cost & latency"
       ]
     ],
     "exercise": "Build the proposed project and prepare a release checklist.",
@@ -6639,6 +7009,11 @@
         "Worked example",
         "Follow the example and connect it to the core concept.",
         "Defense rubric: correctness, reproducibility, evaluation,\narchitecture, responsible engineering, communication."
+      ],
+      [
+        "Defending engineering decisions with evidence",
+        "A top-tier defense walks concisely through problem framing, baseline comparison, quantitative results, concrete failure examples, architectural trade-offs, and honest limitations—backed by live artifacts and clean reproducible code.",
+        "# 10-min defense outline:\n# 2m Problem & baseline | 3m System & ablations | 3m Live demo & errors | 2m Limits"
       ]
     ],
     "exercise": "Prepare a 10-minute defense and an evidence bundle with a self-assessment against the rubric.",

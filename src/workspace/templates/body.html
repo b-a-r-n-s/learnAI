@@ -28,6 +28,7 @@
       <a href="#curriculum" data-view-link="curriculum">Curriculum</a>
       <a href="#lesson" data-view-link="lesson">Workspace</a>
       <a href="#performance" data-view-link="performance">Performance</a>
+      <a href="#portfolio" data-view-link="portfolio">Portfolio</a>
     </nav>
     <button type="button" id="cmdTrigger" class="cmd-trigger" aria-label="Quick search lessons">
       <svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#lai-search"></use></svg>
@@ -141,6 +142,16 @@
     </article>
   </section>
 
+  <section class="review-panel" id="reviewPanel" aria-label="Spaced repetition review">
+    <div class="review-panel-info">
+      <span class="eyebrow">SPACED REPETITION</span>
+      <h2 id="reviewHeading">Daily retention drill</h2>
+      <p class="subtle" id="reviewSummary" style="margin:0">Reinforce studied topics or run a 5-question diagnostic across the syllabus.</p>
+      <div class="review-chips" id="reviewChips"></div>
+    </div>
+    <button type="button" class="primary" id="startReviewDrill">Quick review (5Q) →</button>
+  </section>
+
   <section class="dashboard-section">
     <div class="section-heading">
       <h2>Programme overview</h2>
@@ -243,6 +254,53 @@
   <footer class="platform-footer"><span>[·] learnAI</span><span>Performance Analytics</span></footer>
 </main>
 
+<main id="portfolioView" class="platform page" hidden>
+  <section class="dash-header">
+    <div>
+      <span class="eyebrow">EVIDENCE &amp; READINESS</span>
+      <h1>Portfolio &amp; Transcript</h1>
+      <p class="dash-subtitle">Export your learning transcript, saved notes, and Python lab work for project reviews or capstone defense.</p>
+    </div>
+    <div class="dash-header-actions">
+      <button type="button" id="downloadTranscriptSvg" class="secondary">Download SVG</button>
+      <button type="button" id="printPortfolio" class="secondary">Print / PDF</button>
+      <button type="button" id="downloadPortfolioMd" class="primary">Export Portfolio (.md) ↓</button>
+    </div>
+  </section>
+
+  <section class="analytics-grid">
+    <article class="metric-tile"><div class="metric-top"><span>Lessons completed</span></div><strong id="portCompleted">0 / 102</strong><small>Reading + passed check</small></article>
+    <article class="metric-tile green"><div class="metric-top"><span>Courses finished</span></div><strong id="portCourses">0 / 22</strong><small>Across 5 divisions</small></article>
+    <article class="metric-tile amber"><div class="metric-top"><span>Saved notes</span></div><strong id="portNotes">0</strong><small>Included in .md dossier</small></article>
+    <article class="metric-tile blue"><div class="metric-top"><span>Saved lab drafts</span></div><strong id="portDrafts">0</strong><small>Python &amp; design artifacts</small></article>
+  </section>
+
+  <section class="performance-panel">
+    <div class="section-heading">
+      <div><h2>Transcript credential card</h2><p class="subtle">Personalize the display name on your live SVG transcript.</p></div>
+      <div class="portfolio-name-row">
+        <label for="portfolioName" class="subtle">Display name</label>
+        <input id="portfolioName" type="text" maxlength="80" placeholder="Your name">
+      </div>
+    </div>
+    <div id="portfolioCardPreview" class="portfolio-card-preview"></div>
+  </section>
+
+  <section class="performance-panel">
+    <div class="section-heading">
+      <div><h2>Course-by-course transcript</h2><p class="subtle">Direct links into every course across the 5-division syllabus.</p></div>
+    </div>
+    <div class="portfolio-table-wrap">
+      <table class="types portfolio-table">
+        <thead><tr><th>Course</th><th>Completed</th><th>Accuracy</th><th>Active time</th></tr></thead>
+        <tbody id="portfolioTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="platform-footer"><span>[·] learnAI</span><span>Self-paced learning record · Not independent certification</span></footer>
+</main>
+
 <main id="curriculumView" class="platform page" hidden>
   <section class="curriculum-intro">
     <div class="curriculum-title-row">
@@ -271,6 +329,7 @@
     <button type="button" class="filter-chip" data-status-filter="all" aria-pressed="true">All</button>
     <button type="button" class="filter-chip" data-status-filter="remaining" aria-pressed="false">Remaining</button>
     <button type="button" class="filter-chip" data-status-filter="done" aria-pressed="false">Completed</button>
+    <button type="button" class="filter-chip" data-status-filter="review" aria-pressed="false">Needs review</button>
     <button type="button" class="filter-chip" data-status-filter="bookmarked" aria-pressed="false">Bookmarked</button>
   </div>
   <div id="divisionList"><!-- CURRICULUM_HTML --></div>
@@ -295,6 +354,7 @@
       <a href="#curriculum">← Curriculum</a>
       <div class="lesson-meta-bar">
         <span class="pill">Python Lab · 1.1</span>
+        <button type="button" class="ghost-btn" id="lesson1Coach">✦ Coach</button>
         <button type="button" class="ghost-btn" id="lesson1Bookmark" aria-pressed="false">☆ Bookmark</button>
       </div>
     </div>
@@ -621,6 +681,38 @@ print(backup)  # [72, 81, 90]</code></pre></div><p>A shallow copy creates a dist
       <span>↑↓ Navigate · ↵ Open</span>
       <span id="cmdCount">102 lessons</span>
     </div>
+  </div>
+</div>
+
+<div id="reviewModal" class="cmd-backdrop" hidden>
+  <div class="review-dialog" role="dialog" aria-modal="true" aria-label="Mixed review drill">
+    <div class="review-dialog-head">
+      <div>
+        <span class="eyebrow" id="reviewProgressLabel">QUESTION 1 OF 5</span>
+        <h2>Quick review drill</h2>
+      </div>
+      <button type="button" id="reviewClose" class="ghost-btn">Close</button>
+    </div>
+    <div id="reviewBody"></div>
+  </div>
+</div>
+
+<div id="coachDrawer" class="cmd-backdrop" hidden>
+  <div class="review-dialog coach-dialog" role="dialog" aria-modal="true" aria-label="Study coach">
+    <div class="review-dialog-head">
+      <div>
+        <span class="eyebrow" id="coachLessonBadge">STUDY COACH</span>
+        <h2>Engineering study coach</h2>
+      </div>
+      <button type="button" id="coachClose" class="ghost-btn">Close</button>
+    </div>
+    <div class="filter-row" role="group" aria-label="Coach topics">
+      <button type="button" class="filter-chip" data-coach-mode="mental" aria-pressed="true">Mental model</button>
+      <button type="button" class="filter-chip" data-coach-mode="guide" aria-pressed="false">Practice guide</button>
+      <button type="button" class="filter-chip" data-coach-mode="analyze" aria-pressed="false">Analyze my draft</button>
+      <button type="button" class="filter-chip" data-coach-mode="pitfalls" aria-pressed="false">Pitfalls</button>
+    </div>
+    <div id="coachOutput" aria-live="polite"></div>
   </div>
 </div>
 

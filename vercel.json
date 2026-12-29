@@ -12,6 +12,15 @@
     },
     "api/assessments.js": {
       "maxDuration": 15
+    },
+    "api/me.js": {
+      "maxDuration": 15
+    },
+    "api/progress.js": {
+      "maxDuration": 15
+    },
+    "api/study-events.js": {
+      "maxDuration": 15
     }
   },
   "headers": [
