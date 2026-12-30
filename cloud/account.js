@@ -31,9 +31,34 @@ function pending(on,label){busy=on;$('accessSubmit').disabled=on;$('accessSubmit
 function deadline(p,ms=18000){let t;return Promise.race([p,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error('The request is taking too long. Check your connection or inbox before trying again.')),ms)})]).finally(()=>clearTimeout(t))}
 async function client(){if(!authUrl)throw Error('Account service is not configured.');if(!authPromise)authPromise=import('@neon/auth').then(m=>{auth=m.createAuthClient(authUrl);return auth}).catch(e=>{authPromise=null;throw e});return deadline(authPromise,15000)}
 function result(r){if(r?.error){const e=Error(r.error.message||'Authentication failed');e.code=r.error.code;throw e}return r?.data}
+const isJwt=v=>typeof v==='string'&&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(v);
+const forceFetch={fetchOptions:{headers:{'X-Force-Fetch':'1'}}};
+function extractJwt(d){if(isJwt(d?.token))return d.token;if(isJwt(d?.session?.token))return d.session.token;return null}
 function invalidateToken(){tokenCache=null;tokenPending=null}
-async function token(){if(tokenCache&&tokenCache.until>Date.now())return tokenCache.value;if(!tokenPending)tokenPending=(async()=>{const a=await client(),data=result(await deadline(a.token()));if(!data?.token)throw Error('Sign in again to access your workspace.');tokenCache={value:data.token,until:Date.now()+25000};return data.token})().finally(()=>{tokenPending=null});return tokenPending}
-async function request(path,method='GET',payload,attempt=0){const t=await token(),controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000),hasBody=method==='PUT'||method==='POST'||method==='PATCH';let response;try{response=await fetch(path,{method,headers:{Authorization:'Bearer '+t,...(hasBody?{'Content-Type':'application/json'}:{})},...(hasBody?{body:JSON.stringify(payload)}:{}),signal:controller.signal})}catch(e){clearTimeout(timeout);if(attempt===0&&method==='GET'){accountMessage('Reconnecting to workspace…');await new Promise(r=>setTimeout(r,1200));return request(path,method,payload,1)}if(e.name==='AbortError')throw Error('The workspace server took too long to respond. Please try again.');throw e}finally{clearTimeout(timeout)}let data;try{data=await response.json()}catch{throw Error('The workspace service returned an invalid response.')}if(!response.ok){if(response.status===401){invalidateToken();if(attempt===0&&method==='GET'){accountMessage('Refreshing your session…');return request(path,method,payload,1)}}if(response.status===503&&attempt===0&&method==='GET'){accountMessage('Waking cloud database…');await new Promise(r=>setTimeout(r,1600));return request(path,method,payload,1)}const e=Error(data.error||'Workspace request failed');e.status=response.status;throw e}return data}
+async function token(force=false){
+ if(!force&&tokenCache&&tokenCache.until>Date.now())return tokenCache.value;
+ if(!tokenPending)tokenPending=(async()=>{
+  const a=await client();
+  let jwt=null;
+  if(!force){
+   const s=await deadline(a.getSession()).catch(()=>null);
+   jwt=extractJwt(s?.data);
+  }
+  if(!jwt){
+   const r1=await deadline(a.token(forceFetch)).catch(()=>null);
+   jwt=extractJwt(r1?.data);
+  }
+  if(!jwt){
+   const r2=await deadline(a.getSession(forceFetch)).catch(()=>null);
+   jwt=extractJwt(r2?.data);
+  }
+  if(!jwt)throw Error('Your session could not be verified. Please sign in again.');
+  tokenCache={value:jwt,until:Date.now()+25000};
+  return jwt;
+ })().finally(()=>{tokenPending=null});
+ return tokenPending;
+}
+async function request(path,method='GET',payload,attempt=0){const t=await token(attempt>0),controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000),hasBody=method==='PUT'||method==='POST'||method==='PATCH';let response;try{response=await fetch(path,{method,headers:{Authorization:'Bearer '+t,...(hasBody?{'Content-Type':'application/json'}:{})},...(hasBody?{body:JSON.stringify(payload)}:{}),signal:controller.signal})}catch(e){clearTimeout(timeout);if(attempt===0&&method==='GET'){accountMessage('Reconnecting to workspace…');await new Promise(r=>setTimeout(r,1200));return request(path,method,payload,1)}if(e.name==='AbortError')throw Error('The workspace server took too long to respond. Please try again.');throw e}finally{clearTimeout(timeout)}let data;try{data=await response.json()}catch{throw Error('The workspace service returned an invalid response.')}if(!response.ok){if(response.status===401){invalidateToken();if(attempt===0){if(method==='GET')accountMessage('Refreshing your session…');return request(path,method,payload,1)}}if(response.status===503&&attempt===0&&method==='GET'){accountMessage('Waking cloud database…');await new Promise(r=>setTimeout(r,1600));return request(path,method,payload,1)}const e=Error(data.error||'Workspace request failed');e.status=response.status;throw e}return data}
 cloud.request=(path,method='GET',payload)=>{if(typeof path!=='string'||!path.startsWith('/api/'))return Promise.reject(Error('Invalid API path'));return request(path,method,payload)};
 function overlay(title,text,closable=mounted){syncProfileAvatars();$('accountHeading').textContent=title;accountMessage(text);$('accountActions').replaceChildren();$('overlayClose').hidden=!closable;$('accountOverlay').hidden=false;if(mounted)$('memberWorkspace').inert=true}
 function closeOverlay(){if(!mounted)return;$('accountOverlay').hidden=true;$('memberWorkspace').inert=false}
@@ -60,7 +85,7 @@ function conflictActions(){add('Use cloud version',async()=>{const r=await reque
 let enterSeq=0;
 async function enter(u){if(!u?.id)throw Error('No verified session. Please sign in.');if(u.emailVerified===false){$('accessEmail').value=u.email||$('accessEmail').value;formMode('otp');msg('Verify your email to continue.');return}const op=++enterSeq;user=u;cloud.userName=typeof u.name==='string'?u.name:'';try{localStorage.setItem('lai-returning-learner','1')}catch{}invalidateToken();overlay('Opening workspace','Connecting to your learning records.',false);add('Return to sign in',safeReturn);const wsPromise=request('/api/workspace').catch(e=>({__err:e}));const r=await request('/api/cloud');if(op!==enterSeq)return;remote=r;const same=cloud.subject===u.id;const cached=cloud.meta(u.id);if(cloud.subject&&!same)cloud.park();if(same||cached.dirty){const m=cached;if(m.dirty&&r.revision!==m.revision){if(cloud.subject!==u.id)cloud.stage(u.id,cloud.snap(u.id),m.revision||0,true);conflict=true;overlay('Two workspace versions','Your local account copy has unsaved edits and the cloud has a newer revision.',false);conflictActions();return}if(m.dirty){await mount(cloud.snap(u.id),m.revision||0,true,wsPromise);return}await mount(r.snapshot,r.revision,false,wsPromise);return}if(r.exists){await mount(r.snapshot,r.revision,false,wsPromise);return}chooseWorkspace(r,wsPromise)}
 async function afterAuth(){const a=await client();const s=result(await deadline(a.getSession()));if(s?.user){await enter(s.user);return}formMode('signin');msg('Your email is verified. Sign in to continue.')}
-function recovery(e){overlay('Connection interrupted',e?.message||'The workspace could not be opened.',false);add('Try again',async()=>{try{if(user)await enter(user);else await restore(false)}catch(err){recovery(err)}},true);add('Return to sign in',async()=>{await safeReturn()})}
+function recovery(e){const msgText=e?.message||'The workspace could not be opened.';const authErr=/sign in again|session expired|not be verified/i.test(msgText);overlay(authErr?'Sign in required':'Connection interrupted',msgText,false);if(authErr){add('Return to sign in',async()=>{await safeReturn()},true);add('Try again',async()=>{try{if(user)await enter(user);else await restore(false)}catch(err){recovery(err)}})}else{add('Try again',async()=>{try{if(user)await enter(user);else await restore(false)}catch(err){recovery(err)}},true);add('Return to sign in',async()=>{await safeReturn()})}}
 async function safeReturn(){enterSeq++;pending(false);if(cloud.subject)cloud.park();invalidateToken();user=null;$('accountOverlay').hidden=true;$('accessShell').hidden=false;formMode('signin')}
 async function restore(background=false){const stamp=epoch;try{const a=await client(),s=result(await deadline(a.getSession()));if(background&&(busy||epoch!==stamp||!$('previewScreen').hidden||!['signup','signin'].includes(mode)))return;if(s?.user){await enter(s.user);return}if(cloud.subject){overlay('Sign in to unlock','Your cached workspace has not been erased. Sign in to the same account to restore it.',false);add('Sign in',()=>{$('accountOverlay').hidden=true;formMode('signin')},true);add('Use another account',()=>safeReturn())}}catch(e){if(!background||cloud.subject||!$('accountOverlay').hidden)recovery(e)}}
 function schedule(){if(!verified||!mounted||closed||conflict)return;status('Changes pending');const now=Date.now();if(!firstDirty)firstDirty=now;clearTimeout(timer);timer=setTimeout(()=>sync(),Math.max(0,Math.min(1400,8000-(now-firstDirty))))}
