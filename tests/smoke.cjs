@@ -285,6 +285,22 @@ async function mountWorkspaceInPage(page) {
         'Sandbox view overflows viewport at ' + viewport.width
       );
 
+      // Flagship Profile & Account Hub modal
+      await page.locator('#memberAccountButton').click();
+      await page.locator('#profileModal').waitFor({ state: 'visible' });
+      await page.locator('[data-avatar-tone="amber"]').click();
+      await page.locator('#profDisplayName').fill('Grace Hopper');
+      await page.locator('#profHeadline').fill('Distributed ML Systems');
+      await page.locator('#profSaveForm button[type="submit"]').click();
+      assert.equal(await page.locator('#profHeaderName').innerText(), 'Grace Hopper');
+      assert.equal(await page.locator('#memberAvatar').innerText(), 'GH');
+      await page.locator('[data-prof-tab="preferences"]').click();
+      await page.locator('[data-font-size="comfortable"]').click();
+      await page.locator('[data-prof-tab="data"]').click();
+      await page.locator('#profSyncNow').waitFor({ state: 'visible' });
+      await page.locator('#profClose').click();
+      assert(await page.locator('#profileModal').isHidden());
+
       assert.deepEqual(errors, [], 'Unexpected page errors at ' + viewport.width + ': ' + errors.join('; '));
       await page.close();
     }

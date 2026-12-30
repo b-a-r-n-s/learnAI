@@ -1518,6 +1518,7 @@ document.addEventListener('keydown', (e) => {
     if (!cmdPalette.hidden) { e.preventDefault(); closeCmd(); return; }
     if (reviewModal && !reviewModal.hidden) { e.preventDefault(); closeReviewDrill(); return; }
     if (window.closeStudyCoach && $('#coachDrawer') && !$('#coachDrawer').hidden) { e.preventDefault(); window.closeStudyCoach(); return; }
+    if (window.closeProfileHub && $('#profileModal') && !$('#profileModal').hidden) { e.preventDefault(); window.closeProfileHub(); return; }
   }
   const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || !cmdPalette.hidden) return;
@@ -1721,6 +1722,7 @@ function route() {
 wirePortfolioControls();
 wireStudyCoach();
 wireSandbox();
+wireProfileHub();
 updateHeaderProfileBadge(collectPortfolioSummary().learnerName);
 window.addEventListener('hashchange', route);
 checkModule();
