@@ -1441,6 +1441,7 @@ const cmdAllItems = [
   { href: '#sandbox', num: 'VIEW', title: 'Python & NumPy Sandbox', meta: 'Free-form WebAssembly Python playground' },
   { href: '#performance', num: 'VIEW', title: 'Performance Analytics', meta: 'Study rhythm, accuracy & streaks' },
   { href: '#portfolio', num: 'VIEW', title: 'Portfolio & Transcript', meta: 'SVG credential & Markdown dossier export' },
+  { href: '#profile', num: 'VIEW', title: 'Profile & Settings', meta: 'Avatar, preferences, backups & sign out' },
   ...Array.from({ length: more.length + 1 }, (_, i) => {
     const c = lessonCourse(i);
     return {
@@ -1518,7 +1519,7 @@ document.addEventListener('keydown', (e) => {
     if (!cmdPalette.hidden) { e.preventDefault(); closeCmd(); return; }
     if (reviewModal && !reviewModal.hidden) { e.preventDefault(); closeReviewDrill(); return; }
     if (window.closeStudyCoach && $('#coachDrawer') && !$('#coachDrawer').hidden) { e.preventDefault(); window.closeStudyCoach(); return; }
-    if (window.closeProfileHub && $('#profileModal') && !$('#profileModal').hidden) { e.preventDefault(); window.closeProfileHub(); return; }
+    if (window.closeProfileMenu && $('#profileMenu') && !$('#profileMenu').hidden) { e.preventDefault(); window.closeProfileMenu(); return; }
   }
   const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || !cmdPalette.hidden) return;
@@ -1658,11 +1659,13 @@ const platformViews = {
   projects: $('#projectsView'),
   sandbox: $('#sandboxView'),
   performance: $('#performanceView'),
-  portfolio: $('#portfolioView')
+  portfolio: $('#portfolioView'),
+  profile: $('#profileView')
 };
 let currentView = '';
 
 function route() {
+  if (typeof window.closeProfileMenu === 'function') window.closeProfileMenu();
   const hash = location.hash.slice(1);
   const division = /^division-[1-5]$/.test(hash);
   const extraRoute = /^lesson-\d+$/.test(hash) && Number(hash.slice(7)) >= 2 && Number(hash.slice(7)) <= more.length + 1;
@@ -1699,6 +1702,7 @@ function route() {
   if (next === 'portfolio') { dashboard(); renderPortfolio(); }
   if (next === 'projects') { renderProjects(); }
   if (next === 'sandbox') { renderSandboxSavedList(); }
+  if (next === 'profile') { renderProfileView(); }
   if (division) {
     const divId = hash.slice(-1);
     activeDivFilter = divId;

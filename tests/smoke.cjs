@@ -285,21 +285,26 @@ async function mountWorkspaceInPage(page) {
         'Sandbox view overflows viewport at ' + viewport.width
       );
 
-      // Flagship Profile & Account Hub modal
+      // Anchored Profile Dropdown Menu -> Dedicated Full-Page Settings (#profile)
       await page.locator('#memberAccountButton').click();
-      await page.locator('#profileModal').waitFor({ state: 'visible' });
+      await page.locator('#profileMenu').waitFor({ state: 'visible' });
+      await page.locator('[data-menu-section="profile"]').click();
+      await page.locator('#profileView').waitFor({ state: 'visible' });
+      assert(await page.locator('#profileMenu').isHidden());
       await page.locator('[data-avatar-tone="amber"]').click();
-      await page.locator('#profDisplayName').fill('Grace Hopper');
-      await page.locator('#profHeadline').fill('Distributed ML Systems');
-      await page.locator('#profSaveForm button[type="submit"]').click();
-      assert.equal(await page.locator('#profHeaderName').innerText(), 'Grace Hopper');
+      await page.locator('#settingsDisplayName').fill('Grace Hopper');
+      await page.locator('#settingsHeadline').fill('Distributed ML Systems');
+      await page.locator('#settingsProfileForm button[type="submit"]').click();
       assert.equal(await page.locator('#memberAvatar').innerText(), 'GH');
-      await page.locator('[data-prof-tab="preferences"]').click();
+      assert.equal(await page.locator('#memberAccountLabel').innerText(), 'Grace');
+      await page.locator('[data-settings-tab="preferences"]').click();
       await page.locator('[data-font-size="comfortable"]').click();
-      await page.locator('[data-prof-tab="data"]').click();
-      await page.locator('#profSyncNow').waitFor({ state: 'visible' });
-      await page.locator('#profClose').click();
-      assert(await page.locator('#profileModal').isHidden());
+      await page.locator('[data-settings-tab="data"]').click();
+      await page.locator('#settingsSyncNow').waitFor({ state: 'visible' });
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        'Settings view overflows viewport at ' + viewport.width
+      );
 
       assert.deepEqual(errors, [], 'Unexpected page errors at ' + viewport.width + ': ' + errors.join('; '));
       await page.close();
