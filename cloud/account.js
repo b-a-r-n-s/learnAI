@@ -67,29 +67,102 @@ function exportBackup(){const blob=new Blob([JSON.stringify({format:'learnai-wor
 function importBackup(){const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.addEventListener('change',async()=>{const file=input.files&&input.files[0];if(!file)return;try{const text=await file.text();if(text.length>2_400_000)throw Error('Backup file exceeds the 2.4 MB workspace limit.');const parsed=JSON.parse(text);const rawSnap=(parsed&&parsed.format==='learnai-workspace-v1'&&parsed.snapshot&&typeof parsed.snapshot==='object')?parsed.snapshot:null;if(!rawSnap)throw Error('Invalid backup format. Expected a learnAI workspace backup (.json).');const normalized=cloud.normalize(rawSnap);if(!Object.keys(normalized).length)throw Error('This backup file contains no learnAI workspace records.');if(!confirm('Replace your current workspace progress with this backup file?'))return;const rev=cloud.meta(user.id).revision||0;cloud.stage(user.id,normalized,rev,true);accountMessage('Importing backup and syncing to cloud…');await sync(true);location.reload()}catch(e){accountMessage(e?.message||'Could not import backup file.')}});input.click()}
 function safeGuestSnapshot(){return cloud.normalize(cloud.snap(null))}
 function showAccount(){const subtitle=conflict?'A newer version exists on another device. Resolve it before saving.':(user?.email?user.email+' · Learning records sync automatically to this account.':'Your learning records are saved to this account.');overlay(user?.name||'Your workspace',subtitle);if(conflict){conflictActions();return}add('Sync now',async()=>{accountMessage('Checking your cloud workspace…');const ok=await sync(true);if(!conflict)accountMessage(ok?'Synced at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.':'Sync is pending. Please try again.')},true);if(mounted)add('Open Portfolio & Transcript',()=>{closeOverlay();location.hash='#portfolio'});add('Export backup (.json)',exportBackup);add('Import backup (.json)',importBackup);add('Sign out',signOut)}
-async function mount(data,rev,dirty,wsPromise){
- overlay('Opening workspace','Loading your courses and learning records.',false);add('Return to sign in',safeReturn);
+let cloudReady=false;
+async function mount(data,rev,dirty,wsPromise,syncLabel){
  let payload=wsPromise?await wsPromise:await request('/api/workspace');
  if(payload&&payload.__err)payload=await request('/api/workspace');
  if(typeof payload.body!=='string'||typeof payload.script!=='string'||typeof payload.style!=='string')throw Error('Workspace response is incomplete.');
  cloud.stage(user.id,data,rev,dirty);verified=true;conflict=false;
- const sheet=document.createElement('style');sheet.id='memberStyles';sheet.textContent=payload.style;document.head.append(sheet);
+ if(!$('memberStyles')){const sheet=document.createElement('style');sheet.id='memberStyles';sheet.textContent=payload.style;document.head.append(sheet)}
  $('memberWorkspace').innerHTML=payload.body;document.body.dataset.view='dashboard';
  $('accessShell').hidden=true;$('memberWorkspace').hidden=false;$('memberWorkspace').inert=false;
  if(!location.hash||location.hash.startsWith('#access')||location.hash==='#preview')history.replaceState(null,'','#dashboard');
  const run=document.createElement('script');run.textContent=payload.script;$('memberWorkspace').append(run);mounted=true;
- syncProfileAvatars();$('memberAccountButton').addEventListener('click',showAccount);$('accountOverlay').hidden=true;status(dirty?'Saving soon':'Cloud connected');if(cloud.meta(user.id).dirty)schedule();window.scrollTo(0,0)
+ syncProfileAvatars();$('memberAccountButton').addEventListener('click',showAccount);$('accountOverlay').hidden=true;
+ status(syncLabel||(dirty?'Saving soon':'Cloud connected'));
+ if(cloudReady&&cloud.meta(user.id).dirty)schedule();
+ window.scrollTo(0,0);
 }
 function chooseWorkspace(r,wsPromise){overlay('Your learning workspace','Choose how to begin. Guest data stays separate unless you import it.',false);if(r.exists){add('Continue learning',()=>mount(r.snapshot,r.revision,false,wsPromise),true)}else{add('Start learning',()=>mount({},0,true,wsPromise),true);if(Object.keys(safeGuestSnapshot()).length)add('Import previous guest progress',()=>mount(safeGuestSnapshot(),0,true,wsPromise))}add('Sign out',signOut)}
 function conflictActions(){add('Use cloud version',async()=>{const r=await request('/api/cloud');if(confirm('Replace this tab’s account copy with the newer cloud version?')){cloud.stage(user.id,r.snapshot,r.revision,false);location.reload()}},true);add('Keep this tab’s version',async()=>{const r=await request('/api/cloud');if(confirm('Replace the cloud version with your current account copy?')){cloud.setMeta(user.id,{revision:r.revision,dirty:true});conflict=false;if(!mounted){await mount(cloud.snap(user.id),r.revision,true)}else{const ok=await sync(true);if(ok)showAccount()}}});add('Export this tab’s backup',exportBackup)}
 let enterSeq=0;
-async function enter(u){if(!u?.id)throw Error('No verified session. Please sign in.');if(u.emailVerified===false){$('accessEmail').value=u.email||$('accessEmail').value;formMode('otp');msg('Verify your email to continue.');return}const op=++enterSeq;user=u;cloud.userName=typeof u.name==='string'?u.name:'';try{localStorage.setItem('lai-returning-learner','1')}catch{}invalidateToken();overlay('Opening workspace','Connecting to your learning records.',false);add('Return to sign in',safeReturn);const wsPromise=request('/api/workspace').catch(e=>({__err:e}));const r=await request('/api/cloud');if(op!==enterSeq)return;remote=r;const same=cloud.subject===u.id;const cached=cloud.meta(u.id);if(cloud.subject&&!same)cloud.park();if(same||cached.dirty){const m=cached;if(m.dirty&&r.revision!==m.revision){if(cloud.subject!==u.id)cloud.stage(u.id,cloud.snap(u.id),m.revision||0,true);conflict=true;overlay('Two workspace versions','Your local account copy has unsaved edits and the cloud has a newer revision.',false);conflictActions();return}if(m.dirty){await mount(cloud.snap(u.id),m.revision||0,true,wsPromise);return}await mount(r.snapshot,r.revision,false,wsPromise);return}if(r.exists){await mount(r.snapshot,r.revision,false,wsPromise);return}chooseWorkspace(r,wsPromise)}
+function reconcileCloud(u,op,r){
+ if(op!==enterSeq||!user||user.id!==u.id)return;
+ if(r&&r.__err){status('Offline · local');return}
+ remote=r;cloudReady=true;
+ const m=cloud.meta(u.id);
+ const localRev=m.revision||0;
+ if(r.exists&&r.revision!==localRev){
+  if(m.dirty){conflict=true;status('Sync conflict');return}
+  cloud.stage(u.id,r.snapshot,r.revision,false);
+  location.reload();
+  return;
+ }
+ if(m.dirty){schedule();return}
+ status('Cloud connected');
+}
+async function enter(u){
+ if(!u?.id)throw Error('No verified session. Please sign in.');
+ if(u.emailVerified===false){$('accessEmail').value=u.email||$('accessEmail').value;formMode('otp');msg('Verify your email to continue.');return}
+ const op=++enterSeq;user=u;cloudReady=false;cloud.userName=typeof u.name==='string'?u.name:'';
+ try{localStorage.setItem('lai-returning-learner','1')}catch{}
+ invalidateToken();
+ msg('Opening your workspace…');
+ const same=cloud.subject===u.id,cached=cloud.meta(u.id);
+ if(cloud.subject&&!same)cloud.park();
+ const localSnap=cloud.snap(u.id);
+ const hasLocal=same||Boolean(cached.dirty)||Object.keys(localSnap).length>0;
+ const wsPromise=request('/api/workspace').catch(e=>({__err:e}));
+ const cloudPromise=request('/api/cloud').catch(e=>({__err:e}));
+ // Wait for the fast JWT-only workspace bundle (~0.3s, no DB).
+ const wsPayload=await wsPromise;
+ if(op!==enterSeq)return;
+ if(wsPayload&&wsPayload.__err)throw wsPayload.__err;
+ // Fast path: returning user with local cache opens immediately, syncing cloud in background.
+ if(hasLocal){
+  await mount(localSnap,cached.revision||0,Boolean(cached.dirty),Promise.resolve(wsPayload),'Syncing…');
+  cloudPromise.then(r=>reconcileCloud(u,op,r));
+  return;
+ }
+ // New device / empty cache: give cloud a brief 1.2s head-start; if DB is cold-starting, open immediately anyway!
+ const settled=await Promise.race([cloudPromise.then(r=>({done:true,r})),new Promise(res=>setTimeout(()=>res({done:false}),1200))]);
+ if(op!==enterSeq)return;
+ if(settled.done&&!settled.r?.__err){
+  const r=settled.r;remote=r;cloudReady=true;
+  if(r.exists){await mount(r.snapshot,r.revision,false,Promise.resolve(wsPayload),'Cloud connected');return}
+  if(Object.keys(safeGuestSnapshot()).length){chooseWorkspace(r,Promise.resolve(wsPayload));return}
+  await mount({},0,true,Promise.resolve(wsPayload),'Cloud connected');
+  return;
+ }
+ await mount({},0,false,Promise.resolve(wsPayload),'Syncing…');
+ cloudPromise.then(r=>reconcileCloud(u,op,r));
+}
 async function afterAuth(){const a=await client();const s=result(await deadline(a.getSession()));if(s?.user){await enter(s.user);return}formMode('signin');msg('Your email is verified. Sign in to continue.')}
 function recovery(e){const msgText=e?.message||'The workspace could not be opened.';const authErr=/sign in again|session expired|not be verified/i.test(msgText);overlay(authErr?'Sign in required':'Connection interrupted',msgText,false);if(authErr){add('Return to sign in',async()=>{await safeReturn()},true);add('Try again',async()=>{try{if(user)await enter(user);else await restore(false)}catch(err){recovery(err)}})}else{add('Try again',async()=>{try{if(user)await enter(user);else await restore(false)}catch(err){recovery(err)}},true);add('Return to sign in',async()=>{await safeReturn()})}}
 async function safeReturn(){enterSeq++;pending(false);if(cloud.subject)cloud.park();invalidateToken();user=null;$('accountOverlay').hidden=true;$('accessShell').hidden=false;formMode('signin')}
 async function restore(background=false){const stamp=epoch;try{const a=await client(),s=result(await deadline(a.getSession()));if(background&&(busy||epoch!==stamp||!$('previewScreen').hidden||!['signup','signin'].includes(mode)))return;if(s?.user){await enter(s.user);return}if(cloud.subject){overlay('Sign in to unlock','Your cached workspace has not been erased. Sign in to the same account to restore it.',false);add('Sign in',()=>{$('accountOverlay').hidden=true;formMode('signin')},true);add('Use another account',()=>safeReturn())}}catch(e){if(!background||cloud.subject||!$('accountOverlay').hidden)recovery(e)}}
 function schedule(){if(!verified||!mounted||closed||conflict)return;status('Changes pending');const now=Date.now();if(!firstDirty)firstDirty=now;clearTimeout(timer);timer=setTimeout(()=>sync(),Math.max(0,Math.min(1400,8000-(now-firstDirty))))}
-async function sync(force=false){if(!verified||!user||closed||writing||conflict)return false;const m=cloud.meta(user.id);if(!m.dirty){if(force){const r=await request('/api/cloud');if(r.revision!==m.revision){cloud.stage(user.id,r.snapshot,r.revision,false);location.reload();return false}}status('Cloud connected');return true}writing=true;clearTimeout(timer);firstDirty=0;status('Saving…');const snapshot=cloud.snap(user.id),before=JSON.stringify(snapshot);try{const saved=await request('/api/cloud','PUT',{revision:m.revision||0,snapshot}),changed=before!==JSON.stringify(cloud.snap(user.id));cloud.setMeta(user.id,{revision:saved.revision,dirty:changed});status(changed?'Changes pending':'Saved');if(changed)schedule();return !changed}catch(e){if(e.status===409){conflict=true;status('Sync conflict');overlay('Two workspace versions','Another device saved a newer revision. Choose which version to keep.',false);conflictActions()}else{status('Sync paused');if(force)throw e}return false}finally{writing=false}}
+async function sync(force=false){
+ if(!verified||!user||closed||writing||conflict)return false;
+ if(!cloudReady){
+  try{
+   const r=await request('/api/cloud');
+   remote=r;cloudReady=true;
+   const m0=cloud.meta(user.id);
+   if(r.exists&&r.revision!==(m0.revision||0)){
+    if(m0.dirty){conflict=true;status('Sync conflict');overlay('Two workspace versions','Another device saved a newer revision. Choose which version to keep.',false);conflictActions();return false}
+    cloud.stage(user.id,r.snapshot,r.revision,false);location.reload();return false;
+   }
+  }catch(e){status('Offline · local');if(force)throw e;return false}
+ }
+ const m=cloud.meta(user.id);
+ if(!m.dirty){if(force){const r=await request('/api/cloud');if(r.revision!==m.revision){cloud.stage(user.id,r.snapshot,r.revision,false);location.reload();return false}}status('Cloud connected');return true}
+ writing=true;clearTimeout(timer);firstDirty=0;status('Saving…');
+ const snapshot=cloud.snap(user.id),before=JSON.stringify(snapshot);
+ try{const saved=await request('/api/cloud','PUT',{revision:m.revision||0,snapshot}),changed=before!==JSON.stringify(cloud.snap(user.id));cloud.setMeta(user.id,{revision:saved.revision,dirty:changed});status(changed?'Changes pending':'Saved');if(changed)schedule();return !changed}
+ catch(e){if(e.status===409){conflict=true;status('Sync conflict');overlay('Two workspace versions','Another device saved a newer revision. Choose which version to keep.',false);conflictActions()}else{status('Sync paused');if(force)throw e}return false}
+ finally{writing=false}
+}
 async function signOut(){if(mounted&&user&&cloud.meta(user.id).dirty){if(conflict||!await sync(true)||cloud.meta(user.id).dirty)throw Error('Save or resolve your changes before signing out.')}const a=await client();result(await deadline(a.signOut()));closed=true;clearTimeout(timer);invalidateToken();if(cloud.subject===user?.id)cloud.leave(cloud.subject);else cloud.park();history.replaceState(null,'',location.pathname);location.reload()}
 function cooldown(){resendUntil=Date.now()+30000;$('resendCode').disabled=true;setTimeout(()=>{if(!busy&&Date.now()>=resendUntil)$('resendCode').disabled=false},30000)}
 async function requestReset(a,email){result(await deadline(a.emailOtp.requestPasswordReset({email})))}
