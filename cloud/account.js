@@ -85,7 +85,7 @@ async function mount(data,rev,dirty,wsPromise,syncLabel){
  if(!location.hash||location.hash.startsWith('#access')||location.hash==='#preview')history.replaceState(null,'','#dashboard');
  const run=document.createElement('script');run.textContent=payload.script;$('memberWorkspace').append(run);mounted=true;
  syncProfileAvatars();
- if(typeof window.openProfileHub!=='function')$('memberAccountButton').addEventListener('click',showAccount);
+ if(typeof window.openProfileSection!=='function')$('memberAccountButton').addEventListener('click',showAccount);
  $('accountOverlay').hidden=true;
  status(syncLabel||(dirty?'Saving soon':'Cloud connected'));
  if(cloudReady&&cloud.meta(user.id).dirty)schedule();
@@ -146,7 +146,8 @@ async function enter(u){
  cloudPromise.then(r=>reconcileCloud(u,op,r));
 }
 async function afterAuth(){const a=await client();const s=result(await deadline(a.getSession()));if(s?.user){await enter(s.user);return}formMode('signin');msg('Your email is verified. Sign in to continue.')}
-function recovery(e){const msgText=e?.message||'The workspace could not be opened.';const authErr=/sign in again|session expired|not be verified/i.test(msgText);overlay(authErr?'Sign in required':'Connection interrupted',msgText,false);if(authErr){add('Return to sign in',async()=>{await safeReturn()},true);add('Try again',async()=>{try{if(user)await enter(user);else await restore(false)}catch(err){recovery(err)}})}else{add('Try again',async()=>{try{if(user)await enter(user);else await restore(false)}catch(err){recovery(err)}},true);add('Return to sign in',async()=>{await safeReturn()})}}
+function friendlyAuthError(e){const m=String(e?.message||'');if(/failed to fetch|load failed|networkerror/i.test(m))return 'Could not reach the authentication server. Check your internet connection or Neon Auth trusted domains, then try again.';return m||'Please try again.'}
+function recovery(e){const msgText=friendlyAuthError(e);const authErr=/sign in again|session expired|not be verified/i.test(msgText);overlay(authErr?'Sign in required':'Connection interrupted',msgText,false);if(authErr){add('Return to sign in',async()=>{await safeReturn()},true);add('Try again',async()=>{try{if(user)await enter(user);else await restore(false)}catch(err){recovery(err)}})}else{add('Try again',async()=>{try{if(user)await enter(user);else await restore(false)}catch(err){recovery(err)}},true);add('Return to sign in',async()=>{await safeReturn()})}}
 async function safeReturn(){enterSeq++;pending(false);if(cloud.subject)cloud.park();invalidateToken();user=null;$('accountOverlay').hidden=true;$('accessShell').hidden=false;formMode('signin')}
 async function restore(background=false){const stamp=epoch;try{const a=await client(),s=result(await deadline(a.getSession()));if(background&&(busy||epoch!==stamp||!$('previewScreen').hidden||!['signup','signin'].includes(mode)))return;if(s?.user){await enter(s.user);return}if(cloud.subject){overlay('Sign in to unlock','Your cached workspace has not been erased. Sign in to the same account to restore it.',false);add('Sign in',()=>{$('accountOverlay').hidden=true;formMode('signin')},true);add('Use another account',()=>safeReturn())}}catch(e){if(!background||cloud.subject||!$('accountOverlay').hidden)recovery(e)}}
 function schedule(){if(!verified||!mounted||closed||conflict)return;status('Changes pending');const now=Date.now();if(!firstDirty)firstDirty=now;clearTimeout(timer);timer=setTimeout(()=>sync(),Math.max(0,Math.min(1400,8000-(now-firstDirty))))}
@@ -186,10 +187,10 @@ $('accessForm').addEventListener('submit',async e=>{
   else if(operation==='forgot'){await requestReset(a,email);formMode('reset');cooldown();msg('If an account exists for this address, a reset code has been requested.')}
   else if(operation==='reset'){result(await deadline(a.emailOtp.resetPassword({email,otp,password})));invalidateToken();formMode('signin');msg('Password reset. Sign in with your new password.')}
   else{const r=await deadline(a.signIn.email({email,password}));if(r?.error?.code==='EMAIL_NOT_VERIFIED'){formMode('otp');cooldown();msg('Verify your email to continue.');return}const d=result(r);invalidateToken();if(d?.user)await enter(d.user);else await afterAuth()}
- }catch(e){if(!$('accountOverlay').hidden)recovery(e);else msg(e.message||'Please try again.',true)}
+ }catch(e){if(!$('accountOverlay').hidden)recovery(e);else msg(friendlyAuthError(e),true)}
  finally{if(id===epoch){$('accessPassword').value='';$('accessConfirm').value='';pending(false)}}
 });
-$('resendCode').addEventListener('click',async()=>{if(busy||Date.now()<resendUntil)return;pending(true,'Sending…');try{const a=await client(),email=$('accessEmail').value.trim();if(mode==='reset')await requestReset(a,email);else result(await deadline(a.emailOtp.sendVerificationOtp({email,type:'email-verification'})));cooldown();msg('A new code was requested.')}catch(e){msg(e.message,true)}finally{pending(false)}});
+$('resendCode').addEventListener('click',async()=>{if(busy||Date.now()<resendUntil)return;pending(true,'Sending…');try{const a=await client(),email=$('accessEmail').value.trim();if(mode==='reset')await requestReset(a,email);else result(await deadline(a.emailOtp.sendVerificationOtp({email,type:'email-verification'})));cooldown();msg('A new code was requested.')}catch(e){msg(friendlyAuthError(e),true)}finally{pending(false)}});
 $('forgotPassword').addEventListener('click',()=>{if(!busy){epoch++;formMode('forgot')}});
 $('togglePassword').addEventListener('click',()=>{const el=$('accessPassword'),show=el.type==='password';el.type=show?'text':'password';$('togglePassword').textContent=show?'Hide':'Show';$('togglePassword').setAttribute('aria-label',show?'Hide password':'Show password')});
 $('switchMode').addEventListener('click',()=>{if(!busy){epoch++;formMode(mode==='signup'||mode==='forgot'?'signin':mode==='reset'?'forgot':'signup')}});
