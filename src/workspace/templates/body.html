@@ -781,4 +781,143 @@ print(backup)  # [72, 81, 90]</code></pre></div><p>A shallow copy creates a dist
   </div>
 </div>
 
+<div id="profileModal" class="cmd-backdrop" hidden>
+  <div class="review-dialog profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profHeaderName">
+    <div class="prof-banner">
+      <div class="prof-identity">
+        <div class="prof-avatar-wrap">
+          <div class="prof-avatar-lg" id="profAvatarPreview" aria-hidden="true"></div>
+          <button type="button" id="profUploadPhoto" class="prof-cam-btn" title="Change profile picture" aria-label="Change profile picture">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+          <input type="file" id="profPhotoInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        </div>
+        <div class="prof-identity-text">
+          <span class="eyebrow">LEARNER PROFILE</span>
+          <h2 id="profHeaderName">AI Engineer</h2>
+          <p id="profHeaderSub" class="subtle">Self-paced AI Engineering Learner</p>
+        </div>
+      </div>
+      <button type="button" id="profClose" class="ghost-btn">Close</button>
+    </div>
+
+    <div class="prof-stats" aria-label="Learning summary">
+      <div class="prof-stat"><small>Completed</small><strong id="profStatLessons">0 / 102</strong></div>
+      <div class="prof-stat"><small>Streak</small><strong id="profStatStreak">0 days</strong></div>
+      <div class="prof-stat"><small>Projects</small><strong id="profStatProjects">0 / 5</strong></div>
+    </div>
+
+    <div class="prof-tabs" role="tablist" aria-label="Profile sections">
+      <button type="button" class="prof-tab active" role="tab" aria-selected="true" data-prof-tab="profile">Profile</button>
+      <button type="button" class="prof-tab" role="tab" aria-selected="false" data-prof-tab="preferences">Preferences</button>
+      <button type="button" class="prof-tab" role="tab" aria-selected="false" data-prof-tab="data">Data &amp; Cloud</button>
+    </div>
+
+    <div data-prof-panel="profile" class="prof-panel">
+      <div class="prof-photo-bar">
+        <div>
+          <strong>Profile picture &amp; accent</strong>
+          <p class="subtle">Square-cropped automatically and synced across all your devices.</p>
+        </div>
+        <div class="prof-photo-actions">
+          <button type="button" class="secondary" onclick="document.getElementById('profUploadPhoto').click()">Upload photo</button>
+          <button type="button" id="profRemovePhoto" class="ghost-btn" hidden>Remove</button>
+        </div>
+      </div>
+      <div class="prof-swatches" role="group" aria-label="Avatar accent color">
+        <button type="button" class="prof-swatch" data-avatar-tone="mint" aria-pressed="true"><span style="background:#b7e9c9"></span>Mint</button>
+        <button type="button" class="prof-swatch" data-avatar-tone="teal" aria-pressed="false"><span style="background:#79cbd6"></span>Teal</button>
+        <button type="button" class="prof-swatch" data-avatar-tone="amber" aria-pressed="false"><span style="background:#e6c27a"></span>Amber</button>
+        <button type="button" class="prof-swatch" data-avatar-tone="forest" aria-pressed="false"><span style="background:#86dba7"></span>Forest</button>
+        <button type="button" class="prof-swatch" data-avatar-tone="slate" aria-pressed="false"><span style="background:#c5d4cb"></span>Graphite</button>
+      </div>
+      <form id="profSaveForm" class="prof-form">
+        <label class="prof-field">
+          <span>Display name (shown in header &amp; transcript)</span>
+          <input id="profDisplayName" type="text" maxlength="80" placeholder="Your name">
+        </label>
+        <label class="prof-field">
+          <span>Learning focus / headline</span>
+          <input id="profHeadline" type="text" maxlength="90" placeholder="e.g. Building production LLM &amp; RAG systems">
+        </label>
+        <div class="prof-form-foot">
+          <span class="subtle" id="profEmail">Signed in · Cloud workspace</span>
+          <button type="submit" class="platform-primary">Save profile</button>
+        </div>
+      </form>
+    </div>
+
+    <div data-prof-panel="preferences" class="prof-panel" hidden>
+      <div class="prof-row">
+        <div>
+          <strong>Daily study goal</strong>
+          <p class="subtle">Tracks your daily active study bar on the Dashboard.</p>
+        </div>
+        <select id="profDailyGoal" class="goal-select" aria-label="Daily study goal">
+          <option value="10">10 min / day</option>
+          <option value="20">20 min / day</option>
+          <option value="30">30 min / day</option>
+          <option value="45">45 min / day</option>
+          <option value="60">60 min / day</option>
+        </select>
+      </div>
+
+      <div class="prof-row">
+        <div>
+          <strong>Lesson reading size</strong>
+          <p class="subtle">Adjust text size for comfortable long-form study.</p>
+        </div>
+        <div class="prof-seg" role="group" aria-label="Reading font size">
+          <button type="button" data-font-size="compact" aria-pressed="false">Compact</button>
+          <button type="button" data-font-size="standard" aria-pressed="true">Standard</button>
+          <button type="button" data-font-size="comfortable" aria-pressed="false">Large</button>
+        </div>
+      </div>
+
+      <label class="prof-row prof-toggle-row">
+        <div>
+          <strong>Calm motion mode</strong>
+          <p class="subtle">Reduce page and popup transitions across the workspace.</p>
+        </div>
+        <input type="checkbox" id="profCalmMotion" class="prof-switch">
+      </label>
+
+      <div class="prof-quick-links">
+        <span class="eyebrow">QUICK JUMP</span>
+        <div class="prof-quick-grid">
+          <button type="button" class="secondary" data-prof-nav="#portfolio">Portfolio &amp; Transcript</button>
+          <button type="button" class="secondary" data-prof-nav="#projects">Guided Projects</button>
+          <button type="button" class="secondary" data-prof-nav="#sandbox">Python Sandbox</button>
+          <button type="button" class="secondary" data-prof-nav="#performance">Performance</button>
+        </div>
+      </div>
+    </div>
+
+    <div data-prof-panel="data" class="prof-panel" hidden>
+      <div class="prof-sync-card">
+        <div>
+          <span class="eyebrow">CLOUD WORKSPACE</span>
+          <strong id="profSyncState">Cloud connected</strong>
+          <p class="subtle" id="profSyncFeedback"></p>
+        </div>
+        <button type="button" id="profSyncNow" class="platform-primary">Sync now</button>
+      </div>
+
+      <div class="prof-data-grid">
+        <button type="button" id="profExportJson" class="secondary">Export backup (.json)</button>
+        <button type="button" id="profImportJson" class="secondary">Import backup (.json)</button>
+        <button type="button" id="profExportPortfolio" class="secondary">Export notes &amp; portfolio (.md)</button>
+      </div>
+
+      <div class="prof-danger-row">
+        <div>
+          <strong>Account session</strong>
+          <p class="subtle">Saves pending changes cleanly before signing out.</p>
+        </div>
+        <button type="button" id="profSignOut" class="prof-danger-btn">Sign out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

@@ -132,3 +132,28 @@
  .preview-controls .access-primary,.preview-controls .access-secondary,.preview-cta-row .access-primary,.preview-cta-row .access-secondary{width:100%}
 }
 
+/* Editorial Motion System for Onboarding, Preview & Account Overlay */
+@keyframes accessFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes accessModeSwap{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes accessBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes accessModalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes accessWorkspaceIn{from{opacity:0}to{opacity:1}}
+
+#accessGrid:not([hidden]),#previewScreen:not([hidden]){animation:accessFadeUp 240ms cubic-bezier(.22,1,.36,1) both}
+#memberWorkspace:not([hidden]){animation:accessWorkspaceIn 260ms cubic-bezier(.22,1,.36,1) both}
+.access-form-side.mode-swap{animation:accessModeSwap 200ms cubic-bezier(.22,1,.36,1) both}
+.access-overlay:not([hidden]){backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:accessBackdropIn 180ms cubic-bezier(.22,1,.36,1) both;transition:opacity 150ms cubic-bezier(.22,1,.36,1)}
+.access-overlay:not([hidden])>.access-form-side{animation:accessModalIn 230ms cubic-bezier(.22,1,.36,1) both;transition:opacity 150ms cubic-bezier(.22,1,.36,1),transform 150ms cubic-bezier(.22,1,.36,1)}
+.access-overlay.is-closing{opacity:0!important;pointer-events:none}
+.access-overlay.is-closing>.access-form-side{opacity:0!important;transform:translateY(8px) scale(.975)!important}
+.access-primary,.access-secondary,.access-link,.preview-div-item,.preview-mem-box{transition:background 160ms cubic-bezier(.22,1,.36,1),border-color 160ms cubic-bezier(.22,1,.36,1),color 160ms cubic-bezier(.22,1,.36,1),transform 140ms cubic-bezier(.22,1,.36,1),box-shadow 160ms cubic-bezier(.22,1,.36,1)}
+.access-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 20px rgba(183,233,201,.16)}
+.access-primary:active:not(:disabled),.access-secondary:active:not(:disabled){transform:scale(.98)}
+.access-secondary:hover:not(:disabled){border-color:#5a7a67;background:rgba(183,233,201,.06)}
+.preview-div-item:hover{border-color:#3c5a49;background:#111c16}
+#prevGdDot{transition:cx 260ms cubic-bezier(.22,1,.36,1),cy 260ms cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+
