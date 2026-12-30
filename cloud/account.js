@@ -24,7 +24,11 @@ function formMode(next){
  $('confirmField').hidden=!reset;$('accessConfirm').required=reset;
  $('accessSubmit').textContent=m.submit;$('switchCopy').textContent=m.switchCopy;$('switchMode').textContent=m.switchLabel;
  $('resendCode').hidden=!(otp||reset);$('resendCode').disabled=busy||Date.now()<resendUntil;$('forgotPassword').hidden=next!=='signin';$('accessNote').textContent=m.note;
- if(previous!==next){$('accessPassword').value='';$('accessOtp').value='';$('accessConfirm').value=''}
+ if(previous!==next){
+  $('accessPassword').value='';$('accessOtp').value='';$('accessConfirm').value='';
+  const fs=document.querySelector('#accessGrid > .access-form-side');
+  if(fs){fs.classList.remove('mode-swap');void fs.offsetWidth;fs.classList.add('mode-swap')}
+ }
  msg('')
 }
 function pending(on,label){busy=on;$('accessSubmit').disabled=on;$('accessSubmit').setAttribute('aria-busy',String(on));$('accessSubmit').textContent=on?label:modes[mode].submit;$('switchMode').disabled=on;$('forgotPassword').disabled=on;$('resendCode').disabled=on||Date.now()<resendUntil}
@@ -60,8 +64,9 @@ async function token(force=false){
 }
 async function request(path,method='GET',payload,attempt=0){const t=await token(attempt>0),controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000),hasBody=method==='PUT'||method==='POST'||method==='PATCH';let response;try{response=await fetch(path,{method,headers:{Authorization:'Bearer '+t,...(hasBody?{'Content-Type':'application/json'}:{})},...(hasBody?{body:JSON.stringify(payload)}:{}),signal:controller.signal})}catch(e){clearTimeout(timeout);if(attempt===0&&method==='GET'){accountMessage('Reconnecting to workspace…');await new Promise(r=>setTimeout(r,1200));return request(path,method,payload,1)}if(e.name==='AbortError')throw Error('The workspace server took too long to respond. Please try again.');throw e}finally{clearTimeout(timeout)}let data;try{data=await response.json()}catch{throw Error('The workspace service returned an invalid response.')}if(!response.ok){if(response.status===401){invalidateToken();if(attempt===0){if(method==='GET')accountMessage('Refreshing your session…');return request(path,method,payload,1)}}if(response.status===503&&attempt===0&&method==='GET'){accountMessage('Waking cloud database…');await new Promise(r=>setTimeout(r,1600));return request(path,method,payload,1)}const e=Error(data.error||'Workspace request failed');e.status=response.status;throw e}return data}
 cloud.request=(path,method='GET',payload)=>{if(typeof path!=='string'||!path.startsWith('/api/'))return Promise.reject(Error('Invalid API path'));return request(path,method,payload)};
-function overlay(title,text,closable=mounted){syncProfileAvatars();$('accountHeading').textContent=title;accountMessage(text);$('accountActions').replaceChildren();$('overlayClose').hidden=!closable;$('accountOverlay').hidden=false;if(mounted)$('memberWorkspace').inert=true}
-function closeOverlay(){if(!mounted)return;$('accountOverlay').hidden=true;$('memberWorkspace').inert=false}
+let overlayCloseTimer;
+function overlay(title,text,closable=mounted){clearTimeout(overlayCloseTimer);$('accountOverlay').classList.remove('is-closing');syncProfileAvatars();$('accountHeading').textContent=title;accountMessage(text);$('accountActions').replaceChildren();$('overlayClose').hidden=!closable;$('accountOverlay').hidden=false;if(mounted)$('memberWorkspace').inert=true}
+function closeOverlay(){if(!mounted||$('accountOverlay').hidden)return;clearTimeout(overlayCloseTimer);$('accountOverlay').classList.add('is-closing');$('memberWorkspace').inert=false;overlayCloseTimer=setTimeout(()=>{$('accountOverlay').hidden=true;$('accountOverlay').classList.remove('is-closing')},155)}
 function add(label,fn,primary=false){const b=document.createElement('button');b.type='button';b.className=primary?'access-primary':'access-secondary';b.textContent=label;b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){if(!$('accountOverlay').hidden&&!$('accountActions').children.length)recovery(e);else accountMessage(e.message||'Please try again.')}finally{b.disabled=false}});$('accountActions').append(b)}
 function exportBackup(){const blob=new Blob([JSON.stringify({format:'learnai-workspace-v1',exportedAt:new Date().toISOString(),snapshot:cloud.snap(cloud.subject||null)},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='learnai-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function importBackup(){const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.addEventListener('change',async()=>{const file=input.files&&input.files[0];if(!file)return;try{const text=await file.text();if(text.length>2_400_000)throw Error('Backup file exceeds the 2.4 MB workspace limit.');const parsed=JSON.parse(text);const rawSnap=(parsed&&parsed.format==='learnai-workspace-v1'&&parsed.snapshot&&typeof parsed.snapshot==='object')?parsed.snapshot:null;if(!rawSnap)throw Error('Invalid backup format. Expected a learnAI workspace backup (.json).');const normalized=cloud.normalize(rawSnap);if(!Object.keys(normalized).length)throw Error('This backup file contains no learnAI workspace records.');if(!confirm('Replace your current workspace progress with this backup file?'))return;const rev=cloud.meta(user.id).revision||0;cloud.stage(user.id,normalized,rev,true);accountMessage('Importing backup and syncing to cloud…');await sync(true);location.reload()}catch(e){accountMessage(e?.message||'Could not import backup file.')}});input.click()}
@@ -191,6 +196,8 @@ $('accessHome').addEventListener('click',()=>{if(!busy)formMode('signup')});
 $('previewJoin').addEventListener('click',()=>{formMode('signup');window.scrollTo(0,0)});
 $('previewSignIn').addEventListener('click',()=>{formMode('signin');window.scrollTo(0,0)});
 $('overlayClose').addEventListener('click',closeOverlay);
+$('accountOverlay').addEventListener('click',e=>{if(e.target===$('accountOverlay')&&!$('overlayClose').hidden)closeOverlay()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('accountOverlay').hidden&&!$('overlayClose').hidden)closeOverlay()});
 
 /* Interactive Public Preview Labs */
 (function initPublicPreview(){

@@ -48,14 +48,29 @@ function saveExtra() {
   try { window.learnAIStore.setItem(progressKey, JSON.stringify(extra)); } catch {}
 }
 
-let toastTimer;
+let toastTimer, toastHideTimer;
 function toast(msg) {
   const el = $('#toast');
   if (!el) return;
+  clearTimeout(toastTimer);
+  clearTimeout(toastHideTimer);
+  el.classList.remove('is-leaving');
   el.textContent = msg;
   el.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+  void el.offsetWidth;
+  toastTimer = setTimeout(() => {
+    el.classList.add('is-leaving');
+    toastHideTimer = setTimeout(() => {
+      el.hidden = true;
+      el.classList.remove('is-leaving');
+    }, 180);
+  }, 2500);
+}
+function animateIn(el, cls = 'view-enter') {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
 }
 
 function glyph(name) {
@@ -1671,9 +1686,14 @@ function route() {
     $('#outline').classList.remove('open');
     $('#extendedOutline').classList.remove('open');
     $('#menu').setAttribute('aria-expanded', 'false');
+    animateIn(platformViews[next], 'view-enter');
     window.scrollTo(0, 0);
   }
-  if (extraRoute) showExtra(Number(hash.slice(7)) - 1);
+  if (extraRoute) {
+    const prevExt = extIndex;
+    showExtra(Number(hash.slice(7)) - 1);
+    if (!changed && prevExt !== extIndex) animateIn($('#extendedMain'), 'panel-enter');
+  }
   if (next === 'performance' || next === 'dashboard') { dashboard(); renderAnalytics(); }
   if (next === 'portfolio') { dashboard(); renderPortfolio(); }
   if (next === 'projects') { renderProjects(); }

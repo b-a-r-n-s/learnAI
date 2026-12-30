@@ -30,6 +30,11 @@
   --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --shadow-card: 0 12px 32px rgba(4, 9, 7, 0.36);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-med: 240ms;
+  --dur-slow: 360ms;
 }
 
 * { box-sizing: border-box; }
@@ -1244,6 +1249,154 @@ details[open] > summary > .chev, details[open] > summary > .module-chevron { tra
   .vlab-sliders-3 { grid-template-columns: 1fr; }
   .toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
 }
+/* Unified Editorial Motion System */
+@keyframes laiPageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes laiPanelIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes laiBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes laiDialogIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes laiDrawerIn {
+  from { opacity: 0; transform: translateX(22px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes laiSlideLeftIn {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes laiToastIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.view-enter {
+  animation: laiPageIn var(--dur-med) var(--ease-out) both;
+}
+.panel-enter,
+.panel:not([hidden]),
+[data-ext-panel]:not([hidden]),
+.coach-card {
+  animation: laiPanelIn 200ms var(--ease-out) both;
+}
+
+/* Smooth animated underline indicator on lesson tabs */
+.tab, .extended-tabs button {
+  position: relative;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.tab::after, .extended-tabs button::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--accent); border-radius: 2px;
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 200ms var(--ease-out);
+}
+.tab[aria-selected="true"]::after, .extended-tabs button.active::after {
+  transform: scaleX(1);
+}
+
+/* Modals, Command Palette, Review Drill & Study Coach Drawer */
+.cmd-backdrop:not([hidden]) {
+  animation: laiBackdropIn 180ms var(--ease-out) both;
+}
+.cmd-backdrop:not([hidden]) .cmd-dialog,
+.cmd-backdrop:not([hidden]) .review-dialog {
+  animation: laiDialogIn var(--dur-med) var(--ease-out) both;
+}
+#coachDrawer:not([hidden]) {
+  place-items: stretch end;
+  padding: 16px;
+}
+#coachDrawer:not([hidden]) .coach-dialog {
+  height: 100%; max-height: calc(100dvh - 32px); width: min(560px, 100%);
+  animation: laiDrawerIn 250ms var(--ease-out) both;
+}
+@media (max-width: 640px) {
+  #coachDrawer:not([hidden]) {
+    place-items: end center;
+    padding: 12px 10px 0;
+  }
+  #coachDrawer:not([hidden]) .coach-dialog {
+    height: auto; max-height: 86dvh; width: 100%;
+    border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+    animation: laiDialogIn 240ms var(--ease-out) both;
+  }
+}
+
+/* Mobile course outline slide-in */
+.layout > aside.open {
+  animation: laiSlideLeftIn 220ms var(--ease-out) both;
+}
+
+/* Smooth Toast enter & leave */
+.toast:not([hidden]) {
+  animation: laiToastIn 220ms var(--ease-spring) both;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+.toast.is-leaving {
+  opacity: 0 !important;
+  transform: translateY(8px) scale(0.97) !important;
+}
+
+/* Smooth accordion disclosure reveal */
+details[open] > .division-body,
+details[open] > .module-list,
+details[open] > .analysis-module-body,
+details[open] > .lesson-entry {
+  animation: laiPanelIn 200ms var(--ease-out) both;
+}
+.chev, .module-chevron {
+  transition: transform 220ms var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+/* Tactile micro-transitions across interactive surfaces */
+.platform-nav a {
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform 120ms var(--ease-out);
+}
+.platform-nav a:active,
+.primary:active, .platform-primary:active, .secondary:active, .ghost-btn:active,
+.filter-pill:active, .member-account-button:active, .cmd-trigger:active,
+.review-opt:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.primary, .platform-primary, .secondary, .ghost-btn, .filter-pill, .review-chip,
+.project-card, .metric-tile, .lesson-entry, .dash-resume, .dash-metrics, .review-panel,
+.cmd-item, .snippet-row {
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.platform-primary:hover, .primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(183, 233, 201, 0.16);
+}
+.project-card:hover, .metric-tile:hover {
+  border-color: var(--line-strong);
+}
+
+/* Smooth progress bars, rings, and visual lab transitions */
+.track span, .metric-rail span, .div-card-bar span, .progress-bar span {
+  transition: width var(--dur-slow) var(--ease-out);
+}
+.ring-arc {
+  transition: stroke-dashoffset 450ms var(--ease-out);
+}
+.vlab-canvas svg circle, .vlab-canvas svg rect, .vlab-canvas svg line {
+  transition: cx 240ms var(--ease-out), cy 240ms var(--ease-out), height 240ms var(--ease-out), y 240ms var(--ease-out);
+}
+.att-cell {
+  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out), border-color 220ms var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
