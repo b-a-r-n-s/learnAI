@@ -10,7 +10,7 @@ Live deployment: [learnaiworkspace.vercel.app](https://learnaiworkspace.vercel.a
 
 - **Full 5-Division AI Engineering Syllabus:** 22 courses, 80 modules, and 102 structured lessons spanning *Engineering Foundations*, *Data & Machine Intelligence*, *Deep Learning & Model Development*, *Applied AI & Production Engineering*, and *Research & Professional Engineering*.
 - **5 Guided Division Mini-Projects (`#projects`):** End-to-end engineering capstones (`P01`–`P05`) with acceptance checklists, artifact/GitHub URL tracking, downloadable `.md` specifications, and automatic inclusion in the exported Portfolio Dossier.
-- **In-Browser Python 3 + NumPy Lab & Persistent Sandbox (`#sandbox`):** Pyodide WebAssembly engine with on-demand `numpy` loading powering 48 lesson labs (81 automated assertion checks) plus a persistent scratchpad with 5 AI/ML presets and cloud-synced saved snippets.
+- **In-Browser Python 3 + NumPy Lab & Persistent Sandbox (`#sandbox`):** Pyodide WebAssembly engine with on-demand `numpy` loading powering 88 hands-on lesson labs (207 CI-verified assertion checks across Divisions 1–5, including 100% of Data/ML, Deep Learning, and Applied GenAI/RAG/Agents/MLOps) plus a persistent scratchpad with 5 AI/ML presets and cloud-synced saved snippets.
 - **Interactive AI Visual Labs:** Embedded simulators for Gradient Descent convergence, Confusion Matrix & Decision Thresholds, Neuron Activation Saturation, Self-Attention & Causal Masking Heatmaps, and RAG Chunking/Retrieval budgets.
 - **Interactive Public Preview:** Try an interactive 3-step Python binding trace, mini Gradient Descent explorer, and 5-division roadmap without creating an account.
 - **Spaced Repetition & Quick Review:** Leitner-style review scheduling with a 5-question Mixed Review drill right from the Dashboard and a `Needs review` curriculum filter.
@@ -51,7 +51,7 @@ api/
   └── study-events.js          UUID-deduplicated bounded active study telemetry
 db/                            Catalog metadata and versioned PostgreSQL migrations (001–004)
 tests/
-  ├── api.test.mjs             Node unit tests covering all 6 API handlers & curriculum sync
+  ├── api.test.mjs             Node unit tests covering all 6 API handlers, curriculum sync & Python 3 lab verifier
   └── smoke.cjs                Playwright E2E tests (onboarding, preview, labs, projects, sandbox)
 ```
 

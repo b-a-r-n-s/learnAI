@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 import workspaceHandler from '../api/workspace.js';
 import cloudHandler from '../api/cloud.js';
@@ -39,6 +40,67 @@ test('catalog, lessons.json, and server/answer-keys.js are 100% synchronized', (
   const genericHint = 'Use the definition and worked example; write your reasoning before comparing with the reference solution.';
   assert.equal(lessons.filter((l) => l.hint === genericHint).length, 0, 'No generic hints allowed');
   assert.equal(lessons.filter((l) => l.sections.length < 3).length, 0, 'All extended lessons must have >= 3 sections');
+});
+
+test('all runnable Python labs fail on starter and pass 100% on reference solution', () => {
+  const pyScript = `
+import io, json, contextlib, traceback
+
+with open('src/workspace/data/lessons.json', encoding='utf-8') as f:
+    lessons = json.load(f)
+
+def run_case(code, checks):
+    out, err = io.StringIO(), io.StringIO()
+    ns = {'__name__': '__main__'}
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            exec(code or '', ns)
+        except Exception as exc:
+            return False, f'exec error: {type(exc).__name__}: {exc}'
+        ns['__stdout__'] = out.getvalue()
+        for c in checks:
+            try:
+                exec(c['test'], ns)
+            except Exception as exc:
+                return False, f"check '{c.get('label')}' failed: {type(exc).__name__}: {exc}"
+    return True, 'ok'
+
+runnable = 0
+total_checks = 0
+presolved = []
+broken_solutions = []
+missing_checks = []
+
+for idx, l in enumerate(lessons):
+    if l.get('kind') == 'Python' or l.get('runnable') is True:
+        runnable += 1
+        checks = l.get('checks') or []
+        total_checks += len(checks)
+        if not checks:
+            missing_checks.append(idx)
+            continue
+        ok_start, _ = run_case(l.get('starter', ''), checks)
+        if ok_start:
+            presolved.append(idx)
+        ok_sol, detail = run_case(l.get('solution', ''), checks)
+        if not ok_sol:
+            broken_solutions.append({'idx': idx, 'detail': detail})
+
+print(json.dumps({
+    'runnable': runnable,
+    'total_checks': total_checks,
+    'missing_checks': missing_checks,
+    'presolved': presolved,
+    'broken_solutions': broken_solutions
+}))
+`;
+  const raw = execFileSync('python3', ['-c', pyScript], { encoding: 'utf8' });
+  const report = JSON.parse(raw);
+  assert(report.runnable >= 85, `Expected >= 85 runnable extended labs, got ${report.runnable}`);
+  assert(report.total_checks >= 180, `Expected >= 180 automated Python checks, got ${report.total_checks}`);
+  assert.deepEqual(report.missing_checks, [], `Runnable lessons missing checks: ${report.missing_checks}`);
+  assert.deepEqual(report.presolved, [], `Pre-solved starters found at indices: ${report.presolved}`);
+  assert.deepEqual(report.broken_solutions, [], `Broken reference solutions: ${JSON.stringify(report.broken_solutions)}`);
 });
 
 test('all API endpoints enforce allowed HTTP methods and security headers', async () => {
