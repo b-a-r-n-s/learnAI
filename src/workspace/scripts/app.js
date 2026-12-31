@@ -377,13 +377,14 @@ function enhanceCodeBlocks(root) {
 /* Lesson 1 setup */
 const L1_LABS = [
   {
-    starter: 'model_name = "classifier"\nepochs = 25\nlearning_rate = 0.001\nlogging_enabled = True\ntest_score = None\n\n# Print the type of each variable below\n',
+    starter: '# Define the 5 variables below and print each variable\'s type\nmodel_name = \nepochs = \nlearning_rate = \nlogging_enabled = \ntest_score = \n',
     checks: [
-      { label: 'model_name is a str', test: 'assert isinstance(model_name, str) and len(model_name) > 0' },
+      { label: 'model_name is a non-empty str', test: 'assert isinstance(model_name, str) and len(model_name) > 0' },
       { label: 'epochs equals 25 (int)', test: 'assert epochs == 25 and type(epochs) is int' },
       { label: 'learning_rate equals 0.001 (float)', test: 'assert abs(learning_rate - 0.001) < 1e-9 and isinstance(learning_rate, float)' },
       { label: 'logging_enabled is True (bool)', test: 'assert logging_enabled is True' },
-      { label: 'test_score is None', test: 'assert test_score is None' }
+      { label: 'test_score is None', test: 'assert test_score is None' },
+      { label: 'Printed all five type names', test: 'for t in ("str", "int", "float", "bool", "NoneType"): assert t in __stdout__, f"Missing {t} in output"' }
     ]
   },
   {
