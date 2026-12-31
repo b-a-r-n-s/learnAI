@@ -48,11 +48,12 @@ api/
   ├── assessments.js           Server-side knowledge-check grading endpoint
   ├── me.js                    JWT-authenticated learner profile & daily goal endpoint
   ├── progress.js              Normalized lesson progress, resume & optimistic-revision notes
-  └── study-events.js          UUID-deduplicated bounded active study telemetry
+  ├── study-events.js          UUID-deduplicated bounded active study telemetry
+  └── tutor.js                 JWT-authenticated, rate-limited Context-Aware AI Tutor (Gemini/OpenAI)
 db/                            Catalog metadata and versioned PostgreSQL migrations (001–004)
 tests/
-  ├── api.test.mjs             Node unit tests covering all 6 API handlers, curriculum sync & Python 3 lab verifier
-  └── smoke.cjs                Playwright E2E tests (onboarding, preview, labs, projects, sandbox)
+  ├── api.test.mjs             Node unit tests covering all 7 API handlers, curriculum sync & Python 3 lab verifier
+  └── smoke.cjs                Playwright E2E tests (onboarding, preview, labs, AI tutor, projects, sandbox)
 ```
 
 ---
@@ -77,6 +78,7 @@ npm test
 > - `VITE_NEON_AUTH_URL` — Neon Auth base URL for client auth flows
 > - `NEON_AUTH_BASE_URL` & `NEON_AUTH_JWKS_URL` — JWT issuer & JWKS verification in `api/*`
 > - `DATABASE_URL` — Non-owner PostgreSQL runtime role connection string (see [docs/backend.md](docs/backend.md))
+> - `GEMINI_API_KEY` *(or `OPENAI_API_KEY`)* — Activates live replies in the **✦ Ask AI** tutor inside Study Coach (`/api/tutor`; defaults to `gemini-2.5-flash` or `gpt-4.1-mini`)
 
 ---
 

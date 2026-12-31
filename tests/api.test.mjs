@@ -9,6 +9,7 @@ import assessmentsHandler from '../api/assessments.js';
 import meHandler from '../api/me.js';
 import progressHandler from '../api/progress.js';
 import studyEventsHandler from '../api/study-events.js';
+import tutorHandler, { validateTutorPayload, buildSystemPrompt, checkRateLimit } from '../api/tutor.js';
 import answerKeys from '../server/answer-keys.js';
 
 function mockRes() {
@@ -110,7 +111,8 @@ test('all API endpoints enforce allowed HTTP methods and security headers', asyn
     [assessmentsHandler, 'GET', 'POST'],
     [meHandler, 'DELETE', 'GET, PATCH'],
     [progressHandler, 'DELETE', 'GET, POST'],
-    [studyEventsHandler, 'GET', 'POST']
+    [studyEventsHandler, 'GET', 'POST'],
+    [tutorHandler, 'GET', 'POST']
   ];
   for (const [fn, badMethod, expectedAllow] of cases) {
     const res = mockRes();
@@ -136,7 +138,8 @@ test('all API endpoints fail closed when unconfigured (503) or missing Bearer to
       [assessmentsHandler, 'POST'],
       [meHandler, 'GET'],
       [progressHandler, 'GET'],
-      [studyEventsHandler, 'POST']
+      [studyEventsHandler, 'POST'],
+      [tutorHandler, 'POST']
     ]) {
       const res = mockRes();
       await fn({ method, headers: {} }, res);
@@ -153,7 +156,8 @@ test('all API endpoints fail closed when unconfigured (503) or missing Bearer to
       [assessmentsHandler, 'POST'],
       [meHandler, 'GET'],
       [progressHandler, 'GET'],
-      [studyEventsHandler, 'POST']
+      [studyEventsHandler, 'POST'],
+      [tutorHandler, 'POST']
     ]) {
       const res1 = mockRes();
       await fn({ method, headers: {} }, res1);
@@ -168,4 +172,40 @@ test('all API endpoints fail closed when unconfigured (503) or missing Bearer to
     if (prevBase !== undefined) process.env.NEON_AUTH_BASE_URL = prevBase; else delete process.env.NEON_AUTH_BASE_URL;
     if (prevJwks !== undefined) process.env.NEON_AUTH_JWKS_URL = prevJwks; else delete process.env.NEON_AUTH_JWKS_URL;
   }
+});
+
+test('tutor payload validation, workspace context prompt, and per-user rate limit work safely', () => {
+  assert(validateTutorPayload(null).error);
+  assert(validateTutorPayload({ messages: [] }).error);
+  assert(validateTutorPayload({ messages: [{ role: 'assistant', content: 'hi' }] }).error);
+
+  const ok = validateTutorPayload({
+    messages: [
+      { role: 'system', content: 'ignored' },
+      { role: 'user', content: 'Explain attention scaling' },
+      { role: 'assistant', content: 'We divide by sqrt(d_k).' },
+      { role: 'user', content: 'Why does variance grow with d_k?' }
+    ],
+    context: {
+      lessonNumber: '3.4',
+      lessonTitle: 'Attention and embeddings',
+      code: 'def attn(q, k): pass',
+      lastRun: 'FAIL: weighted_context'
+    }
+  });
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.messages.length, 3);
+  const sys = buildSystemPrompt(ok.context);
+  assert(sys.includes('Attention and embeddings'));
+  assert(sys.includes('def attn(q, k): pass'));
+  assert(sys.includes('FAIL: weighted_context'));
+
+  const userKey = 'rate-test-user-' + Date.now();
+  const baseTs = 1_700_000_000_000;
+  for (let i = 0; i < 20; i++) {
+    assert.equal(checkRateLimit(userKey, baseTs + i * 1000).allowed, true);
+  }
+  const blocked = checkRateLimit(userKey, baseTs + 25_000);
+  assert.equal(blocked.allowed, false);
+  assert(blocked.retryAfterSec > 0);
 });

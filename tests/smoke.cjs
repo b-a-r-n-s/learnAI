@@ -234,9 +234,30 @@ async function mountWorkspaceInPage(page) {
         'Lesson 1 overflows viewport at ' + viewport.width
       );
 
-      // Study Coach drawer & static Python draft analysis
+      // Study Coach drawer: Context-Aware AI Tutor chat + static Python draft analysis
+      await page.evaluate(() => {
+        window.learnAICloud = window.learnAICloud || {};
+        window.learnAICloud.request = async (path, method, payload) => {
+          if (path === '/api/tutor' && method === 'POST') {
+            return {
+              reply: 'Use **`.copy()`** to clone the list:\n```python\nbackup = scores.copy()\n```',
+              model: 'gemini-2.5-flash',
+              provider: 'gemini',
+              remaining: 19
+            };
+          }
+          throw new Error('Unexpected API path: ' + path);
+        };
+      });
       await page.locator('#lesson1Coach').click();
       await page.locator('#coachDrawer').waitFor({ state: 'visible' });
+      await page.locator('[data-coach-mode="chat"]').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('[data-coach-mode="chat"]').getAttribute('aria-pressed'), 'true');
+      await page.locator('[data-tutor-prompt]').first().click();
+      await page.locator('.tutor-msg.assistant .tutor-code').waitFor({ state: 'visible' });
+      assert((await page.locator('.tutor-msg.assistant').innerText()).includes('scores.copy()'));
+      await page.locator('#tutorClear').click();
+      await page.locator('.tutor-empty').waitFor({ state: 'visible' });
       await page.locator('[data-coach-mode="analyze"]').click();
       assert((await page.locator('#coachOutput').innerText()).length > 20);
       await page.locator('#coachClose').click();

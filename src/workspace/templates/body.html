@@ -962,21 +962,22 @@ print(backup)  # [72, 81, 90]</code></pre></div><p>A shallow copy creates a dist
 </div>
 
 <div id="coachDrawer" class="cmd-backdrop" hidden>
-  <div class="review-dialog coach-dialog" role="dialog" aria-modal="true" aria-label="Study coach">
+  <div class="review-dialog coach-dialog" role="dialog" aria-modal="true" aria-label="AI tutor and study coach">
     <div class="review-dialog-head">
       <div>
         <span class="eyebrow" id="coachLessonBadge">STUDY COACH</span>
-        <h2>Engineering study coach</h2>
+        <h2>AI Tutor &amp; Study Coach</h2>
       </div>
       <button type="button" id="coachClose" class="ghost-btn">Close</button>
     </div>
-    <div class="filter-row" role="group" aria-label="Coach topics">
-      <button type="button" class="filter-chip" data-coach-mode="mental" aria-pressed="true">Mental model</button>
+    <div class="filter-row coach-mode-bar" role="group" aria-label="Coach topics">
+      <button type="button" class="filter-chip" data-coach-mode="chat" aria-pressed="true">✦ Ask AI</button>
+      <button type="button" class="filter-chip" data-coach-mode="mental" aria-pressed="false">Mental model</button>
       <button type="button" class="filter-chip" data-coach-mode="guide" aria-pressed="false">Practice guide</button>
-      <button type="button" class="filter-chip" data-coach-mode="analyze" aria-pressed="false">Analyze my draft</button>
+      <button type="button" class="filter-chip" data-coach-mode="analyze" aria-pressed="false">Analyze draft</button>
       <button type="button" class="filter-chip" data-coach-mode="pitfalls" aria-pressed="false">Pitfalls</button>
     </div>
-    <div id="coachOutput" aria-live="polite"></div>
+    <div id="coachOutput" class="coach-output" aria-live="polite"></div>
   </div>
 </div>
 

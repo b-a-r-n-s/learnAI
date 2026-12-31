@@ -1113,7 +1113,13 @@ details[open] > summary > .chev, details[open] > summary > .module-chevron { tra
 .portfolio-table a { text-decoration: none; color: var(--text); font-weight: 500; }
 .portfolio-table a:hover { color: var(--accent); }
 
-.coach-dialog { max-width: 660px; }
+.coach-dialog {
+  max-width: 660px; display: flex; flex-direction: column; overflow: hidden;
+}
+.coach-mode-bar { flex-shrink: 0; }
+.coach-output {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column;
+}
 .coach-card {
   background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px;
   padding: 16px 18px;
@@ -1129,6 +1135,113 @@ details[open] > summary > .chev, details[open] > summary > .module-chevron { tra
 .coach-finding.good { background: var(--good-soft); color: var(--good); }
 .coach-finding.warn { background: var(--amber-soft); color: var(--amber); }
 .coach-finding.bad { background: var(--danger-soft); color: var(--danger); }
+
+/* Context-Aware AI Tutor Chat */
+.tutor-shell {
+  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 360px; gap: 10px;
+}
+.tutor-ctx-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 8px 11px; border-radius: 10px; background: var(--bg-elev); border: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+.tutor-ctx-pills { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.tutor-ctx-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.tutor-ctx-controls { display: inline-flex; align-items: center; gap: 10px; }
+.tutor-toggle {
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  color: var(--text); font-size: 12px; user-select: none;
+}
+.tutor-toggle input { accent-color: var(--accent); margin: 0; }
+.tutor-clear-btn, .tutor-mini-btn {
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+  border-radius: 7px; padding: 3px 9px; font-size: 11.5px; cursor: pointer;
+  transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.tutor-clear-btn:hover, .tutor-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tutor-messages {
+  flex: 1 1 auto; min-height: 180px; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 10px; padding: 4px 2px;
+}
+.tutor-empty {
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px; display: grid; gap: 10px;
+}
+.tutor-empty p { margin: 0; font-size: 13.5px; line-height: 1.6; color: #d5e2da; }
+.tutor-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.tutor-chip {
+  border: 1px solid var(--line-strong); background: rgba(183, 233, 201, 0.06);
+  color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 12.5px;
+  cursor: pointer; transition: border-color 140ms var(--ease-out), background 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.tutor-chip:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+.tutor-msg { display: flex; }
+.tutor-msg.user { justify-content: flex-end; }
+.tutor-msg.assistant, .tutor-msg.notice { justify-content: flex-start; }
+.tutor-bubble {
+  max-width: 90%; padding: 10px 13px; border-radius: 12px; font-size: 13.5px;
+  line-height: 1.6; overflow-wrap: anywhere;
+}
+.tutor-msg.user .tutor-bubble {
+  background: var(--accent); color: #0c1f14; font-weight: 500;
+  border-bottom-right-radius: 4px;
+}
+.tutor-msg.assistant .tutor-bubble {
+  background: var(--bg-elev); border: 1px solid var(--line); color: #e2ebe5;
+  border-bottom-left-radius: 4px;
+}
+.tutor-msg.notice .tutor-bubble {
+  background: var(--amber-soft); border: 1px solid rgba(230, 194, 122, 0.35);
+  color: #f3dfb3; width: 100%; max-width: 100%;
+}
+.tutor-bubble p { margin: 0 0 8px; }
+.tutor-bubble p:last-child { margin-bottom: 0; }
+.tutor-bubble ul { margin: 4px 0 8px; padding-left: 18px; display: grid; gap: 4px; }
+.tutor-bubble code {
+  font-family: var(--font-mono); font-size: 12px; padding: 1px 5px;
+  border-radius: 5px; background: rgba(0, 0, 0, 0.28); color: var(--accent);
+}
+.tutor-code {
+  margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: #0a120e;
+  border: 1px solid var(--line); overflow-x: auto; font-size: 12px; line-height: 1.55;
+}
+.tutor-code code { padding: 0; background: transparent; color: #d5f2df; }
+.tutor-meta {
+  margin-top: 8px; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+}
+.tutor-notice-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.tutor-typing { display: inline-flex; align-items: center; gap: 5px; padding: 12px 16px; }
+.tutor-typing span {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  animation: tutorPulse 1.1s infinite ease-in-out;
+}
+.tutor-typing span:nth-child(2) { animation-delay: 0.16s; }
+.tutor-typing span:nth-child(3) { animation-delay: 0.32s; }
+@keyframes tutorPulse {
+  0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1); }
+}
+.tutor-composer {
+  display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0;
+  padding-top: 6px; border-top: 1px solid var(--line);
+}
+.tutor-composer textarea {
+  flex: 1 1 auto; min-width: 0; resize: none; background: var(--bg-elev);
+  border: 1px solid var(--line-strong); border-radius: 10px; color: var(--text);
+  font: inherit; font-size: 13.5px; line-height: 1.45; padding: 9px 11px; outline: none;
+}
+.tutor-composer textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tutor-send { flex-shrink: 0; min-height: 40px; padding: 0 16px; }
+.py-console-actions { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.py-ask-ai {
+  border: 1px solid rgba(183, 233, 201, 0.35); background: var(--accent-soft);
+  color: var(--accent); border-radius: 8px; padding: 6px 12px; font-size: 12.5px;
+  font-weight: 500; cursor: pointer; transition: background 140ms var(--ease-out);
+}
+.py-ask-ai:hover { background: rgba(183, 233, 201, 0.22); }
 
 /* Guided Division Projects */
 .projects-grid { display: grid; gap: 18px; }
