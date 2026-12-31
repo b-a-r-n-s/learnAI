@@ -169,6 +169,10 @@ async function mountWorkspaceInPage(page) {
       await page.locator('#extendedView').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#extendedMain h1').innerText(), 'Attention and embeddings');
       assert.equal(await page.locator('#extendedMain .extended-section').count(), 3);
+      assert.equal(await page.locator('#extendedMain .lesson-outcomes li').count(), 3);
+      assert((await page.locator('#extendedMain .section-prose p').count()) >= 6, 'Extended lessons must render multi-paragraph textbook prose');
+      assert.equal(await page.locator('#extendedMain .callout.takeaway').count(), 1);
+      assert((await page.locator('#extendedMain .code .run-snippet').count()) >= 2, 'Runnable extended lessons must expose inline ▶ Run buttons');
 
       // Attention Heatmap Visual Lab interaction
       await page.locator('[data-vlab="attention"]').waitFor({ state: 'visible' });

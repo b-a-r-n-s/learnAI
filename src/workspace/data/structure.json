@@ -50,7 +50,8 @@
         26,
         27,
         28
-      ]
+      ],
+      "summary": "Build rock-solid Python 3 fluency—from object binding, collections, and clean functions to dataclasses, file/CSV/JSON I/O, debugging, testing, and CLI packaging."
     },
     {
       "id": "1.2",
@@ -73,7 +74,8 @@
         33,
         34,
         35
-      ]
+      ],
+      "summary": "Adopt professional engineering discipline: Git workflows, modular architecture, unit testing, resilient HTTP APIs, threat modelling, and maintainable documentation."
     },
     {
       "id": "1.3",
@@ -94,7 +96,8 @@
         39,
         40,
         41
-      ]
+      ],
+      "summary": "Develop working intuition for the four mathematical pillars behind every model: linear algebra, multivariable calculus, Bayesian probability, statistics, and optimization."
     },
     {
       "id": "1.4",
@@ -115,7 +118,8 @@
         45,
         46,
         47
-      ]
+      ],
+      "summary": "Understand why code runs fast or crawls: algorithmic complexity, core data structures, floating-point stability, vectorisation, and GPU/memory hardware limits."
     },
     {
       "id": "2.1",
@@ -130,7 +134,8 @@
         48,
         49,
         50
-      ]
+      ],
+      "summary": "Design schema-validated ingestion boundaries, idempotent SQL/batch pipelines, and leakage-free feature transformations that hold up under messy production data."
     },
     {
       "id": "2.2",
@@ -145,7 +150,8 @@
         51,
         52,
         53
-      ]
+      ],
+      "summary": "Master array shapes, broadcasting, numerically stable linear solvers, log-space math, and vectorised profiling for fast numerical workflows."
     },
     {
       "id": "2.3",
@@ -160,7 +166,8 @@
         54,
         55,
         56
-      ]
+      ],
+      "summary": "Implement and reason about linear regression, classification, decision trees, impurity splits, clustering, and clean end-to-end scikit-style pipelines."
     },
     {
       "id": "2.4",
@@ -175,7 +182,8 @@
         57,
         58,
         59
-      ]
+      ],
+      "summary": "Move past naive accuracy: master precision/recall trade-offs, group-aware validation splits, leakage audits, error slicing, and cost-sensitive threshold tuning."
     },
     {
       "id": "3.1",
@@ -190,7 +198,8 @@
         60,
         61,
         62
-      ]
+      ],
+      "summary": "Understand how neural networks learn from scratch—neurons, activation health, analytical backpropagation, gradient clipping, regularization, and early stopping."
     },
     {
       "id": "3.2",
@@ -205,7 +214,8 @@
         63,
         64,
         65
-      ]
+      ],
+      "summary": "Build spatial intuition for computer vision: 2D convolutions, receptive fields, parameter budgets, safe data augmentation, object detection, and IoU evaluation."
     },
     {
       "id": "3.3",
@@ -220,7 +230,8 @@
         66,
         67,
         68
-      ]
+      ],
+      "summary": "Model ordered data and time series with RNNs, gated cells (LSTM/GRU), walk-forward temporal validation, and multi-horizon forecasting metrics."
     },
     {
       "id": "3.4",
@@ -235,7 +246,8 @@
         69,
         70,
         71
-      ]
+      ],
+      "summary": "Dissect the Transformer from the inside out: embeddings, scaled dot-product attention, causal masking, tokenization, and temperature/top-k decoding."
     },
     {
       "id": "3.5",
@@ -250,7 +262,8 @@
         72,
         73,
         74
-      ]
+      ],
+      "summary": "Scale and ship models responsibly with KV-cache memory budgeting, reproducible experiment tracking, LoRA fine-tuning, and multi-gate checkpoint promotion."
     },
     {
       "id": "4.1",
@@ -265,7 +278,8 @@
         75,
         76,
         77
-      ]
+      ],
+      "summary": "Engineer reliable LLM applications using versioned prompt contracts, strict JSON tool-call validation, automated eval suites, and token-cost accounting."
     },
     {
       "id": "4.2",
@@ -280,7 +294,8 @@
         78,
         79,
         80
-      ]
+      ],
+      "summary": "Build grounded Retrieval-Augmented Generation systems with provenance-preserving chunking, hybrid BM25 + dense fusion (RRF), RBAC access control, and Recall@k/MRR."
     },
     {
       "id": "4.3",
@@ -295,7 +310,8 @@
         81,
         82,
         83
-      ]
+      ],
+      "summary": "Architect safe tool-using agents and multimodal pipelines with strict step budgets, tool allowlists, vision token accounting, and human-in-the-loop write approvals."
     },
     {
       "id": "4.4",
@@ -310,7 +326,8 @@
         84,
         85,
         86
-      ]
+      ],
+      "summary": "Design production AI backends with typed API contracts, token-bucket rate limiting, exponential backoff, circuit breakers, and p95 latency observability."
     },
     {
       "id": "4.5",
@@ -325,7 +342,8 @@
         87,
         88,
         89
-      ]
+      ],
+      "summary": "Deliver models safely at scale using dynamic micro-batching, progressive CI/CD rollouts, Population Stability Index drift detection, PII redaction, and prompt-injection defenses."
     },
     {
       "id": "5.1",
@@ -340,7 +358,8 @@
         90,
         91,
         92
-      ]
+      ],
+      "summary": "Frame sharp research questions, quantify uncertainty with paired bootstrap confidence intervals, and report reproducible findings honestly."
     },
     {
       "id": "5.2",
@@ -355,7 +374,8 @@
         93,
         94,
         95
-      ]
+      ],
+      "summary": "Deconstruct ML papers into testable claims, reproduce multi-seed baselines within tolerance, and isolate component impact through structured ablations."
     },
     {
       "id": "5.3",
@@ -370,7 +390,8 @@
         96,
         97,
         98
-      ]
+      ],
+      "summary": "Ship AI systems as a team: decompose vertical slices, give high-signal code reviews, write concise ADRs, and run blameless release retrospectives."
     },
     {
       "id": "5.4",
@@ -385,7 +406,8 @@
         99,
         100,
         101
-      ]
+      ],
+      "summary": "Scope, build, benchmark, deploy, and defend an end-to-end independent AI engineering capstone backed by a reproducible portfolio dossier."
     }
   ],
   "courseModules": [
@@ -1131,5 +1153,12 @@
       "course": "5.4",
       "local": 3
     }
+  ],
+  "divisionDescriptions": [
+    "Master the programming craft, software engineering habits, applied mathematics, and computational thinking required to write reliable AI systems from scratch.",
+    "Learn to ingest messy real-world datasets, engineer leak-free features, train classical ML models, and evaluate them against real business costs.",
+    "Build deep neural networks, vision models, sequence architectures, and Transformers from first principles, and run reproducible training and fine-tuning workflows.",
+    "Turn models into dependable production products: structured LLM apps, secure hybrid RAG pipelines, bounded agents, resilient APIs, and continuous MLOps monitoring.",
+    "Operate like a senior AI engineer: design statistically valid experiments, reproduce published papers, collaborate through crisp code reviews, and defend a production capstone."
   ]
 }

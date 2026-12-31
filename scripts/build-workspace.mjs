@@ -59,20 +59,26 @@ function buildCurriculumHtml() {
       }).join('');
 
       const courseOpen = course.id === '1.1' ? ' open' : '';
+      const courseDesc = course.summary
+        ? `<p class="course-summary">${escapeHTML(course.summary)}</p>`
+        : '';
       return `<details class="course-fold"${courseOpen} data-course-id="${escapeHTML(course.id)}">` +
         `<summary><span class="course-index">${escapeHTML(course.id)}</span><strong>${escapeHTML(course.title)}</strong>` +
         `<small id="courseStatus${course.id.replace('.', '-')}">${course.ids.length} lessons</small>` +
         `<span class="chev" aria-hidden="true">${discloseSvg}</span></summary>` +
-        `<div class="module-list">${modulesHtml}</div></details>`;
+        `<div class="module-list">${courseDesc}${modulesHtml}</div></details>`;
     }).join('');
 
     const divOpen = divId === 1 ? ' open' : '';
+    const divDesc = (structure.divisionDescriptions && structure.divisionDescriptions[divIdx])
+      ? `<p class="division-summary">${escapeHTML(structure.divisionDescriptions[divIdx])}</p>`
+      : '';
     return `<details class="division"${divOpen}>` +
       `<summary><span class="div-num">0${divId}</span>` +
       `<span class="div-title"><strong>${escapeHTML(divName)}</strong><small>${courses.length} courses · core pathway</small></span>` +
       `<span class="div-state"></span>` +
       `<span class="chev" aria-hidden="true">${discloseSvg}</span></summary>` +
-      `<div class="division-body">${coursesHtml}</div></details>`;
+      `<div class="division-body">${divDesc}${coursesHtml}</div></details>`;
   }).join('');
 }
 

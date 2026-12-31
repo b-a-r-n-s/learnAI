@@ -41,6 +41,27 @@ test('catalog, lessons.json, and server/answer-keys.js are 100% synchronized', (
   const genericHint = 'Use the definition and worked example; write your reasoning before comparing with the reference solution.';
   assert.equal(lessons.filter((l) => l.hint === genericHint).length, 0, 'No generic hints allowed');
   assert.equal(lessons.filter((l) => l.sections.length < 3).length, 0, 'All extended lessons must have >= 3 sections');
+
+  const structure = JSON.parse(fs.readFileSync('src/workspace/data/structure.json', 'utf8'));
+  assert.equal((structure.divisionDescriptions || []).length, 5, 'All 5 divisions must have framing descriptions');
+  for (const desc of structure.divisionDescriptions) {
+    assert(typeof desc === 'string' && desc.length >= 80, 'Division description too short');
+  }
+  for (const course of structure.programmeCourses) {
+    assert(typeof course.summary === 'string' && course.summary.length >= 60, `Course ${course.id} summary too short`);
+  }
+  for (let idx = 0; idx < lessons.length; idx++) {
+    const l = lessons[idx];
+    assert(typeof l.intro === 'string' && l.intro.length >= 120, `Lesson ${idx} intro too short`);
+    assert(Array.isArray(l.outcomes) && l.outcomes.length === 3, `Lesson ${idx} must have 3 learning outcomes`);
+    assert(typeof l.takeaway === 'string' && l.takeaway.length >= 80, `Lesson ${idx} takeaway too short`);
+    assert(Array.isArray(l.pitfalls) && l.pitfalls.length >= 3, `Lesson ${idx} must have >= 3 pitfalls`);
+    for (const [sIdx, sec] of l.sections.entries()) {
+      assert(sec[0] !== 'Core concept' && sec[0] !== 'Worked example', `Lesson ${idx} sec ${sIdx} has generic heading`);
+      assert(!String(sec[1]).includes('Follow the example'), `Lesson ${idx} sec ${sIdx} has placeholder prose`);
+      assert(String(sec[1]).length >= 220, `Lesson ${idx} sec ${sIdx} prose too short`);
+    }
+  }
 });
 
 test('all runnable Python labs fail on starter and pass 100% on reference solution', () => {
