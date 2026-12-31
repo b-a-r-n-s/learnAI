@@ -462,7 +462,7 @@ $('#menu').addEventListener('click', () => {
   $('#menu').setAttribute('aria-expanded', String(on));
 });
 $('#lesson1Bookmark').addEventListener('click', () => toggleBookmark(0));
-$('#lesson1Coach').addEventListener('click', () => { if (window.openStudyCoach) window.openStudyCoach('mental'); });
+$('#lesson1Coach').addEventListener('click', () => { if (window.openStudyCoach) window.openStudyCoach('chat'); });
 $('#readBtn').addEventListener('click', () => {
   state.read = true;
   const ok = save();
@@ -607,6 +607,15 @@ $$('#lessonView .exercise').forEach((article, i) => {
     statusBadge.textContent = withChecks && res.checks.length
       ? (passedAll ? 'All checks passed ✓' : res.checks.filter((c) => c.passed).length + '/' + res.checks.length + ' checks passed')
       : (res.ok ? 'Ran in ' + res.ms + ' ms' : 'Error');
+    window.__lastPythonRun = {
+      lessonIndex: 0,
+      ok: Boolean(res.ok),
+      stdout: res.stdout || '',
+      stderr: res.stderr || '',
+      error: res.error || '',
+      checks: Array.isArray(res.checks) ? res.checks : [],
+      ts: Date.now()
+    };
     renderPythonResult(consoleEl, res);
   };
 
@@ -970,7 +979,7 @@ function showExtra(i) {
   updateExtendedSidebar(s);
 
   $('#extBookmark').addEventListener('click', () => toggleBookmark(i));
-  $('#extCoach').addEventListener('click', () => { if (window.openStudyCoach) window.openStudyCoach('mental'); });
+  $('#extCoach').addEventListener('click', () => { if (window.openStudyCoach) window.openStudyCoach('chat'); });
 
   const notesEl = $('#extNotes');
   notesEl.value = typeof s.notes === 'string' ? s.notes : '';
@@ -1013,6 +1022,15 @@ function showExtra(i) {
       statusBadge.textContent = withChecks && res.checks.length
         ? (passedAll ? 'All checks passed ✓' : res.checks.filter((c) => c.passed).length + '/' + res.checks.length + ' checks passed')
         : (res.ok ? 'Ran in ' + res.ms + ' ms' : 'Error');
+      window.__lastPythonRun = {
+        lessonIndex: index,
+        ok: Boolean(res.ok),
+        stdout: res.stdout || '',
+        stderr: res.stderr || '',
+        error: res.error || '',
+        checks: Array.isArray(res.checks) ? res.checks : [],
+        ts: Date.now()
+      };
       renderPythonResult(consoleEl, res);
     };
 
@@ -1529,7 +1547,7 @@ document.addEventListener('keydown', (e) => {
     openCmd();
   } else if (e.key === '?' && (currentView === 'lesson' || currentView === 'extended')) {
     e.preventDefault();
-    if (window.openStudyCoach) window.openStudyCoach('mental');
+    if (window.openStudyCoach) window.openStudyCoach('chat');
   } else if (e.key === ']' && (currentView === 'lesson' || currentView === 'extended')) {
     const cur = currentView === 'lesson' ? 0 : extIndex;
     if (cur < more.length) location.hash = lessonLink(cur + 1);

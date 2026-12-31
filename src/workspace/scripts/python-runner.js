@@ -162,5 +162,15 @@ function renderPythonResult(consoleEl, res) {
     }
     html += '</div>';
   }
+  const hasFailure = Boolean(res.error) || (Array.isArray(res.checks) && res.checks.some((c) => !c.passed));
+  if (hasFailure && typeof window.openStudyCoach === 'function') {
+    html += '<div class="py-console-actions"><button type="button" class="py-ask-ai" data-ask-ai-debug>✦ Ask AI Tutor about this failure →</button></div>';
+  }
   consoleEl.innerHTML = html;
+  const askBtn = consoleEl.querySelector('[data-ask-ai-debug]');
+  if (askBtn) {
+    askBtn.addEventListener('click', () => {
+      window.openStudyCoach('chat', 'Help me debug my latest run and failed checks without giving away the full answer yet.');
+    });
+  }
 }
