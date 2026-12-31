@@ -1243,6 +1243,49 @@ details[open] > summary > .chev, details[open] > summary > .module-chevron { tra
 }
 .py-ask-ai:hover { background: rgba(183, 233, 201, 0.22); }
 
+/* Editorial Course Framing & Multi-Paragraph Lesson Prose */
+.division-summary {
+  margin: 0 0 14px; padding: 12px 15px; border-radius: 10px;
+  background: rgba(183, 233, 201, 0.04); border-left: 2px solid var(--accent);
+  color: #cbd8cf; font-size: 13.5px; line-height: 1.65;
+}
+.course-summary {
+  margin: 0 0 12px; padding: 10px 14px; border-radius: 9px;
+  background: var(--bg-elev); border: 1px solid var(--line);
+  color: #c2d1c7; font-size: 13px; line-height: 1.6;
+}
+.lesson-outcomes {
+  margin: 0 0 26px; padding: 16px 18px; border-radius: 12px;
+  background: var(--bg-elev); border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+}
+.lesson-outcomes ul {
+  margin: 10px 0 0; padding-left: 18px; display: grid; gap: 7px;
+  color: #dce7e0; font-size: 14.5px; line-height: 1.6;
+}
+.section-prose p {
+  margin: 0 0 14px; color: #dbe5de; font-size: 15.5px; line-height: 1.78;
+}
+.section-prose p:last-child { margin-bottom: 0; }
+.section-prose ul {
+  margin: 8px 0 14px; padding-left: 20px; display: grid; gap: 7px;
+  color: #d6e2da; font-size: 15px; line-height: 1.68;
+}
+.section-prose code, .lesson-outcomes code, .callout code {
+  font-family: var(--font-mono); font-size: 0.87em; padding: 2px 6px;
+  border-radius: 5px; background: rgba(183, 233, 201, 0.09); color: var(--accent);
+}
+.section-prose strong { color: #f2f7f3; font-weight: 600; }
+.callout.takeaway {
+  margin: 24px 0 18px; padding: 16px 18px; border-radius: 12px;
+  background: rgba(183, 233, 201, 0.07); border: 1px solid rgba(183, 233, 201, 0.25);
+}
+.callout.takeaway strong:first-child {
+  display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+}
+.callout.takeaway p { margin: 0; color: #e6efe9; font-size: 15px; line-height: 1.7; }
+
 /* Guided Division Projects */
 .projects-grid { display: grid; gap: 18px; }
 .project-card {

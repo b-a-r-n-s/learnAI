@@ -861,6 +861,26 @@ function showExtra(i) {
   const checks = Array.isArray(lesson.checks) ? lesson.checks : [];
   const pitfalls = Array.isArray(lesson.pitfalls) ? lesson.pitfalls : [];
 
+  const formatLessonProse = (text) => {
+    const fmtInline = (s) => E(s)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return String(text || '')
+      .trim()
+      .split(/\n{2,}/)
+      .filter(Boolean)
+      .map((block) => {
+        const lines = block.split('\n');
+        if (lines.length > 0 && lines.every((ln) => /^\s*[-*•]\s+/.test(ln))) {
+          return '<ul>' + lines.map((ln) => '<li>' + fmtInline(ln.replace(/^\s*[-*•]\s+/, '')) + '</li>').join('') + '</ul>';
+        }
+        return '<p>' + lines.map(fmtInline).join('<br>') + '</p>';
+      })
+      .join('');
+  };
+  const outcomes = Array.isArray(lesson.outcomes) ? lesson.outcomes : [];
+  const takeaway = typeof lesson.takeaway === 'string' ? lesson.takeaway.trim() : '';
+
   $('#extendedMain').innerHTML =
     '<div class="extended-top">' +
       '<a href="#curriculum">← Curriculum</a>' +
@@ -883,26 +903,35 @@ function showExtra(i) {
     '</nav>' +
 
     '<section data-ext-panel="learn">' +
-      lesson.sections.map((x, n) =>
-        '<article class="extended-section" id="ext-sec-' + n + '">' +
+      (outcomes.length
+        ? '<div class="lesson-outcomes"><span class="eyebrow">IN THIS LESSON</span><ul>' +
+            outcomes.map((o) => '<li>' + formatLessonProse(o).replace(/^<p>|<\/p>$/g, '') + '</li>').join('') +
+          '</ul></div>'
+        : '') +
+      lesson.sections.map((x, n) => {
+        const snippetIsPy = Boolean(x[2]) && (lesson.kind === 'Python' || (pyEnabled && !/^\s*(git |curl |http|POST |GET |PUT |DELETE |# |Task:|Issue:|Event contract:)/i.test(x[2])));
+        return '<article class="extended-section" id="ext-sec-' + n + '">' +
           '<h2>0' + (n + 1) + '. ' + E(x[0]) + '</h2>' +
-          '<p>' + E(x[1]) + '</p>' +
+          '<div class="section-prose">' + formatLessonProse(x[1]) + '</div>' +
           (x[2]
-            ? '<div class="code" data-lang="' + (lesson.kind === 'Python' ? 'python' : 'text') + '">' +
-                '<div class="codebar"><span>' + E(lesson.kind || 'Example') + '</span>' +
+            ? '<div class="code" data-lang="' + (snippetIsPy ? 'python' : 'text') + '">' +
+                '<div class="codebar"><span>' + E(snippetIsPy ? 'Python 3 · example' : (lesson.kind || 'Example')) + '</span>' +
                 '<div class="codebar-actions">' +
-                  (lesson.kind === 'Python' ? '<button type="button" class="run-snippet">▶ Run</button>' : '') +
+                  (snippetIsPy ? '<button type="button" class="run-snippet">▶ Run</button>' : '') +
                   '<button type="button" class="copy">Copy</button>' +
                 '</div></div>' +
                 '<pre><code>' + E(x[2]) + '</code></pre>' +
               '</div>'
             : '') +
-        '</article>'
-      ).join('') +
+        '</article>';
+      }).join('') +
       (lesson.visualLab ? '<div id="extVisualLab"></div>' : '') +
+      (takeaway
+        ? '<div class="callout takeaway"><strong>Key takeaway</strong>' + formatLessonProse(takeaway) + '</div>'
+        : '') +
       (pitfalls.length
-        ? '<div class="callout pitfall"><strong>Key engineering pitfalls</strong><ul>' +
-            pitfalls.map((p) => '<li>' + E(p) + '</li>').join('') +
+        ? '<div class="callout pitfall"><strong>Common pitfalls</strong><ul>' +
+            pitfalls.map((p) => '<li>' + formatLessonProse(p).replace(/^<p>|<\/p>$/g, '') + '</li>').join('') +
           '</ul></div>'
         : '') +
       '<div class="actions"><button type="button" id="extFinish" class="primary">' + (s.read ? 'Continue to practice →' : 'Finish reading → practice') + '</button></div>' +
@@ -911,7 +940,7 @@ function showExtra(i) {
     '<section data-ext-panel="practice" hidden>' +
       '<h2>' + (pyEnabled ? 'Practice in Python 3' : 'Apply the concept') + '</h2>' +
       '<article class="exercise">' +
-        '<p>' + E(lesson.exercise) + '</p>' +
+        '<div class="section-prose">' + formatLessonProse(lesson.exercise) + '</div>' +
         (pyEnabled
           ? '<div class="py-studio">' +
               '<div class="py-toolbar">' +
@@ -929,7 +958,7 @@ function showExtra(i) {
           : '<label class="attempt-label" for="extDraft">YOUR ENGINEERING WORK / DESIGN DRAFT</label>' +
             '<textarea id="extDraft" class="attempt" spellcheck="false" maxlength="12000" placeholder="Sketch your design, equations, or reasoning here…"></textarea>') +
         '<p class="attempt-status">Auto-saved to your synced workspace.</p>' +
-        '<details><summary>Hint</summary><p>' + E(lesson.hint) + '</p></details>' +
+        '<details><summary>Hint</summary><div class="section-prose">' + formatLessonProse(lesson.hint) + '</div></details>' +
         '<details><summary>Reference solution</summary><div class="code" data-lang="' + (pyEnabled ? 'python' : 'text') + '"><div class="codebar"><span>' + (pyEnabled ? 'Python · reference' : 'Reference') + '</span><div class="codebar-actions"><button type="button" class="copy">Copy</button></div></div><pre><code>' + E(lesson.solution) + '</code></pre></div></details>' +
       '</article>' +
       '<div class="actions"><button type="button" class="primary" id="extCheck">Take knowledge check →</button></div>' +
