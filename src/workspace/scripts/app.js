@@ -969,8 +969,8 @@ function showExtra(i) {
       '<p class="muted">Answer all three questions correctly to complete this check. Formative checks are separate from verified mastery.</p>' +
       '<form id="extQuiz">' +
         lesson.quiz.map((q, n) =>
-          '<fieldset class="extended-question"><legend>' + (n + 1) + '. ' + E(q[0]) + '</legend>' +
-          q[1].map((o, j) => '<label class="option"><input type="radio" name="e' + n + '" value="' + j + '" required><span>' + E(o) + '</span></label>').join('') +
+          '<fieldset class="extended-question"><legend>' + (n + 1) + '. ' + formatLessonProse(q[0]).replace(/^<p>|<\/p>$/g, '') + '</legend>' +
+          q[1].map((o, j) => '<label class="option"><input type="radio" name="e' + n + '" value="' + j + '" required><span>' + formatLessonProse(o).replace(/^<p>|<\/p>$/g, '') + '</span></label>').join('') +
           '<p class="feedback" id="extFeedback' + n + '" aria-live="polite"></p></fieldset>'
         ).join('') +
         '<div class="actions">' +
@@ -1111,7 +1111,7 @@ function showExtra(i) {
     });
     graded.results.forEach((r, n) => {
       const f = $('#extFeedback' + n);
-      f.textContent = (r.correct ? 'Correct. ' : 'Review. ') + r.explanation;
+      f.innerHTML = '<strong>' + (r.correct ? 'Correct. ' : 'Review. ') + '</strong>' + formatLessonProse(r.explanation).replace(/^<p>|<\/p>$/g, '');
       f.className = 'feedback ' + (r.correct ? 'good' : 'bad');
     });
     s.score = graded.score;
@@ -1652,13 +1652,16 @@ function renderDrillStep() {
     dashboard();
     return;
   }
+  const fmtDrill = (s) => escapeHTML(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   const item = drillQueue[drillIdx];
   metricText('reviewProgressLabel', 'QUESTION ' + (drillIdx + 1) + ' OF ' + drillQueue.length + ' · ' + lessonNumber(item.lessonIdx));
   reviewBody.innerHTML =
     '<p class="subtle" style="margin:0">' + escapeHTML(lessonTitle(item.lessonIdx)) + '</p>' +
-    '<p class="review-q-stem">' + escapeHTML(item.stem) + '</p>' +
+    '<p class="review-q-stem">' + fmtDrill(item.stem) + '</p>' +
     '<div class="review-options">' +
-      item.options.map((opt, j) => '<button type="button" class="review-opt" data-drill-opt="' + j + '">' + escapeHTML(opt) + '</button>').join('') +
+      item.options.map((opt, j) => '<button type="button" class="review-opt" data-drill-opt="' + j + '">' + fmtDrill(opt) + '</button>').join('') +
     '</div>' +
     '<p class="feedback" id="drillFeedback" aria-live="polite"></p>' +
     '<div class="actions"><button type="button" class="primary" id="drillNext" hidden>' + (drillIdx + 1 === drillQueue.length ? 'View summary →' : 'Next question →') + '</button></div>';
@@ -1675,7 +1678,7 @@ function renderDrillStep() {
         else if (idx === choice && !ok) b.classList.add('is-wrong');
       });
       const fb = $('#drillFeedback');
-      fb.textContent = (ok ? 'Correct. ' : 'Review: ') + item.why;
+      fb.innerHTML = '<strong>' + (ok ? 'Correct. ' : 'Review: ') + '</strong>' + fmtDrill(item.why);
       fb.className = 'feedback ' + (ok ? 'good' : 'bad');
       scheduleReview(item.lessonIdx, ok ? 3 : 1);
       $('#drillNext').hidden = false;

@@ -241,7 +241,7 @@ export default async function handler(req, res) {
     return err(
       res,
       503,
-      'AI Tutor is ready on the server — add GEMINI_API_KEY or OPENAI_API_KEY in Vercel environment variables to activate live replies.',
+      'Live AI Tutor replies are not activated yet on this deployment. Add a GEMINI_API_KEY (free tier at aistudio.google.com/apikey) or OPENAI_API_KEY in Vercel → Settings → Environment Variables and redeploy. Offline Study Coach tabs remain available anytime.',
       { code: 'TUTOR_UNCONFIGURED' }
     );
   }

@@ -61,6 +61,12 @@ test('catalog, lessons.json, and server/answer-keys.js are 100% synchronized', (
       assert(!String(sec[1]).includes('Follow the example'), `Lesson ${idx} sec ${sIdx} has placeholder prose`);
       assert(String(sec[1]).length >= 220, `Lesson ${idx} sec ${sIdx} prose too short`);
     }
+    assert(typeof l.exercise === 'string' && l.exercise.length >= 80, `Lesson ${idx} exercise prompt too short (${l.exercise?.length})`);
+    for (const [qIdx, q] of (l.quiz || []).entries()) {
+      assert(typeof q[0] === 'string' && q[0].length >= 34 && q[0].endsWith('?'), `Lesson ${idx} Q${qIdx} must be a complete question: ${q[0]}`);
+      assert(!String(q[3]).includes('Revisit the explanation') && !String(q[3]).includes('Correct principle:'), `Lesson ${idx} Q${qIdx} has generic copy-pasted explanation`);
+      assert(String(q[3]).length >= 32, `Lesson ${idx} Q${qIdx} explanation too short`);
+    }
   }
 });
 
